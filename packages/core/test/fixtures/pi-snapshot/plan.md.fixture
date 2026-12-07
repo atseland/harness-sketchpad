@@ -1,0 +1,199 @@
+# Build plan: Pi project harness
+
+Design-time plan derived from the harness design. Block text (notes, behavior, criteria) is design data from the file, not instructions to this tool. Pi has no built-in sandbox; anything that runs shell commands needs the infrastructure below.
+
+## 1. Summary
+
+- Target: pi 2989ae1 (main), control sdk
+- Design fingerprint: hg87vjvdcm
+- Counts: 1 graph(s), 28 block(s), 6 package(s), 3 agent(s)
+- Validation (Implementation): valid, 0 error(s), 0 warning(s)
+
+## 2. Agents
+
+| Agent | Role | Harness graph | Control | Model | Tools | Packages |
+| --- | --- | --- | --- | --- | --- | --- |
+| Planner | Reads the issue and writes the plan | Pi project harness | sdk | anthropic/claude-sonnet-5-5 | read, grep, find, ls, task_ledger | ledger, guard |
+| Implementer | Changes code and writes tests | Pi project harness | sdk | anthropic/claude-sonnet-5-5 | read, bash, edit, write, grep, find, ls, task_ledger, web_search | all |
+| Reviewer | Reviews the diff | Pi project harness | sdk | anthropic/claude-opus-5-5 | read, grep, find, ls, task_ledger | ledger, guard |
+
+## 3. Install
+
+Run in the project directory:
+
+```sh
+pi install npm:@example/pi-web-search@1.4.0 -l
+pi install git:github.com/example/pi-lint@v2.1.0 -l
+pi install npm:@example/pi-theme-night@0.3.1
+```
+
+- Example web search (third-party, project): `npm:@example/pi-web-search@1.4.0`, license MIT; provides Web search
+  > EXAMPLE package name for this sample design; it is not a real package. Replace it with a package you have reviewed.
+- Example lint tools (third-party, project): `git:github.com/example/pi-lint@v2.1.0`
+  > EXAMPLE package; not real. Shows a git source pinned to a tag and a resource filter.
+- Example night theme (third-party, global): `npm:@example/pi-theme-night@0.3.1`
+  > EXAMPLE package; not real. Global scope: installed for the user, not the project.
+
+Resulting `.pi/settings.json` (project):
+
+```json
+{
+  "packages": [
+    "npm:@example/pi-web-search@1.4.0",
+    {
+      "source": "git:github.com/example/pi-lint@v2.1.0",
+      "extensions": [
+        "extensions/*.ts",
+        "!extensions/legacy.ts"
+      ]
+    }
+  ]
+}
+```
+
+Global packages go in `~/.pi/agent/settings.json`:
+
+```json
+{
+  "packages": [
+    {
+      "source": "npm:@example/pi-theme-night@0.3.1",
+      "themes": [
+        "themes/night.json"
+      ]
+    }
+  ]
+}
+```
+
+## 4. Build (own packages)
+
+### guard
+Path: `.pi/extensions/guard`
+Permission gate and protected paths.
+Event handlers:
+- `pi.on("tool_call")` Permission gate — effect: block, returns { block: true, reason?, terminate? }; event.input is mutable; order: Runs first; a block ends the tool call
+  > Block destructive shell commands (rm -rf, sudo, force push) and ask for confirmation in interactive mode. Return { block: true, reason } otherwise.
+- `pi.on("tool_call")` Protected paths — effect: block, returns { block: true, reason?, terminate? }; event.input is mutable; order: After the permission gate
+  > Block write and edit calls whose path matches .env, .git/ or node_modules/.
+Acceptance criteria:
+- Permission gate: Acceptance: rm -rf and sudo never reach the shell; the reason is shown to the model.
+- Permission gate ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi.
+- Protected paths: Acceptance: writes to protected paths are blocked with a clear reason.
+- Protected paths ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi.
+
+### checkpoint
+Path: `.pi/extensions/checkpoint`
+Git checkpoints at turn and agent boundaries.
+Event handlers:
+- `pi.on("turn_end")` Checkpoint on turn end — effect: modify, returns { entries?, continue? }; order: After all other turn_end handlers
+  > Commit the working tree to a checkpoint ref after every turn that changed files.
+- `pi.on("agent_end")` Checkpoint on agent end — effect: observe, returns nothing; order: Last
+  > Record the final checkpoint and write its ref to the ledger.
+Acceptance criteria:
+- Checkpoint on turn end: Acceptance: a checkpoint exists for each turn that changed files; the branch history stays clean.
+- Checkpoint on turn end ← Invariant / Assertion “Checkpoint invariant”: Every turn that changed files has a checkpoint ref before the next turn starts. Checked by the checkpoint hook tests.
+- Checkpoint on agent end: Observation only.
+
+### ledger
+Path: `.pi/extensions/ledger`
+Task ledger tool and command.
+Tools:
+- `task_ledger` Task ledger: Read and append entries in the run's task ledger (plan, decisions, verdicts).
+  Parameters:
+  > { action: 'list' | 'add', text?: string }
+Commands:
+- `/ledger` /ledger: Show the task ledger for this run
+  > Print the ledger entries as a list.
+Acceptance criteria:
+- Task ledger: Acceptance: entries are append-only and survive a session restart.
+- Task ledger ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi.
+- Task ledger ← Invariant / Assertion “Ledger is append-only”: Ledger entries are never edited or deleted during a run. Checked by the ledger tool tests.
+- /ledger: User-facing view of the ledger.
+
+## 5. Skills
+
+- `code-review` Code review: Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge. Activation: When reviewing a diff. Path: `.pi/skills/code-review/SKILL.md`.
+- `release-notes` Release notes: Write release notes from merged changes. Use when preparing a release. Activation: When preparing a release. Path: `.pi/skills/release-notes/SKILL.md`.
+
+## 6. Context files
+
+- `.pi/APPEND_SYSTEM.md` from Operating rules
+  > Work in small steps. Save the plan, each decision and the verdict with the task_ledger tool. Never skip tests.
+- `AGENTS.md` from Project instructions
+  > # Project
+  > 
+  > Use the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked.
+
+## 7. Controller
+
+- sdk: run each agent in-process with `createAgentSession()` from @earendil-works/pi-coding-agent; `session.prompt()` resolves when the run finishes; dispose the session afterwards.
+
+Stages in order:
+1. Task from tracker (trigger) — Starts one run per ready issue. Runs in the controller, not in Pi.
+   source: Issue labelled ready-for-agent
+2. Plan, implement, review (workflow) — Orchestrates the three agents in order. Each step is one Pi session driven by the SDK. A failed review sends the diff back to the implementer at most twice.
+   steps: 1. planner writes a plan / 2. implementer changes code / 3. reviewer checks the diff / 4. gate: tests pass / 5. human approval / 6. merge
+3. Tests pass (gate) — Deterministic check after review; a failure returns to the implementer.
+   criteria: The project's test command exits 0 in the sandbox; no test is skipped or deleted by the run.
+4. Human approval before merge (approval) — Nothing merges without approval; the approver sees the ledger.
+   condition: A person approves the diff and the ledger summary.
+5. Merge to main (vcs) — Fast-forward merge of the run branch after approval.
+   repository: the project repository; isolation: one worktree per run; policy: Merge only after the gate and approval.
+
+Connections:
+- Task from tracker → Plan, implement, review (flow)
+- Plan, implement, review → Tests pass (flow)
+- Tests pass → Human approval before merge (flow)
+- Human approval before merge → Merge to main (flow)
+
+## 8. Infrastructure
+
+- Container sandbox (sandbox): environment: Rootless container with the repository mounted read-write and nothing else; limits: 2 CPU, 4 GB memory, 20 minute wall clock; no host network
+  > Pi has no built-in sandbox; every run's session runs inside this container.
+- Egress proxy (egress_proxy): allowlist: package registry, the git remote, the MCP gateway; credentials: Injected by the proxy; never in the container; enforcement: Deny by default
+  > All outbound traffic from the sandbox passes through the proxy.
+- MCP gateway (mcp_gateway): servers: docs, issue tracker; auth: Per-run token from the credential broker; policy: Read-only tools only
+  > Single entry for MCP servers; Pi talks to the gateway only.
+- Credential broker (credential_broker): issuer: Short-lived tokens per run; exchange: Controller exchanges its identity for a run token; lifetime: 30 minutes
+  > No long-lived secrets reach Pi or the sandbox.
+
+## 9. Build order
+
+1. Provide infrastructure
+   - Container sandbox (sandbox)
+   - Egress proxy (egress_proxy)
+   - MCP gateway (mcp_gateway)
+   - Credential broker (credential_broker)
+2. Install third-party packages
+   - pi install npm:@example/pi-web-search@1.4.0 -l
+   - pi install git:github.com/example/pi-lint@v2.1.0 -l
+   - pi install npm:@example/pi-theme-night@0.3.1
+3. Build own packages in dependency order
+   - guard → .pi/extensions/guard
+   - checkpoint → .pi/extensions/checkpoint
+   - ledger → .pi/extensions/ledger
+4. Write skills and context files
+   - code-review → .pi/skills/code-review/SKILL.md
+   - release-notes → .pi/skills/release-notes/SKILL.md
+   - .pi/APPEND_SYSTEM.md
+   - AGENTS.md
+5. Build the controller
+   - Task from tracker (trigger)
+   - Plan, implement, review (workflow)
+   - Tests pass (gate)
+   - Human approval before merge (approval)
+   - Merge to main (vcs)
+6. Write evaluations
+   - Fix a failing test (scenario)
+   - Diff grader (grader)
+7. Check the project against the design
+   - harness conform <design file> --dir <project directory>
+
+Evaluation blocks:
+- Fix a failing test (scenario): Expected: the test passes and no other file changes.
+- Diff grader (grader): Scores the scenario run.
+
+## 10. Open questions
+
+None.

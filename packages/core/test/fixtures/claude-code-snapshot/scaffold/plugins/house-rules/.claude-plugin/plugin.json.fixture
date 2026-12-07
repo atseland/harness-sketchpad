@@ -1,0 +1,4 @@
+{
+  "name": "house-rules",
+  "description": "Own plugin: the release-notes skill and the format-after-edit hook. Scaffolded under plugins/house-rules and listed in the local marketplace."
+}

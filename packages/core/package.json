@@ -1,0 +1,29 @@
+{
+  "name": "@harness/core",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-free harness model: block catalog, Zod schema, file format, validation and exports.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./schema/harness.schema.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "schema": "tsx scripts/write-json-schema.ts",
+    "verify:claude-code": "tsx scripts/verify-claude-code.ts",
+    "verify:codex": "tsx scripts/verify-codex.ts"
+  },
+  "dependencies": {
+    "elkjs": "^0.12.2",
+    "smol-toml": "^1.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "harness-sketchpad",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @harness/app dev",
+    "build": "pnpm --filter @harness/app build",
+    "build:single": "pnpm --filter @harness/app build:single",
+    "test": "pnpm -r --if-present test",
+    "e2e": "pnpm --filter @harness/app e2e",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "harness": "node packages/cli/bin/harness.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^7.0.2"
+  }
+}

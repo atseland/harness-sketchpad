@@ -1,0 +1,339 @@
+{
+  "runtime": "pi",
+  "revision": "2989ae11897a5071c915e56f7ba0d2bbff36be50",
+  "repo": "https://github.com/earendil-works/pi",
+  "sources": ["https://github.com/earendil-works/pi/tree/2989ae11897a5071c915e56f7ba0d2bbff36be50"],
+  "docs": [
+    "extensions.md",
+    "skills.md",
+    "packages.md",
+    "settings.md",
+    "configuration.md",
+    "cli.md",
+    "prompt-templates.md",
+    "security.md",
+    "sdk.md",
+    "rpc.md",
+    "json.md"
+  ],
+  "controlModes": ["interactive", "sdk", "rpc", "json"],
+  "packageSources": ["npm", "git", "local", "builtin"],
+  "packageScopes": ["global", "project"],
+  "events": [
+    {
+      "name": "project_trust",
+      "effect": "modify",
+      "returns": "{ trusted: \"yes\" | \"no\" | \"undecided\", remember? }"
+    },
+    {
+      "name": "resources_discover",
+      "effect": "modify",
+      "returns": "{ skillPaths?, promptPaths?, themePaths? }"
+    },
+    {
+      "name": "mcp_servers_change",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_info_changed",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_before_switch",
+      "effect": "cancel",
+      "returns": "{ cancel: true }"
+    },
+    {
+      "name": "session_before_fork",
+      "effect": "cancel",
+      "returns": "{ cancel: true }"
+    },
+    {
+      "name": "session_before_compact",
+      "effect": "cancel",
+      "returns": "{ cancel: true } or a custom compaction"
+    },
+    {
+      "name": "session_compact",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_compact_failed",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_before_tree",
+      "effect": "cancel",
+      "returns": "{ cancel: true } or a custom summary"
+    },
+    {
+      "name": "session_tree",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "session_shutdown",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "before_agent_start",
+      "effect": "modify",
+      "returns": "{ message?, systemPrompt? }; systemPromptOptions can be mutated"
+    },
+    {
+      "name": "agent_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "agent_end",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "agent_before_settle",
+      "effect": "modify",
+      "returns": "{ entries?, continue? } (final actionable boundary)"
+    },
+    {
+      "name": "agent_settled",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "ui_prompt_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "ui_prompt_end",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "turn_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "turn_end",
+      "effect": "modify",
+      "returns": "{ entries?, continue? }"
+    },
+    {
+      "name": "message_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "message_update",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "message_end",
+      "effect": "modify",
+      "returns": "{ message } (same role)"
+    },
+    {
+      "name": "tool_execution_start",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "tool_execution_update",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "tool_execution_end",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "context",
+      "effect": "modify",
+      "returns": "{ messages }"
+    },
+    {
+      "name": "context_with_system",
+      "effect": "modify",
+      "returns": "{ messages }"
+    },
+    {
+      "name": "before_provider_headers",
+      "effect": "modify",
+      "returns": "nothing; mutate event.headers in place"
+    },
+    {
+      "name": "before_provider_request",
+      "effect": "modify",
+      "returns": "a replacement payload"
+    },
+    {
+      "name": "after_provider_response",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "provider_stream_event",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "cache_warming_decision",
+      "effect": "modify",
+      "returns": "{ action: \"warm\" | \"stop\" }"
+    },
+    {
+      "name": "model_select",
+      "effect": "observe",
+      "returns": "nothing"
+    },
+    {
+      "name": "thinking_level_select",
+      "effect": "observe",
+      "returns": "nothing (return values are ignored)"
+    },
+    {
+      "name": "tool_call",
+      "effect": "block",
+      "returns": "{ block: true, reason?, terminate? }; event.input is mutable"
+    },
+    {
+      "name": "tool_result",
+      "effect": "modify",
+      "returns": "{ content?, details?, structuredContent?, isError?, usage? }"
+    },
+    {
+      "name": "user_bash",
+      "effect": "modify",
+      "returns": "{ operations } or { result }"
+    },
+    {
+      "name": "input",
+      "effect": "modify",
+      "returns": "{ action: \"continue\" | \"transform\" | \"handled\" }"
+    }
+  ],
+  "mapping": {
+    "hook": "event-handler",
+    "tool": "tool",
+    "command": "command",
+    "skill": "skill",
+    "instructions": "context-file",
+    "prompt": "system-prompt",
+    "model_gateway": "provider",
+    "mcp": "mcp-server"
+  },
+  "fileKinds": {
+    "AGENTS.md": "context-file",
+    "CLAUDE.md": "context-file",
+    "SYSTEM.md": "system-prompt",
+    "APPEND_SYSTEM.md": "system-prompt",
+    "prompt template": "prompt-template"
+  },
+  "builtinTools": ["read", "bash", "powershell", "edit", "write", "grep", "find", "ls", "codemode", "tool_search"],
+  "shellTools": ["bash", "powershell"],
+  "sandboxTypes": ["sandbox", "provision", "workspace"],
+  "settingsKeys": [
+    "defaultProvider",
+    "defaultModel",
+    "defaultThinkingLevel",
+    "modelThinkingLevels",
+    "thinkingBudgets",
+    "enabledModels",
+    "hideThinkingBlock",
+    "notices.cacheMisses",
+    "notices.cacheWarming",
+    "notices.compactionCosts",
+    "notices.reasoningDrops",
+    "cacheWarming",
+    "steeringMode",
+    "followUpMode",
+    "externalEditor",
+    "doubleEscapeAction",
+    "treeFilterMode",
+    "defaultProjectTrust",
+    "defaultTools",
+    "codemode.mode",
+    "codemode.inlineBudget",
+    "sessionDir",
+    "sessionShareDestination",
+    "compaction.enabled",
+    "compaction.reserveTokens",
+    "compaction.keepRecentTokens",
+    "compaction.modelOverrides",
+    "branchSummary.reserveTokens",
+    "branchSummary.skipPrompt",
+    "theme",
+    "quietStartup",
+    "tuiMode",
+    "fullscreenExitOutput",
+    "fullscreenScrollbar",
+    "fullscreenCopyOnSelect",
+    "fullscreenWheelScrollLines",
+    "editorPaddingX",
+    "outputPad",
+    "autocompleteMaxVisible",
+    "showHardwareCursor",
+    "terminal.showImages",
+    "terminal.imageWidthCells",
+    "terminal.clearOnShrink",
+    "terminal.showTerminalProgress",
+    "terminal.hyperlinks",
+    "terminal.images",
+    "terminal.trueColor",
+    "images.autoResize",
+    "images.blockImages",
+    "markdown.codeBlockIndent",
+    "markdown.mermaid",
+    "transport",
+    "httpProxy",
+    "httpIdleTimeoutMs",
+    "websocketConnectTimeoutMs",
+    "retry.enabled",
+    "retry.maxRetries",
+    "retry.baseDelayMs",
+    "retry.maxAgentDelayMs",
+    "retry.provider.timeoutMs",
+    "retry.provider.maxRetries",
+    "retry.provider.maxRetryDelayMs",
+    "shellPath",
+    "shellCommandPrefix",
+    "npmCommand",
+    "selfUpdateCommand",
+    "packages",
+    "extensions",
+    "skills",
+    "prompts",
+    "themes",
+    "enableSkillCommands",
+    "collapseChangelog",
+    "enableAnalytics",
+    "warnings.anthropicExtraUsage"
+  ],
+  "skillName": {
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+    "maxLength": 64,
+    "descriptionMaxLength": 1024
+  },
+  "fieldOptions": {
+    "instructions": {
+      "file": ["AGENTS.md", "CLAUDE.md", "SYSTEM.md", "APPEND_SYSTEM.md"]
+    },
+    "prompt": {
+      "file": ["AGENTS.md", "SYSTEM.md", "APPEND_SYSTEM.md", "prompt template"]
+    }
+  }
+}

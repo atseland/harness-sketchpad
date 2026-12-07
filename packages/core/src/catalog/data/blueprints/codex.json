@@ -1,0 +1,1119 @@
+{
+  "key": "codex",
+  "name": "Codex",
+  "subtitle": "Rust core · app-server · tool runtime · sandbox",
+  "mark": "CX",
+  "repo": "https://github.com/openai/codex",
+  "revision": "main branch source and documentation, reviewed 2026-12-05 (not commit-pinned)",
+  "reviewed": "2026-12-05",
+  "summary": "Open-source Codex harness reference map: app-server clients, core session/turn loop, model and tools, policy/approval and OS sandbox, persistence, subagents and optional memory/diagnostics. Logical responsibility map, not a call graph. Excludes proprietary hosted service internals.",
+  "semantics": "Logical design map; links are conceptual responsibilities, not exact execution order or public API schemas.",
+  "sources": [
+    "https://github.com/openai/codex",
+    "https://github.com/openai/codex/blob/main/codex-rs/Cargo.toml",
+    "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+    "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+    "https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/registry.rs",
+    "https://github.com/openai/codex/blob/main/codex-rs/core/src/unified_exec/mod.rs",
+    "https://github.com/openai/codex/blob/main/codex-rs/memories/README.md",
+    "https://github.com/openai/codex/blob/main/codex-rs/rollout-trace/README.md",
+    "https://github.com/openai/codex/blob/main/codex-rs/exec-server/README.md"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task",
+        "type": "any",
+        "required": true
+      },
+      {
+        "name": "steering",
+        "type": "message",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "any",
+        "required": false
+      },
+      {
+        "name": "events",
+        "type": "stream",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "error",
+        "required": false
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "host",
+      "type": "api",
+      "label": "Codex app-server / client",
+      "col": 0,
+      "row": 1,
+      "notes": "Client boundary for thread and turn requests, streaming notifications and approval exchanges. CLI/TUI and other clients can use the app-server; non-interactive exec is another entry path.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "approval request",
+          "type": "json"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "request",
+          "type": "any"
+        },
+        {
+          "name": "steer",
+          "type": "message"
+        },
+        {
+          "name": "decision",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "session",
+      "type": "run_manager",
+      "label": "Thread / Session / Turn",
+      "col": 1,
+      "row": 1,
+      "notes": "Core owns conversation and turn lifecycle, accepts follow-up or steering input and manages task cancellation.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/mod.rs",
+      "inputs": [
+        {
+          "name": "request",
+          "type": "any"
+        },
+        {
+          "name": "steer",
+          "type": "message"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "failure",
+          "type": "error"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "config",
+      "type": "prompt",
+      "label": "Config / AGENTS.md",
+      "col": 0,
+      "row": 0,
+      "notes": "Layered runtime configuration, project instructions and managed requirements. Policy and instructions are separate responsibilities.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/config",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "rules",
+          "type": "json"
+        },
+        {
+          "name": "settings",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "skills",
+      "type": "skill",
+      "label": "Skills / plugins",
+      "col": 1,
+      "row": 0,
+      "notes": "Discover reusable skills and plugin contributions; activation and availability depend on configuration.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+      "inputs": [
+        {
+          "name": "settings",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "context",
+      "type": "context",
+      "label": "Prompt / context manager",
+      "col": 2,
+      "row": 0,
+      "notes": "Assembles instructions, history and contextual fragments for inference. Tool availability is supplied separately.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+      "inputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "skills",
+          "type": "context"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "compacted",
+          "type": "message"
+        },
+        {
+          "name": "memory",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ],
+      "config": {
+        "sources": "Project instructions, skills, thread history, compacted history and enabled memories."
+      }
+    },
+    {
+      "key": "model",
+      "type": "model_gateway",
+      "label": "Model client / provider",
+      "col": 3,
+      "row": 0,
+      "notes": "Provider and API transport for streamed inference; models and options are configuration-dependent.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/model-provider",
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "compact",
+      "type": "compaction",
+      "label": "Context compaction",
+      "col": 4,
+      "row": 0,
+      "notes": "Inline or remote compaction of model history; strategy and availability depend on provider and features.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "loop",
+      "type": "agent",
+      "label": "codex-core / turn loop",
+      "col": 2,
+      "row": 1,
+      "notes": "Coordinates inference, tool calls, response events, steering and task completion.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "context",
+          "type": "context"
+        },
+        {
+          "name": "response",
+          "type": "message"
+        },
+        {
+          "name": "tool result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inference",
+          "type": "message"
+        },
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "config": {
+        "termination": "Finish when turn completes, or on interruption/error; pending work can initiate further turns."
+      }
+    },
+    {
+      "key": "hook",
+      "type": "hook",
+      "label": "Hooks / extensions",
+      "col": 3,
+      "row": 1,
+      "notes": "Configured lifecycle hooks can inspect or augment input and sampling, tool and turn events. This logical map does not specify exact hook ordering.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/hooks",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "call",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "blocked",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "registry",
+      "type": "tool_registry",
+      "label": "Tool registry / router",
+      "col": 0,
+      "row": 2,
+      "notes": "Built-in, dynamic and integration tool definitions and dispatch routing.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/registry.rs",
+      "inputs": [
+        {
+          "name": "plugin tools",
+          "type": "json"
+        },
+        {
+          "name": "mcp tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "mcp",
+      "type": "mcp",
+      "label": "MCP / connectors",
+      "col": 0,
+      "row": 3,
+      "notes": "Configured MCP tools and connector contributions; tool availability and authorization are host/configuration dependent.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/connectors",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "dispatch",
+      "type": "tool_dispatch",
+      "label": "Tool call runtime",
+      "col": 1,
+      "row": 2,
+      "notes": "Resolves tool calls and invokes tool handlers; command execution, delegated agents and other tools take distinct paths.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs",
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "definitions",
+          "type": "json"
+        },
+        {
+          "name": "exec result",
+          "type": "tool_result"
+        },
+        {
+          "name": "child result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "command",
+          "type": "tool_call"
+        },
+        {
+          "name": "delegate",
+          "type": "tool_call"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "policy",
+      "type": "policy",
+      "label": "Exec policy / permissions",
+      "col": 2,
+      "row": 2,
+      "notes": "Evaluates command rules and approval policy before shell execution. Not all tool classes use identical authorization paths.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/execpolicy",
+      "inputs": [
+        {
+          "name": "command",
+          "type": "tool_call"
+        },
+        {
+          "name": "rules",
+          "type": "json"
+        },
+        {
+          "name": "decision",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "allowed",
+          "type": "tool_call"
+        },
+        {
+          "name": "ask",
+          "type": "json"
+        },
+        {
+          "name": "denied",
+          "type": "tool_result"
+        }
+      ],
+      "config": {
+        "rules": "Evaluate configured execution rules and approval requirements; deny unless authorized."
+      }
+    },
+    {
+      "key": "approval",
+      "type": "approval",
+      "label": "Approval exchange",
+      "col": 3,
+      "row": 2,
+      "notes": "Requests approval through client/host when policy requires it; rejection must prevent execution.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+      "inputs": [
+        {
+          "name": "request",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "request",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "sandbox",
+      "type": "sandbox",
+      "label": "Sandbox / unified exec",
+      "col": 4,
+      "row": 2,
+      "notes": "OS-specific sandbox and process execution, including PTY lifecycle and network constraints where configured. Approval and sandbox enforcement are distinct.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/unified_exec/mod.rs",
+      "inputs": [
+        {
+          "name": "command",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {
+        "limits": "Configured filesystem, network and process permissions; execution mode determines enforcement."
+      }
+    },
+    {
+      "key": "child",
+      "type": "worker",
+      "label": "Subagents / agent graph",
+      "col": 1,
+      "row": 3,
+      "notes": "Spawn or communicate with child agents; graph and message-board crates support agent coordination. Features depend on configuration.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/agent-graph-store",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "store",
+      "type": "state",
+      "label": "Rollout / thread store",
+      "col": 2,
+      "row": 3,
+      "notes": "Persist conversation and thread state for resume. Transcript persistence does not guarantee exactly-once external effects.",
+      "source": "https://github.com/openai/codex/tree/main/codex-rs/rollout",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "memory",
+      "type": "memory",
+      "label": "Memories (if enabled)",
+      "col": 3,
+      "row": 3,
+      "notes": "Separate memory subsystem derives reusable context from eligible sessions; optional, not required for every run.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/memories/README.md",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "trace",
+      "type": "trace",
+      "label": "Rollout trace / telemetry",
+      "col": 4,
+      "row": 3,
+      "notes": "Diagnostic tracing and telemetry; rollout tracing is opt-in. Not all event streams are persisted as diagnostics.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/rollout-trace/README.md",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trace",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "app_protocol",
+      "type": "api",
+      "label": "App-server protocol",
+      "col": 0,
+      "row": 4,
+      "notes": "Typed request, response and event contracts for app-server clients.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "contract",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "exec_server",
+      "type": "api",
+      "label": "Exec-server (optional)",
+      "col": 3,
+      "row": 4,
+      "notes": "Separate remote execution server and wire protocol; configured environments only.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/exec-server/README.md",
+      "inputs": [
+        {
+          "name": "request",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "exec_env",
+      "type": "workspace",
+      "label": "Execution environment",
+      "col": 4,
+      "row": 4,
+      "notes": "Host process environment is distinct from policy, sandbox and unified PTY execution.",
+      "source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/unified_exec/mod.rs",
+      "inputs": [
+        {
+          "name": "request",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "fromPort": "task",
+      "to": "host",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "steering",
+      "to": "host",
+      "toPort": "steering",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "request",
+      "to": "session",
+      "toPort": "request",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "steer",
+      "to": "session",
+      "toPort": "steer",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "task",
+      "to": "loop",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "steering",
+      "to": "loop",
+      "toPort": "steering",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "inference",
+      "to": "model",
+      "toPort": "messages",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "tool call",
+      "to": "hook",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "hook",
+      "fromPort": "call",
+      "to": "dispatch",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "command",
+      "to": "policy",
+      "toPort": "command",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "policy",
+      "fromPort": "allowed",
+      "to": "sandbox",
+      "toPort": "command",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "policy",
+      "fromPort": "ask",
+      "to": "approval",
+      "toPort": "request",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "approval",
+      "fromPort": "request",
+      "to": "host",
+      "toPort": "approval request",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "decision",
+      "to": "policy",
+      "toPort": "decision",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "delegate",
+      "to": "child",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "done",
+      "to": "session",
+      "toPort": "done",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "error",
+      "to": "session",
+      "toPort": "failure",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "error",
+      "to": "session",
+      "toPort": "failure",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "result",
+      "to": "out",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "error",
+      "to": "out",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "config",
+      "fromPort": "settings",
+      "to": "skills",
+      "toPort": "settings",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "config",
+      "fromPort": "instructions",
+      "to": "context",
+      "toPort": "instructions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "config",
+      "fromPort": "rules",
+      "to": "policy",
+      "toPort": "rules",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "skills",
+      "fromPort": "instructions",
+      "to": "context",
+      "toPort": "skills",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "skills",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "plugin tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "mcp",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "mcp tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "model",
+      "toPort": "tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "dispatch",
+      "toPort": "definitions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "context",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "compact",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "compact",
+      "fromPort": "compacted",
+      "to": "context",
+      "toPort": "compacted",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "context",
+      "fromPort": "context",
+      "to": "loop",
+      "toPort": "context",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "events",
+      "to": "session",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "host",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "hook",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "store",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "store",
+      "fromPort": "history",
+      "to": "context",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "store",
+      "fromPort": "history",
+      "to": "memory",
+      "toPort": "history",
+      "kind": "data",
+      "label": "Optional, if enabled"
+    },
+    {
+      "from": "memory",
+      "fromPort": "context",
+      "to": "context",
+      "toPort": "memory",
+      "kind": "data",
+      "label": "Optional, if enabled"
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "trace",
+      "toPort": "events",
+      "kind": "data",
+      "label": "Optional, if enabled"
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "out",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "model",
+      "fromPort": "response",
+      "to": "loop",
+      "toPort": "response",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "hook",
+      "fromPort": "blocked",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "sandbox",
+      "fromPort": "result",
+      "to": "dispatch",
+      "toPort": "exec result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "policy",
+      "fromPort": "denied",
+      "to": "dispatch",
+      "toPort": "exec result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "child",
+      "fromPort": "result",
+      "to": "dispatch",
+      "toPort": "child result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "result",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    }
+  ],
+  "layers": [
+    {
+      "name": "Context / inference",
+      "color": "#79b7c0",
+      "members": ["config", "skills", "context", "model", "compact"]
+    },
+    {
+      "name": "Execution / policy",
+      "color": "#e5af72",
+      "members": ["registry", "dispatch", "policy", "approval", "sandbox"]
+    },
+    {
+      "name": "Persistence / coordination",
+      "color": "#8cbf99",
+      "members": ["mcp", "child", "store", "memory", "trace"]
+    }
+  ],
+  "relations": [
+    {
+      "from": "host",
+      "to": "app_protocol",
+      "kind": "uses",
+      "label": "Client protocol"
+    },
+    {
+      "from": "exec_server",
+      "to": "exec_env",
+      "kind": "uses",
+      "label": "Configured remote execution"
+    },
+    {
+      "from": "sandbox",
+      "to": "exec_env",
+      "kind": "constrains",
+      "label": "Execution isolation"
+    }
+  ]
+}

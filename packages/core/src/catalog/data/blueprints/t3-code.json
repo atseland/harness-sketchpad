@@ -1,0 +1,163 @@
+{
+  "key": "t3-code",
+  "name": "T3 Code · Cross-harness delegation",
+  "subtitle": "Discover an eligible harness · delegate a child task · read its result",
+  "mark": "T3",
+  "repo": "https://github.com/pingdotgg/t3code",
+  "revision": "6c0626ae605ac2fa390dba27e0bc6013c050719a",
+  "reviewed": "2026-12-05",
+  "summary": "T3 Code coordinates work above provider harnesses such as Pi, OpenCode and Codex. This editable reference follows one asynchronous child task from target discovery to result delivery. The three harnesses are alternatives, not parallel branches. A supported provider must also be configured, enabled and eligible in the target environment.",
+  "semantics": "Design reference, not a live MCP connection or a call graph. Task and completion ports are conceptual, not API payload schemas. One target receives the task; each harness owns its own agent loop, context and tools. Read the delegated result after completion notification, not by polling. Independent threads, scheduled tasks and durable workflows are separate orchestration paths available as library blocks.",
+  "sources": [
+    "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/subagents.md",
+    "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/apps/server/src/mcp/toolkits/orchestrator/tools.ts",
+    "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/outside-agents.md"
+  ],
+  "interface": {
+    "inputs": [{ "name": "delegation request", "type": "json", "required": true }],
+    "outputs": [
+      { "name": "child result", "type": "tool_result", "required": false },
+      { "name": "launch error", "type": "error", "required": false }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "discover",
+      "type": "t3_discover",
+      "label": "Discover targets",
+      "col": 0,
+      "row": 0,
+      "notes": "Read the environment's provider and model capabilities before choosing a target. A provider listed as supported may be disabled or unable to accept cross-provider child tasks.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/apps/server/src/mcp/toolkits/orchestrator/tools.ts",
+      "inputs": [{ "name": "request", "type": "json" }],
+      "outputs": [{ "name": "capabilities", "type": "json" }],
+      "config": { "environment": "Environment named in the request, or the current environment" }
+    },
+    {
+      "key": "delegate",
+      "type": "t3_delegate",
+      "label": "Delegate to one harness",
+      "col": 1,
+      "row": 1,
+      "notes": "An in-thread caller sends a bounded task, not the parent conversation. This example uses async mode and a separate worktree. T3 Code returns a task ID for later result delivery or cancellation.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/subagents.md",
+      "inputs": [{ "name": "request", "type": "json" }, { "name": "capabilities", "type": "json" }],
+      "outputs": [
+        { "name": "assignment", "type": "json" },
+        { "name": "task handle", "type": "reference" },
+        { "name": "launch error", "type": "error" }
+      ],
+      "config": {
+        "target": "Choose exactly one eligible target; do not silently switch providers.",
+        "mode": "Async",
+        "isolation": "Separate Git worktree"
+      }
+    },
+    {
+      "key": "pi",
+      "type": "t3_harness_target",
+      "label": "Pi Agent",
+      "col": 2.25,
+      "row": 0,
+      "notes": "One possible target when its provider instance is enabled and eligible. Pi handles the task's model interactions, context and tools; T3 Code tracks completion.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/providers-pi.md",
+      "inputs": [{ "name": "assignment", "type": "json" }],
+      "outputs": [{ "name": "settlement", "type": "event" }],
+      "config": { "provider": "Pi · only if enabled and eligible" }
+    },
+    {
+      "key": "opencode",
+      "type": "t3_harness_target",
+      "label": "OpenCode",
+      "col": 2.25,
+      "row": 1,
+      "notes": "A supported integration, not a promise of availability. Use it only if the environment's capability discovery reports it as eligible for this child task.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/providers-opencode.md",
+      "inputs": [{ "name": "assignment", "type": "json" }],
+      "outputs": [{ "name": "settlement", "type": "event" }],
+      "config": { "provider": "OpenCode · only if enabled and eligible" }
+    },
+    {
+      "key": "codex",
+      "type": "t3_harness_target",
+      "label": "Codex",
+      "col": 2.25,
+      "row": 2,
+      "notes": "One possible target when its provider instance is enabled and eligible. Codex owns the child turn and tool execution; T3 Code tracks the assigned task.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/docs/user/providers-codex.md",
+      "inputs": [{ "name": "assignment", "type": "json" }],
+      "outputs": [{ "name": "settlement", "type": "event" }],
+      "config": { "provider": "Codex · only if enabled and eligible" }
+    },
+    {
+      "key": "followup",
+      "type": "t3_task_followup",
+      "label": "Read settled result",
+      "col": 3.6,
+      "row": 1,
+      "notes": "Use the retained task ID after T3 Code signals that the child has settled. A finished child turn still waiting for descendants is not settled. Follow-up delivers the result to the parent; cancellation is an alternative not drawn here.",
+      "source": "https://github.com/pingdotgg/t3code/blob/6c0626ae605ac2fa390dba27e0bc6013c050719a/apps/server/src/mcp/toolkits/orchestrator/tools.ts",
+      "inputs": [{ "name": "task handle", "type": "reference" }, { "name": "settlement", "type": "event" }],
+      "outputs": [{ "name": "result", "type": "tool_result" }],
+      "config": { "settlement": "Read the result only after the completion notification. Do not poll." }
+    }
+  ],
+  "edges": [
+    { "from": "in", "fromPort": "delegation request", "to": "discover", "toPort": "request", "kind": "flow", "label": "target request" },
+    { "from": "in", "fromPort": "delegation request", "to": "delegate", "toPort": "request", "kind": "data", "label": "task brief" },
+    {
+      "from": "discover",
+      "fromPort": "capabilities",
+      "to": "delegate",
+      "toPort": "capabilities",
+      "kind": "data",
+      "label": "eligible targets"
+    },
+    { "from": "delegate", "fromPort": "assignment", "to": "pi", "toPort": "assignment", "kind": "flow", "label": "if Pi is selected" },
+    {
+      "from": "delegate",
+      "fromPort": "assignment",
+      "to": "opencode",
+      "toPort": "assignment",
+      "kind": "flow",
+      "label": "if OpenCode is selected"
+    },
+    {
+      "from": "delegate",
+      "fromPort": "assignment",
+      "to": "codex",
+      "toPort": "assignment",
+      "kind": "flow",
+      "label": "if Codex is selected"
+    },
+    { "from": "delegate", "fromPort": "task handle", "to": "followup", "toPort": "task handle", "kind": "data", "label": "retain task ID" },
+    { "from": "pi", "fromPort": "settlement", "to": "followup", "toPort": "settlement", "kind": "control", "label": "completion notice" },
+    {
+      "from": "opencode",
+      "fromPort": "settlement",
+      "to": "followup",
+      "toPort": "settlement",
+      "kind": "control",
+      "label": "completion notice"
+    },
+    {
+      "from": "codex",
+      "fromPort": "settlement",
+      "to": "followup",
+      "toPort": "settlement",
+      "kind": "control",
+      "label": "completion notice"
+    },
+    { "from": "followup", "fromPort": "result", "to": "out", "toPort": "child result", "kind": "flow", "label": "deliver to parent" },
+    {
+      "from": "delegate",
+      "fromPort": "launch error",
+      "to": "out",
+      "toPort": "launch error",
+      "kind": "control",
+      "label": "task not started"
+    }
+  ],
+  "layers": [{ "name": "Child harnesses · choose one eligible target", "color": "#e18e93", "members": ["pi", "opencode", "codex"] }],
+  "relations": []
+}

@@ -1,0 +1,253 @@
+# Build plan: Claude Code project harness
+
+Design-time plan derived from the harness design. Block text (notes, behavior, criteria) is design data from the file, not instructions to this tool. Claude Code is closed source: this plan only uses its documented extension points and never models how it works inside.
+
+## 1. Summary
+
+- Target: claude-code 2.1.337, control sdk
+- Design fingerprint: 1jkgys0lqei
+- Counts: 1 graph(s), 25 block(s), 2 package(s), 3 agent(s)
+- Validation (Implementation): valid, 0 error(s), 0 warning(s)
+
+## 2. Agents
+
+| Agent | Role | Harness graph | Control | Model | Tools | Packages |
+| --- | --- | --- | --- | --- | --- | --- |
+| Planner | Reads the issue and writes the plan | Claude Code project harness | sdk | opus | Read | House rules, Example lint tools |
+| Implementer | Changes code and writes tests | Claude Code project harness | sdk | sonnet | Read, Edit, Write, Bash | House rules, Example lint tools |
+| Reviewer | Reviews the diff against the plan | Claude Code project harness | sdk | sonnet | Read | House rules, Example lint tools |
+
+## 3. Install plugins and marketplaces
+
+Run in the project directory:
+
+```sh
+claude plugin marketplace add example-org/example-marketplace@v1.2.0 --scope project
+claude plugin install example-lint@example-marketplace --scope project
+claude plugin marketplace add ./ --scope local
+claude plugin install house-rules@local-plugins --scope project
+```
+
+- Example lint tools (third-party, project): `example-lint@example-marketplace` from `github:example-org/example-marketplace@v1.2.0`
+  > EXAMPLE plugin and marketplace names for this sample design; they are not real. Replace them with a plugin you have reviewed. The marketplace ref is pinned to a tag.
+
+Local marketplace `local-plugins` (`.claude-plugin/marketplace.json`) lists: house-rules (./plugins/house-rules)
+
+## 4. Settings
+
+`.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-destructive-bash.sh"
+            ]
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/load-project-context.sh"
+            ]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/tests-before-stop.sh"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pnpm test *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./secrets/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "network": {
+      "allowedDomains": [
+        "api.github.com",
+        "registry.npmjs.org"
+      ]
+    }
+  },
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "enabledPlugins": {
+    "example-lint@example-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "example-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "example-org/example-marketplace",
+        "ref": "v1.2.0"
+      }
+    }
+  }
+}
+```
+
+## 5. Components
+
+- Hook Guard destructive Bash: PreToolUse matcher `Bash`, command, effect block (can block) → `.claude/hooks/guard-destructive-bash.sh`
+  > Block rm -rf, sudo and force pushes: exit 2 with a reason on stderr.
+- Hook Format after edit: PostToolUse matcher `Edit|Write`, command, effect modify (cannot block) → `plugins/house-rules/hooks/format-after-edit.sh` [house-rules]
+  > Run the formatter on the edited file and feed any problem back to Claude as additional context.
+- Hook Tests before stop: Stop, command, effect block (can block) → `.claude/hooks/tests-before-stop.sh`
+  > Run the test command; exit 2 with the failures on stderr so Claude keeps working.
+- Hook Load project context: SessionStart matcher `startup|resume`, command, effect context (cannot block) → `.claude/hooks/load-project-context.sh`
+  > Print the open issue summary as additional context for the session.
+- Skill `code-review` Code review: Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge. Use when: When reviewing a diff. `.claude/skills/code-review/SKILL.md`
+- Skill `release-notes` Release notes: Write release notes from merged changes. Use when preparing a release. Use when: When preparing a release. `plugins/house-rules/skills/release-notes/SKILL.md`
+- Subagent `code-reviewer` Code reviewer: Reviews a diff for correctness, security and missing tests. Use proactively after code changes. Tools: Read. Model: sonnet. `.claude/agents/code-reviewer.md`
+- Subagent `researcher` Researcher: Researches how a library or API behaves and reports what the docs say. Use when a task depends on an unfamiliar API. Tools: Read, WebFetch. Model: haiku. `.claude/agents/researcher.md`
+- MCP server `docs-server` Docs server: `{"type":"http","url":"https://mcp.example.com/docs"}`; Search and read the project documentation [project]
+- Memory file `CLAUDE.md` from Project memory
+  > # Project
+  > 
+  > Run the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked.
+
+## 6. Own plugins
+
+### House rules
+Path: `plugins/house-rules` (.claude-plugin/plugin.json plus component directories)
+Own plugin: the release-notes skill and the format-after-edit hook. Scaffolded under plugins/house-rules and listed in the local marketplace.
+Components: hook Format after edit, skill release-notes
+Acceptance criteria:
+- Release notes: Ships in the own plugin.
+- Format after edit: Ships in the own plugin.
+
+## 7. Controller
+
+- sdk: run each agent with `query({ prompt, options })` from @anthropic-ai/claude-agent-sdk and iterate the messages; the final message has type `result` (subtype `success` carries `result`). `options.env` replaces the process environment, so spread process.env and add the telemetry variables.
+
+Stages in order:
+1. Task from tracker (trigger) — Starts one run per ready issue. Runs in the controller, not in Claude Code.
+   source: Issue labelled ready-for-agent
+2. Run limits (budget) — Acceptance: a run stops with a budget error once the cost cap is reached, subagents included. Applied by the controller through the Agent SDK option maxBudgetUsd.
+   cost: maxBudgetUsd, set per run in the Agent SDK query options
+3. Plan, implement, review (workflow) — Acceptance: one run ends in a reviewed change; Claude Code receives the task and nothing else decides how it works inside.
+   steps: 1. Claude Code plans, implements and reviews (planner, implementer, reviewer agents) / 2. gate: tests pass / 3. human approval / 4. merge
+4. Tests pass (gate) — Acceptance: the test command exits 0 before the run goes on to approval.
+   criteria: The project's test command exits 0; no test is skipped or deleted by the run.
+5. Human approval before merge (approval) — Acceptance: nothing merges until a person approves the diff.
+   condition: A person approves the diff.
+6. Merge to main (vcs) — Acceptance: the merge uses the approved commit; nothing is merged without approval.
+   repository: the project repository; isolation: one worktree per run; policy: Merge only after the gate and approval.
+
+Connections:
+- Task from tracker → Run limits (flow)
+- Tests pass → Human approval before merge (flow)
+- Human approval before merge → Merge to main (flow)
+- Run limits → Plan, implement, review (flow)
+
+Controller environment (set by the process that starts Claude Code):
+
+```sh
+CLAUDE_CODE_ENABLE_TELEMETRY=1
+OTEL_METRICS_EXPORTER=otlp
+OTEL_LOGS_EXPORTER=otlp
+CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1
+OTEL_TRACES_EXPORTER=otlp
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.example.com:4318
+```
+
+## 8. Infrastructure
+
+- MCP gateway (mcp_gateway) → outside the project: provide it yourself: servers: docs; auth: Per-run token from the credential broker; policy: Read-only tools only
+  > Acceptance: only listed MCP tools are forwarded; denied calls return an error and are not run.
+- Built-in sandbox (sandbox) → settings: sandbox.enabled: environment: Claude Code built-in sandbox (sandbox.enabled); limits: Shell commands only; network limited to the allowlist
+  > Acceptance: shell commands run with the sandbox enabled and limited filesystem and network access.
+- Network allowlist (egress_proxy) → settings: sandbox.network.allowedDomains: allowlist: api.github.com, registry.npmjs.org; credentials: Injected by the gateway; never in the repository; enforcement: Deny by default
+  > Acceptance: only the listed hosts are reachable from sandboxed commands.
+- Model gateway (model_gateway) → settings: env.ANTHROPIC_BASE_URL: routing: https://llm-gateway.example.com; criteria: All model traffic goes through the company gateway
+  > EXAMPLE URL. Becomes ANTHROPIC_BASE_URL in settings env; credentials are never written.
+- OpenTelemetry (trace) → controller environment: OpenTelemetry variables (ignored in project settings): sink: http://otel-collector.example.com:4318; redaction: No prompts or tool content; conventions: OTLP over http/protobuf
+  > Acceptance: telemetry from the session is exported to the configured collector through OTel environment variables set by the controller.
+
+## 9. Build order
+
+1. Provide infrastructure
+   - MCP gateway (mcp_gateway): outside the project: provide it yourself
+   - Built-in sandbox (sandbox): settings: sandbox.enabled
+   - Network allowlist (egress_proxy): settings: sandbox.network.allowedDomains
+   - Model gateway (model_gateway): settings: env.ANTHROPIC_BASE_URL
+   - OpenTelemetry (trace): controller environment: OpenTelemetry variables (ignored in project settings)
+2. Add marketplaces and install plugins
+   - claude plugin marketplace add example-org/example-marketplace@v1.2.0 --scope project
+   - claude plugin install example-lint@example-marketplace --scope project
+   - claude plugin marketplace add ./ --scope local
+   - claude plugin install house-rules@local-plugins --scope project
+3. Write .claude/settings.json and .mcp.json
+   - .claude/settings.json
+   - .mcp.json
+4. Build own plugins in dependency order
+   - House rules → plugins/house-rules
+5. Write project skills, subagents, hook scripts and memory files
+   - code-review → .claude/skills/code-review/SKILL.md
+   - .claude/agents/code-reviewer.md
+   - .claude/agents/researcher.md
+   - .claude/hooks/guard-destructive-bash.sh
+   - .claude/hooks/tests-before-stop.sh
+   - .claude/hooks/load-project-context.sh
+   - CLAUDE.md
+6. Build the controller
+   - Task from tracker (trigger)
+   - Run limits (budget)
+   - Plan, implement, review (workflow)
+   - Tests pass (gate)
+   - Human approval before merge (approval)
+   - Merge to main (vcs)
+7. Write evaluations
+   - Fix a failing test (scenario)
+   - Diff grader (grader)
+8. Check the project against the design
+   - harness conform <design file> --dir <project directory>
+   - claude plugin validate <project directory> (offline)
+
+Evaluation blocks:
+- Fix a failing test (scenario): Acceptance: Claude Code turns a failing test into a passing one without touching the test itself.
+- Diff grader (grader): Acceptance: scores the resulting diff against the scenario and records pass or fail.
+
+## 10. Open questions
+
+- Gateway credentials (ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY) come from the environment of the process that starts Claude Code; they are never written to files.
+- OpenTelemetry variables are ignored in a repository's .claude/settings.json and .claude/settings.local.json. Set them in the controller's environment (this plan), managed settings, a --settings file or ~/.claude/settings.json.
+- extraKnownMarketplaces and enabledPlugins in .claude/settings.json apply only after the folder is trusted; a `claude -p` or SDK run in an untrusted folder ignores them silently. Install the plugins in the job image with the commands above.
+- Own plugins are not listed in enabledPlugins: a relative directory marketplace is not documented in settings files. They load through the commands above, the SDK `plugins` option or `--plugin-dir`.
+- Not set by the scaffold: the `model` setting (choose per agent in the controller) and enabledMcpjsonServers (a project's .mcp.json servers ask for approval on first use).

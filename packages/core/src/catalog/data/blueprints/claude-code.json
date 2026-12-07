@@ -1,0 +1,236 @@
+{
+  "key": "claude-code",
+  "name": "Claude Code",
+  "subtitle": "closed source · documented extension points only",
+  "mark": "⌘",
+  "repo": "https://code.claude.com/docs/en/overview",
+  "revision": "docs fetched 2026-12-06 (closed source, not commit-pinned)",
+  "reviewed": "2026-12-07",
+  "summary": "Claude Code is closed source. This blueprint is one opaque node: it shows only the documented extension surfaces (instructions, skills, subagents, MCP, permissions, hooks, settings) and outputs. Its internals are not modelled; build around it.",
+  "semantics": "Interface map of documented extension points; not a model of how Claude Code works inside.",
+  "sources": [
+    "https://code.claude.com/docs/en/hooks.md",
+    "https://code.claude.com/docs/en/settings.md",
+    "https://code.claude.com/docs/en/permissions.md",
+    "https://code.claude.com/docs/en/skills.md",
+    "https://code.claude.com/docs/en/sub-agents.md",
+    "https://code.claude.com/docs/en/mcp.md",
+    "https://code.claude.com/docs/en/memory.md",
+    "https://code.claude.com/docs/en/headless.md",
+    "https://code.claude.com/docs/en/agent-sdk/overview.md",
+    "https://code.claude.com/docs/en/plugins/components.md"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task",
+        "type": "any",
+        "required": true
+      },
+      {
+        "name": "instructions",
+        "type": "context",
+        "required": false
+      },
+      {
+        "name": "skills",
+        "type": "artifact",
+        "required": false
+      },
+      {
+        "name": "subagents",
+        "type": "artifact",
+        "required": false
+      },
+      {
+        "name": "mcp tools",
+        "type": "reference",
+        "required": false
+      },
+      {
+        "name": "permissions",
+        "type": "control",
+        "required": false
+      },
+      {
+        "name": "hooks",
+        "type": "control",
+        "required": false
+      },
+      {
+        "name": "settings",
+        "type": "json",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "any",
+        "required": false
+      },
+      {
+        "name": "hook events",
+        "type": "event",
+        "required": false
+      },
+      {
+        "name": "telemetry",
+        "type": "stream",
+        "required": false
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "claude_code",
+      "type": "claude_code",
+      "label": "Claude Code",
+      "col": 2,
+      "row": 1,
+      "notes": "Opaque: closed source, no drill-in. Extension points per the linked docs.",
+      "source": "https://code.claude.com/docs/en/hooks.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "skills",
+          "type": "artifact"
+        },
+        {
+          "name": "subagents",
+          "type": "artifact"
+        },
+        {
+          "name": "mcp tools",
+          "type": "reference"
+        },
+        {
+          "name": "permissions",
+          "type": "control"
+        },
+        {
+          "name": "hooks",
+          "type": "control"
+        },
+        {
+          "name": "settings",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "hook events",
+          "type": "event"
+        },
+        {
+          "name": "telemetry",
+          "type": "stream"
+        }
+      ],
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "fromPort": "task",
+      "to": "claude_code",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "instructions",
+      "to": "claude_code",
+      "toPort": "instructions",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "skills",
+      "to": "claude_code",
+      "toPort": "skills",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "subagents",
+      "to": "claude_code",
+      "toPort": "subagents",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "mcp tools",
+      "to": "claude_code",
+      "toPort": "mcp tools",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "permissions",
+      "to": "claude_code",
+      "toPort": "permissions",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "hooks",
+      "to": "claude_code",
+      "toPort": "hooks",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "settings",
+      "to": "claude_code",
+      "toPort": "settings",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "claude_code",
+      "fromPort": "result",
+      "to": "out",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "claude_code",
+      "fromPort": "hook events",
+      "to": "out",
+      "toPort": "hook events",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "claude_code",
+      "fromPort": "telemetry",
+      "to": "out",
+      "toPort": "telemetry",
+      "kind": "flow",
+      "label": ""
+    }
+  ],
+  "layers": [],
+  "relations": []
+}

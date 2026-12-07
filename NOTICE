@@ -1,0 +1,10 @@
+Harness Sketchpad
+Copyright (c) 2026 Aleksander Trovum Seland
+Licensed under the MIT License (see LICENSE).
+
+This repository includes a third-party file:
+
+packages/core/test/fixtures/codex/config.schema.json
+  From OpenAI Codex (https://github.com/openai/codex), tag rust-v0.174.0.
+  Licensed under the Apache License 2.0. See LICENSE-codex and NOTICE-codex
+  in the same folder.

@@ -1,0 +1,1731 @@
+{
+  "target": "opencode",
+  "revision": {
+    "repo": "anomalyco/opencode",
+    "commit": "65d023de3aa8f407743901e12e521d0ea9bcccab",
+    "short": "65d023de",
+    "version": "2.4.5",
+    "tag": null,
+    "note": "package version 2.4.5 on branch dev; NOT the commit of tag v2.4.5 (tag = 891bb1ba; the pin is 143 commits ahead, 1 behind) [lokal: gh api compare]. Docs pages are the MDX at this commit, not the live site."
+  },
+  "marks": {
+    "[kode: path:line@sha]": "read in the pinned commit",
+    "[docs: path@sha]": "doc page at the pinned commit (still a lead; code wins)",
+    "[lokal]": "run locally",
+    "[uverifisert]": "not confirmed"
+  },
+  "config": {
+    "schemaUrl": "https://opencode.ai/config.json",
+    "schemaDraft": "https://json-schema.org/draft/2020-12/schema",
+    "schemaSource": "generated from Config.Info (Effect Schema) merged with the frozen V1 schema config-v1.json; additionalProperties: false, allowComments, allowTrailingCommas",
+    "schemaSourceCite": [
+      "[kode: packages/schema/script/config-schema.ts:26@65d023de]",
+      "[kode: packages/schema/script/config-schema.ts:28@65d023de]",
+      "[kode: packages/schema/src/config.ts:26@65d023de]"
+    ],
+    "format": [
+      "opencode.json",
+      "opencode.jsonc"
+    ],
+    "variables": [
+      "{env:NAME}",
+      "{file:path}"
+    ],
+    "v2Keys": [
+      {
+        "key": "$schema",
+        "description": "JSON schema reference for configuration validation"
+      },
+      {
+        "key": "shell",
+        "description": "Default shell to use for terminal and shell tool execution"
+      },
+      {
+        "key": "model",
+        "description": "Default model to use when no session or agent model is selected"
+      },
+      {
+        "key": "default_agent",
+        "description": "Default primary agent to use when no session agent is selected"
+      },
+      {
+        "key": "update",
+        "description": "Disable updates, notify when one is available, or install updates automatically"
+      },
+      {
+        "key": "share",
+        "description": "Control whether sessions may be shared manually, automatically, or not at all"
+      },
+      {
+        "key": "enterprise",
+        "description": "Enterprise sharing service configuration"
+      },
+      {
+        "key": "username",
+        "description": "Username displayed in conversations and used for telemetry identity"
+      },
+      {
+        "key": "timezone",
+        "description": "IANA time zone for schedules, e.g. America/Los_Angeles. Defaults to the server's local zone"
+      },
+      {
+        "key": "automations",
+        "description": "Run prompts, shell commands or Code Mode actions on a timer, on a cron schedule, or on push events from connected MCP servers. Defaults to true; set false to disable."
+      },
+      {
+        "key": "permissions",
+        "description": "Ordered tool permission rules applied to agent tool use"
+      },
+      {
+        "key": "policies",
+        "description": "Ordered policies controlling access to providers, tools, and integrations"
+      },
+      {
+        "key": "agents",
+        "description": "Named built-in agent overrides and custom agent definitions"
+      },
+      {
+        "key": "snapshots",
+        "description": "Enable snapshots used for undo and revert behavior"
+      },
+      {
+        "key": "watcher",
+        "description": "Filesystem watcher configuration"
+      },
+      {
+        "key": "formatter",
+        "description": "Enable built-in formatters or configure formatter overrides"
+      },
+      {
+        "key": "lsp",
+        "description": "Enable built-in language servers or configure server overrides"
+      },
+      {
+        "key": "media",
+        "description": "Media processing configuration"
+      },
+      {
+        "key": "tool_output",
+        "description": "Tool output truncation thresholds"
+      },
+      {
+        "key": "mcp",
+        "description": "MCP server configuration"
+      },
+      {
+        "key": "compaction",
+        "description": "Conversation compaction behavior"
+      },
+      {
+        "key": "skills",
+        "description": "Additional paths or URLs to discover skills from"
+      },
+      {
+        "key": "commands",
+        "description": "Named slash command definitions"
+      },
+      {
+        "key": "instructions",
+        "description": "Additional paths or URLs supplying ambient instructions"
+      },
+      {
+        "key": "references",
+        "description": "Named local directories or Git repositories available as external context"
+      },
+      {
+        "key": "websearch",
+        "description": "Web search provider selection"
+      },
+      {
+        "key": "plugins",
+        "description": "Ordered plugin enablement directives and external package declarations"
+      },
+      {
+        "key": "worktree",
+        "description": "Directory defaults for local worktree creation"
+      },
+      {
+        "key": "warming",
+        "description": "Keep recently active sessions warm with transient model requests (default: false)"
+      },
+      {
+        "key": "providers",
+        "description": ""
+      },
+      {
+        "key": "experimental",
+        "description": ""
+      }
+    ],
+    "v2KeyCount": 31,
+    "v1Aliases": [
+      {
+        "key": "logLevel",
+        "status": "ignored-with-warning",
+        "v2": null,
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:45@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "server",
+        "status": "ignored-with-warning",
+        "v2": null,
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:45@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "command",
+        "status": "migrated-in-memory",
+        "v2": "commands",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:118@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "reference",
+        "status": "migrated-in-memory",
+        "v2": "references",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:101@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "snapshot",
+        "status": "migrated-in-memory",
+        "v2": "snapshots",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:70@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "plugin",
+        "status": "migrated-in-memory",
+        "v2": "plugins",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:203@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "autoshare",
+        "status": "migrated-in-memory",
+        "v2": "share",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:79@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "autoupdate",
+        "status": "migrated-in-memory",
+        "v2": "update",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:73@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "disabled_providers",
+        "status": "migrated-in-memory",
+        "v2": "policies provider.use",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:464@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "enabled_providers",
+        "status": "migrated-in-memory",
+        "v2": "policies provider.use",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:453@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "small_model",
+        "status": "migrated-in-memory",
+        "v2": "agents.title.model",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:137@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "subagent_depth",
+        "status": "ignored-with-warning",
+        "v2": null,
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:45@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "mode",
+        "status": "migrated-in-memory",
+        "v2": "agents (mode: primary)",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:152@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "agent",
+        "status": "migrated-in-memory",
+        "v2": "agents",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:134@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "provider",
+        "status": "migrated-in-memory",
+        "v2": "providers",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:180@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "layout",
+        "status": "ignored-with-warning",
+        "v2": null,
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:45@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "permission",
+        "status": "migrated-in-memory",
+        "v2": "permissions",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:192@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "tools",
+        "status": "migrated-in-memory",
+        "v2": "permissions (tool:false -> deny rule)",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:191@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      },
+      {
+        "key": "attachment",
+        "status": "migrated-in-memory",
+        "v2": "media",
+        "source": [
+          "[kode: packages/core/src/config/normalize.ts:84@65d023de]",
+          "[kode: packages/schema/script/config-schema.ts:11@65d023de]"
+        ]
+      }
+    ],
+    "v1AliasCount": 19,
+    "sharedKeys": [
+      "$schema",
+      "shell",
+      "skills",
+      "references",
+      "watcher",
+      "share",
+      "model",
+      "default_agent",
+      "username",
+      "mcp",
+      "formatter",
+      "lsp",
+      "instructions",
+      "enterprise",
+      "tool_output",
+      "compaction",
+      "experimental"
+    ],
+    "sharedKeysNote": "keys in both V1 and V2 keep the V2 shape and also accept their V1 sub-keys; a changed type accepts either shape (combine in config-schema.ts)",
+    "sharedKeysSource": "[kode: packages/schema/script/config-schema.ts:63@65d023de]",
+    "absentKeys": {
+      "hooks": "no shell-command hooks key",
+      "sandbox": "no sandbox key",
+      "env": "no env map"
+    },
+    "absentKeysEvidence": "none of these is in the V2 or V1 key sets above [kode: derived]",
+    "experimentalKeys": [
+      "all_flags",
+      "artifacts",
+      "browser_stream_tunnel",
+      "codemode_agents",
+      "codemode_repl",
+      "codemode_vm",
+      "compaction_jobs",
+      "console_watches",
+      "full_codemode",
+      "google_ai_plan",
+      "home_memory",
+      "image_generate",
+      "location_idle_timeout",
+      "machine_relays",
+      "machines",
+      "mcp_skills",
+      "media_blob",
+      "opencode_api",
+      "part_rows",
+      "policies",
+      "portable_shell_scanner",
+      "project_overlay",
+      "rich_media",
+      "sqlite_fts",
+      "subagent_depth",
+      "todo",
+      "video_generate"
+    ],
+    "experimentalV1Keys": [
+      "batch_tool",
+      "continue_loop_on_deny",
+      "disable_paste_summary",
+      "mcp_timeout",
+      "openTelemetry",
+      "policies",
+      "primary_tools"
+    ],
+    "experimentalIgnoredWithWarning": [
+      "disable_paste_summary",
+      "batch_tool",
+      "openTelemetry",
+      "primary_tools",
+      "continue_loop_on_deny"
+    ],
+    "locations": {
+      "fileNames": [
+        "opencode.json",
+        "opencode.jsonc"
+      ],
+      "globalDir": {
+        "path": "$XDG_CONFIG_HOME/opencode (default ~/.config/opencode); OPENCODE_CONFIG_DIR replaces it",
+        "source": [
+          "[kode: packages/util/src/global-roots.ts:7@65d023de]",
+          "[kode: packages/util/src/global.ts:79@65d023de]"
+        ]
+      },
+      "globalDirAlsoHolds": [
+        "agents/",
+        "commands/",
+        "skills/ (and skill/)",
+        "plugins/",
+        "AGENTS.md"
+      ],
+      "project": {
+        "direct": "opencode.json(c) in cwd and every parent up to the filesystem root",
+        "dotOpencode": ".opencode/ in cwd and every parent (opencode.json(c) plus agents/ commands/ skills/ plugins/)",
+        "source": [
+          "[kode: packages/core/src/config/discovery.ts:97@65d023de]",
+          "[kode: packages/core/src/config/discovery.ts:158@65d023de]"
+        ]
+      },
+      "systemDir": {
+        "darwin": "/Library/Application Support/opencode",
+        "linux": "/etc/opencode",
+        "win32": "%ProgramData%\\opencode",
+        "source": [
+          "[kode: packages/core/src/config/discovery.ts:29@65d023de]"
+        ]
+      },
+      "macosMdm": {
+        "domain": "ai.opencode.managed",
+        "paths": [
+          "/Library/Managed Preferences/<user>/ai.opencode.managed.plist",
+          "/Library/Managed Preferences/ai.opencode.managed.plist"
+        ],
+        "note": "first existing path wins; converted with plutil; only read on darwin with the platform system dir",
+        "source": [
+          "[kode: packages/core/src/config/discovery.ts:36@65d023de]",
+          "[kode: packages/core/src/config.ts:283@65d023de]"
+        ]
+      },
+      "compatDirs": {
+        "claude": [
+          ".claude/ (global ~/.claude and project) skills; CLAUDE.md fallback for instructions"
+        ],
+        "agents": [
+          ".agents/ (global ~/.agents and project) skills"
+        ],
+        "source": [
+          "[kode: packages/core/src/config/discovery.ts:81@65d023de]",
+          "[kode: packages/core/src/config/discovery.ts:80@65d023de]"
+        ]
+      },
+      "overlay": {
+        "path": "<globalDir>/project/<projectID>",
+        "gate": "experimental flag project_overlay",
+        "source": [
+          "[kode: packages/core/src/config/discovery.ts:61@65d023de]",
+          "[kode: packages/core/src/config.ts:410@65d023de]"
+        ]
+      }
+    },
+    "precedenceLowToHigh": [
+      {
+        "layer": "managed policies only (the `policies` of the system dir and MDM plist, loaded first because policies evaluate earliest-loaded first)",
+        "source": [
+          "[kode: packages/core/src/config.ts:348@65d023de]"
+        ]
+      },
+      {
+        "layer": "integration documents (connected OpenCode Console workspace)",
+        "source": [
+          "[kode: packages/core/src/config.ts:402@65d023de]"
+        ]
+      },
+      {
+        "layer": "well-known remote config documents",
+        "source": [
+          "[kode: packages/core/src/config.ts:403@65d023de]"
+        ]
+      },
+      {
+        "layer": "global dir: opencode.json(c) then the dir entry",
+        "source": [
+          "[kode: packages/core/src/config.ts:404@65d023de]"
+        ]
+      },
+      {
+        "layer": "OPENCODE_CONFIG (explicit file)",
+        "source": [
+          "[kode: packages/core/src/config.ts:405@65d023de]"
+        ]
+      },
+      {
+        "layer": "project direct opencode.json(c), farthest to closest",
+        "source": [
+          "[kode: packages/core/src/config.ts:406@65d023de]"
+        ]
+      },
+      {
+        "layer": "project .opencode/ dirs, farthest to closest",
+        "source": [
+          "[kode: packages/core/src/config.ts:407@65d023de]"
+        ]
+      },
+      {
+        "layer": "personal project overlay (only with project_overlay flag)",
+        "source": [
+          "[kode: packages/core/src/config.ts:421@65d023de]"
+        ]
+      },
+      {
+        "layer": "OPENCODE_CONFIG_CONTENT (inline JSON/JSONC)",
+        "source": [
+          "[kode: packages/core/src/config.ts:409@65d023de]"
+        ]
+      },
+      {
+        "layer": "managed settings: system dir, then macOS MDM plist (highest; policies stripped, they were loaded first)",
+        "source": [
+          "[kode: packages/core/src/config.ts:409@65d023de]",
+          "[kode: packages/core/src/config.ts:340@65d023de]"
+        ]
+      }
+    ],
+    "envOverrides": [
+      {
+        "name": "OPENCODE_CONFIG",
+        "effect": "extra explicit config file",
+        "source": "[kode: packages/cli/src/server-process.ts:132@65d023de]"
+      },
+      {
+        "name": "OPENCODE_CONFIG_DIR",
+        "effect": "replaces the global config dir",
+        "source": "[kode: packages/cli/src/server-process.ts:123@65d023de]"
+      },
+      {
+        "name": "OPENCODE_CONFIG_CONTENT",
+        "effect": "inline config, above project and below managed",
+        "source": "[kode: packages/cli/src/server-process.ts:133@65d023de]"
+      },
+      {
+        "name": "OPENCODE_CONFIG_PROJECT_DISABLE",
+        "effect": "skip project config (alias OPENCODE_DISABLE_PROJECT_CONFIG)",
+        "source": "[kode: packages/cli/src/server-process.ts:125@65d023de]"
+      },
+      {
+        "name": "OPENCODE_DISABLE_CLAUDE_CODE",
+        "effect": "no .claude skills and no CLAUDE.md fallback (_SKILLS / _PROMPT variants split the two)",
+        "source": "[kode: packages/cli/src/server-process.ts:129@65d023de]"
+      },
+      {
+        "name": "OPENCODE_FLAGS",
+        "effect": "comma list of experimental flags, e.g. all,-media_blob",
+        "source": "[kode: packages/schema/src/config/flag.ts:3@65d023de]"
+      },
+      {
+        "name": "OPENCODE_PASSWORD",
+        "effect": "server password (also OPENCODE_SERVER_PASSWORD, deleted from the child env)",
+        "source": "[kode: packages/cli/src/server-process.ts:88@65d023de]"
+      }
+    ],
+    "mergeSemantics": [
+      {
+        "claim": "scalars: closest/highest layer wins; plugins, skills, instructions arrays combine; permission rules append in order; agent definitions merge",
+        "source": "[docs: services/site/src/docs/content/config.mdx@65d023de]"
+      },
+      {
+        "claim": "a higher-precedence MCP server entry replaces the whole server object",
+        "source": "[docs: services/site/src/docs/content/mcp-servers.mdx@65d023de]"
+      },
+      {
+        "claim": "policies evaluate in reverse order: managed first, so managed wins; settings alone cannot stop users adding providers/MCP/agents/plugins",
+        "source": [
+          "[docs: services/site/src/docs/content/policies.mdx@65d023de]",
+          "[kode: packages/core/src/config.ts:341@65d023de]"
+        ]
+      }
+    ],
+    "terminalClientConfig": "cli.json (global only) holds terminal-client settings; it is not read by the server config [docs: services/site/src/docs/content/migrate-v1.mdx@65d023de]"
+  },
+  "plugins": {
+    "variant": "promise",
+    "variantWhy": "`@opencode/plugin` (the package root) exports the Promise API and the Effect API is the subpath `@opencode/plugin/effect` [kode: packages/plugin/package.json:16@65d023de]; every docs template (build/plugins/index, quick start, server page) uses Plugin.define({ id, async setup(ctx) }) and the docs call the Effect variant an alternative [docs: services/site/src/docs/content/build/plugins/index.mdx@65d023de]. Both variants register the same hooks; only the callback type differs.",
+    "package": "@opencode/plugin",
+    "version": "2.4.5",
+    "define": "export default Plugin.define({ id, async setup(ctx) { ...; return () => cleanup } })",
+    "hooks": [
+      {
+        "domain": "session",
+        "name": "fork",
+        "register": "ctx.session.hook(\"fork\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [],
+        "otherControl": null,
+        "observeOnly": true,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "Notification after the history copy; the result is dropped.",
+        "readBack": [
+          "[kode: packages/core/src/session.ts:411@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:210@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "prompt",
+        "register": "ctx.session.hook(\"prompt\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "prompt.text",
+          "prompt.files",
+          "prompt.agents",
+          "prompt.skills",
+          "metadata",
+          "delivery"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "No typed reject: a thrown error is a defect, not a rejection.",
+        "readBack": [
+          "[kode: packages/core/src/session/prompt.ts:42@65d023de]",
+          "[kode: packages/core/src/session/prompt.ts:54@65d023de]",
+          "[kode: packages/core/src/session/prompt.ts:87@65d023de]",
+          "[kode: packages/core/src/session/prompt.ts:89@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:211@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "context",
+        "register": "ctx.session.hook(\"context\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "system",
+          "messages",
+          "options",
+          "tools"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "Tools can be removed, renamed (moved to a new key) or have description/schema edited; entries a hook invents are dropped.",
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:414@65d023de]",
+          "[kode: packages/core/src/session/model-request.ts:390@65d023de]",
+          "[kode: packages/core/src/session/model-request.ts:385@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:212@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "compaction",
+        "register": "ctx.session.hook(\"compaction\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "system",
+          "messages",
+          "options",
+          "tools",
+          "result"
+        ],
+        "otherControl": "set result to skip the compaction model request",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "Same request fields as context.",
+        "readBack": [
+          "[kode: packages/core/src/session/compaction.ts:670@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:213@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "generate",
+        "register": "ctx.session.hook(\"generate\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "system",
+          "messages",
+          "options",
+          "tools"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "Transient ctx.session.generate requests.",
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:543@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:214@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "title",
+        "register": "ctx.session.hook(\"title\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "system",
+          "messages",
+          "options",
+          "result"
+        ],
+        "otherControl": "set result to skip the title model request",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/title.ts:97@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:215@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "experimental.model.resolve",
+        "register": "ctx.session.hook(\"experimental.model.resolve\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "model (same provider only)"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": true,
+        "note": "A model from another provider fails the request with ModelUnavailableError (a failure of the request, not of a guard).",
+        "readBack": [
+          "[kode: packages/core/src/session/runner/model.ts:124@65d023de]",
+          "[kode: packages/core/src/session/runner/model.ts:24@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:216@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "model.request",
+        "register": "ctx.session.hook(\"model.request\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "baseURL",
+          "headers"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:442@65d023de]",
+          "[kode: packages/core/src/session/model-request.ts:445@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:217@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "http.request",
+        "register": "ctx.session.hook(\"http.request\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "request",
+          "response"
+        ],
+        "otherControl": "setting response short-circuits the upstream call",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:459@65d023de]",
+          "[kode: packages/core/src/session/model-request.ts:457@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:218@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "http.response",
+        "register": "ctx.session.hook(\"http.response\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "response"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:458@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:219@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "experimental.ws.handshake",
+        "register": "ctx.session.hook(\"experimental.ws.handshake\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "url",
+          "headers"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": true,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:494@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:220@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "experimental.ws.send",
+        "register": "ctx.session.hook(\"experimental.ws.send\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "frame"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": true,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:497@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:221@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "experimental.ws.receive",
+        "register": "ctx.session.hook(\"experimental.ws.receive\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "frame"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": true,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/model-request.ts:501@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:222@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "retry",
+        "register": "ctx.session.hook(\"retry\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "decision (retry flag, delay)"
+        ],
+        "otherControl": "can stop or delay retries only",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": null,
+        "readBack": [
+          "[kode: packages/core/src/session/runner/retry.ts:46@65d023de]",
+          "[kode: packages/core/src/session/runner/retry.ts:48@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:223@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "session",
+        "name": "experimental.idle",
+        "register": "ctx.session.hook(\"experimental.idle\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [],
+        "otherControl": "return value ignored; a plugin may admit input through ctx.session so the session keeps working",
+        "observeOnly": false,
+        "codeOnly": true,
+        "experimental": true,
+        "note": "Code-only; runs just before the session goes idle.",
+        "readBack": [
+          "[kode: packages/core/src/session/runner/llm.ts:201@65d023de]",
+          "[kode: packages/core/src/session/runner/llm.ts:205@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/session.ts:224@65d023de]"
+        ]
+      },
+      {
+        "domain": "permission",
+        "name": "evaluate",
+        "register": "ctx.permission.hook(\"evaluate\", cb)",
+        "canBlock": true,
+        "blockMechanism": "set effect=deny (the call is blocked); a configured deny skips the hook and is final",
+        "canModify": [
+          "effect",
+          "message"
+        ],
+        "otherControl": "can lift a configured ask to allow",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "Runs only after config deny and policy deny; hook effect is the final effect.",
+        "readBack": [
+          "[kode: packages/core/src/permission.ts:258@65d023de]",
+          "[kode: packages/core/src/permission.ts:279@65d023de]",
+          "[kode: packages/core/src/permission.ts:251@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/permission.ts:22@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "push",
+        "name": "send",
+        "register": "ctx.experimental.push.hook(\"send\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "title",
+          "body",
+          "attention",
+          "data",
+          "skip"
+        ],
+        "otherControl": "skip=true drops the phone notification (not an agent action)",
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": true,
+        "note": "Experimental. Other fields are ignored.",
+        "readBack": [
+          "[kode: packages/core/src/plugin/host.ts:360@65d023de]",
+          "[kode: packages/core/src/push/watcher.ts:94@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/push.ts:34@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "shell",
+        "name": "create.before",
+        "register": "ctx.shell.hook(\"create.before\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "command",
+          "cwd",
+          "timeout",
+          "shell",
+          "env"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "invocation is mutated in place and used for the spawn. Editing command can rewrite what runs, but permission was already granted for the original.",
+        "readBack": [
+          "[kode: packages/core/src/shell.ts:908@65d023de]",
+          "[kode: packages/core/src/shell.ts:913@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/shell.ts:12@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "tool",
+        "name": "execute.before",
+        "register": "ctx.tool.hook(\"execute.before\", cb)",
+        "canBlock": true,
+        "blockMechanism": "throw Tool.Error (fail channel) rejects the call before it runs; renaming tool to a missing one also fails the call",
+        "canModify": [
+          "tool",
+          "input"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "The only hook with a typed failure; the runtime comment says so.",
+        "readBack": [
+          "[kode: packages/core/src/tool.ts:720@65d023de]",
+          "[kode: packages/core/src/tool.ts:380@65d023de]",
+          "[kode: packages/plugin/src/promise/adapter.ts:280@65d023de]",
+          "[kode: packages/plugin/src/promise/adapter.ts:766@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/tool.ts:26@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "tool",
+        "name": "execute.after",
+        "register": "ctx.tool.hook(\"execute.after\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "result (completed)",
+          "error (error)"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": false,
+        "experimental": false,
+        "note": "A thrown error here is a defect.",
+        "readBack": [
+          "[kode: packages/core/src/tool.ts:298@65d023de]",
+          "[kode: packages/core/src/tool.ts:265@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/tool.ts:36@65d023de]",
+          "[docs: services/site/src/docs/content/build/plugins/server.mdx@65d023de]"
+        ]
+      },
+      {
+        "domain": "aisdk",
+        "name": "sdk",
+        "register": "ctx.aisdk.hook(\"sdk\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "sdk"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": true,
+        "experimental": false,
+        "note": "Code-only; supplies or replaces the AI SDK provider instance.",
+        "readBack": [
+          "[kode: packages/core/src/aisdk.ts:357@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/aisdk.ts:6@65d023de]"
+        ]
+      },
+      {
+        "domain": "aisdk",
+        "name": "language",
+        "register": "ctx.aisdk.hook(\"language\", cb)",
+        "canBlock": false,
+        "blockMechanism": null,
+        "canModify": [
+          "language"
+        ],
+        "otherControl": null,
+        "observeOnly": false,
+        "codeOnly": true,
+        "experimental": false,
+        "note": "Code-only; supplies or replaces the language model.",
+        "readBack": [
+          "[kode: packages/core/src/aisdk.ts:365@65d023de]"
+        ],
+        "source": [
+          "[kode: packages/plugin/src/effect/aisdk.ts:12@65d023de]"
+        ]
+      }
+    ],
+    "hooksNote": "Hooks are registered with ctx.<domain>.hook(name, cb); several plugins run in registration order and see earlier edits [kode: packages/core/src/plugin/hooks.ts:95@65d023de]. Only tool execute.before has a typed failure channel [kode: packages/core/src/plugin/hooks.ts:26@65d023de]. In the Promise variant every other hook is wrapped in Effect.promise, so a throw there is a defect, not a rejection [kode: packages/plugin/src/promise/adapter.ts:554@65d023de]; the runtime effect of such a defect on the calling turn is [uverifisert].",
+    "hookCount": 22,
+    "codeOnlyHooks": [
+      "aisdk.language",
+      "aisdk.sdk",
+      "session.experimental.idle"
+    ],
+    "failureChannelHooks": [
+      "tool.execute.before"
+    ],
+    "loading": {
+      "autoDiscovery": "every plugins/ (and legacy plugin/) dir of the system dir, global dir and each .opencode dir; direct .ts/.js files and package dirs",
+      "configKey": "plugins: [ string | { package, options } ]; a string starting with `-` removes that target (applied after auto-discovered ones)",
+      "targets": [
+        "npm spec (name, name@version, @scope/name, name@latest, range)",
+        "git spec",
+        "relative path ./ ../ or file:// resolved against the config file dir",
+        "absolute directory"
+      ],
+      "localPathRule": "a configured absolute path must be a directory; a single file is skipped with a warning",
+      "versionPinSyntax": "`name@1.2.3` pins; a bare name or repository and other dist-tags, Git tags and commits stay on what is installed; `name@latest`, ranges and branches follow newer versions",
+      "autoUpdate": "floating specs are rechecked every 24h",
+      "source": [
+        "[kode: packages/core/src/config/plugin/source.ts:122@65d023de]",
+        "[kode: packages/core/src/config/plugin/source.ts:156@65d023de]",
+        "[kode: packages/util/src/npm.ts:41@65d023de]",
+        "[kode: packages/core/src/plugin/update.ts:10@65d023de]",
+        "[docs: services/site/src/docs/content/plugins.mdx@65d023de]"
+      ],
+      "controlList": {
+        "claim": "docs describe a control list with \"*\", \"-id\" and \"id.*\"; code shows `-target` removal only in config parsing",
+        "source": [
+          "[docs: services/site/src/docs/content/plugins.mdx@65d023de]",
+          "[uverifisert: wildcard handling not read in the fetched files]"
+        ]
+      }
+    },
+    "sandbox": "plugins run in the server process and are not sandboxed [docs: services/site/src/docs/content/policies.mdx@65d023de]",
+    "v1": "V1 plugins (`@opencode-ai/plugin` function returning a hooks object) do not run in V2 [docs: services/site/src/docs/content/build/plugins/migrate-v1.mdx@65d023de]"
+  },
+  "permissions": {
+    "configKey": "permissions: [ { action, resource, effect } ]",
+    "ruleSchema": {
+      "action": "string (wildcard)",
+      "resource": "string (wildcard)",
+      "effect": [
+        "allow",
+        "ask",
+        "deny"
+      ],
+      "source": "[kode: packages/schema/src/permission.ts:60@65d023de]"
+    },
+    "effects": [
+      "allow",
+      "ask",
+      "deny"
+    ],
+    "ordering": {
+      "semantics": "last matching rule wins within a ruleset; later layers (session over agent over defaults) are consulted first; no match = ask; several resources combine deny > ask > allow",
+      "evidence": [
+        {
+          "claim": "matchLast: rules.findLast over the ruleset (last match wins)",
+          "source": "[kode: packages/core/src/permission/policy.ts:100@65d023de]"
+        },
+        {
+          "claim": "later `override` layer is matched before its base",
+          "source": "[kode: packages/core/src/permission/policy.ts:115@65d023de]"
+        },
+        {
+          "claim": "no matching rule = ask",
+          "source": "[kode: packages/core/src/permission/policy.ts:125@65d023de]"
+        },
+        {
+          "claim": "multi-resource: any deny denies, else any ask asks",
+          "source": "[kode: packages/core/src/permission/policy.ts:136@65d023de]"
+        },
+        {
+          "claim": "fallback layer (saved `always` approvals) only settles `ask`, never overrides allow or deny",
+          "source": "[kode: packages/core/src/permission/policy.ts:118@65d023de]"
+        },
+        {
+          "claim": "layers per call: agent permissions, then session permissions",
+          "source": "[kode: packages/core/src/permission.ts:233@65d023de]"
+        },
+        {
+          "claim": "global `permissions` are appended to every agent, then the agent's own rules after them",
+          "source": [
+            "[kode: packages/core/src/config/plugin/agent.ts:71@65d023de]",
+            "[kode: packages/core/src/config/plugin/agent.ts:102@65d023de]"
+          ]
+        },
+        {
+          "claim": "order of checks: configured deny, then managed policy deny, then saved approvals, then the permission.evaluate hook",
+          "source": [
+            "[kode: packages/core/src/permission.ts:250@65d023de]",
+            "[kode: packages/core/src/permission.ts:253@65d023de]",
+            "[kode: packages/core/src/permission.ts:258@65d023de]"
+          ]
+        }
+      ],
+      "docs": "[docs: services/site/src/docs/content/permissions.mdx@65d023de]"
+    },
+    "wildcards": {
+      "*": "any characters including /",
+      "?": "exactly one character",
+      "trailingSpaceStar": "a pattern ending in ' *' also matches the bare command",
+      "backslashToSlash": true,
+      "caseInsensitive": "Windows and macOS file paths (path actions read/edit/external_directory); Windows for all",
+      "source": [
+        "[kode: packages/core/src/util/wildcard.ts:9@65d023de]",
+        "[kode: packages/core/src/util/wildcard.ts:10@65d023de]",
+        "[kode: packages/core/src/util/wildcard.ts:12@65d023de]",
+        "[kode: packages/core/src/permission/policy.ts:20@65d023de]"
+      ]
+    },
+    "actions": {
+      "fromCode": [
+        "edit",
+        "external_directory",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "webfetch",
+        "websearch"
+      ],
+      "toolNames": [
+        "cancel",
+        "classify",
+        "edit",
+        "glob",
+        "grep",
+        "generate_image",
+        "patch",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "generate_video",
+        "webfetch",
+        "websearch",
+        "write"
+      ],
+      "note": "the permission action usually equals the tool name (action: name); write and patch ask the `edit` action; MCP tools use <server>_<tool>; plugins may define any string",
+      "source": [
+        "[kode: packages/core/src/tool/plugin/skill.ts:53@65d023de]",
+        "[kode: packages/core/src/tool/plugin/patch.ts:202@65d023de]",
+        "[kode: packages/core/src/tool/plugin/question.ts:65@65d023de]",
+        "[docs: services/site/src/docs/content/permissions.mdx@65d023de]"
+      ],
+      "toolNamesSource": "export const name = ... in packages/core/src/tool/plugin/*.ts [kode: packages/core/src/tool/plugin/shell.ts:31@65d023de]"
+    },
+    "pathActions": [
+      "external_directory",
+      "read",
+      "edit"
+    ],
+    "pathActionsSource": "[kode: packages/core/src/permission/policy.ts:10@65d023de]",
+    "defaults": {
+      "claim": "base rules allow `*/*`, ask for .env reads except *.env.example, external_directory allowed; build/plan/general/explore have own sets",
+      "source": "[docs: services/site/src/docs/content/permissions.mdx@65d023de]"
+    },
+    "approvals": {
+      "values": [
+        "once",
+        "always",
+        "reject"
+      ],
+      "source": "[kode: packages/schema/src/permission.ts:42@65d023de]"
+    },
+    "nonInteractive": "`opencode run --auto` approves every request not explicitly denied; hidden aliases --yolo and --dangerously-skip-permissions [kode: packages/cli/src/commands/commands.ts:54@65d023de]",
+    "v1Shape": "permission: { bash: {...}, edit: ... } and tools: { x: false } are still read and migrated to rules [kode: packages/core/src/config/normalize.ts:192@65d023de]"
+  },
+  "policies": {
+    "configKey": "policies: [ { action, resource, effect } ]",
+    "effects": [
+      "allow",
+      "deny"
+    ],
+    "actions": [
+      "provider.use",
+      "tool.use",
+      "experimental.tool.auto",
+      "experimental.permission.save",
+      "integration.connect",
+      "integration.use",
+      "mcp.use",
+      "skill.use",
+      "plugin.use",
+      "websearch.use"
+    ],
+    "semantics": "ordered, last match wins, no match = allowed, never prompts, only tightens; evaluated in reverse config precedence so managed wins",
+    "source": [
+      "[kode: packages/schema/src/config/policy.ts:5@65d023de]",
+      "[docs: services/site/src/docs/content/policies.mdx@65d023de]",
+      "[kode: packages/core/src/permission.ts:253@65d023de]"
+    ],
+    "toolUseResource": "<tool>:<input>, e.g. shell:git *",
+    "toolUseSource": "[kode: packages/schema/src/config/policy.ts:10@65d023de]"
+  },
+  "agents": {
+    "configKey": "agents: { <id>: { ...fields } }",
+    "files": {
+      "globs": [
+        "{agent,agents}/**/*.md (subagent unless mode says otherwise)",
+        "{mode,modes}/*.md (forced mode: primary)"
+      ],
+      "dirs": [
+        "<globalDir>/agents/",
+        "<systemDir>/agents/",
+        ".opencode/agents/ (every .opencode up to root)"
+      ],
+      "preferred": ".opencode/agents/<name>.md",
+      "id": "frontmatter `name` if a string, else the path under the dir without the agents/ prefix and .md (nested path = team/reviewer)",
+      "body": "markdown body becomes `system` (V2) / `prompt` (V1)",
+      "source": [
+        "[kode: packages/core/src/config/plugin/agent.ts:22@65d023de]",
+        "[kode: packages/core/src/config/plugin/agent.ts:157@65d023de]",
+        "[kode: packages/core/src/config/plugin/agent.ts:176@65d023de]"
+      ]
+    },
+    "frontmatterFieldsV2": [
+      "model",
+      "request",
+      "system",
+      "description",
+      "mode",
+      "hidden",
+      "color",
+      "steps",
+      "disabled",
+      "permissions",
+      "name (id override)",
+      "variant (joined into model as provider/model#variant)"
+    ],
+    "frontmatterFieldsV2Source": [
+      "[kode: packages/schema/src/config/agent.ts:11@65d023de]",
+      "[kode: packages/core/src/config/plugin/agent.ts:32@65d023de]"
+    ],
+    "frontmatterFieldsV1": [
+      "model",
+      "variant",
+      "temperature",
+      "top_p",
+      "prompt",
+      "tools",
+      "disable",
+      "description",
+      "mode",
+      "hidden",
+      "options",
+      "color",
+      "steps",
+      "maxSteps",
+      "permission"
+    ],
+    "detection": "a file with unsupported keys and none of permissions/request/system/disabled is read as V1; otherwise unknown keys are ignored with a warning",
+    "detectionSource": [
+      "[kode: packages/core/src/config/plugin/agent.ts:34@65d023de]",
+      "[kode: packages/core/src/config/plugin/agent.ts:167@65d023de]"
+    ],
+    "modes": [
+      "primary",
+      "subagent",
+      "all"
+    ],
+    "colorPattern": "#rrggbb (an invalid color is dropped, not the agent)",
+    "requestFieldNote": "`request` headers/body are merged into the agent; whether they are sent is [uverifisert] (reference.md claimed not yet sent, docs only)",
+    "builtins": {
+      "visible": [
+        "build",
+        "plan",
+        "general",
+        "explore"
+      ],
+      "hidden": [
+        "compaction",
+        "title",
+        "summary"
+      ],
+      "source": [
+        "[kode: packages/core/src/plugin/agent.ts:67@65d023de]",
+        "[docs: services/site/src/docs/content/agents.mdx@65d023de]"
+      ]
+    },
+    "disable": "agents.<id>.disabled: true removes the agent [kode: packages/core/src/config/plugin/agent.ts:78@65d023de]"
+  },
+  "commands": {
+    "configKey": "commands: { <name>: { template, description?, agent?, model?, subagent?, subtask? } }",
+    "frontmatterFields": [
+      "description",
+      "agent",
+      "model",
+      "subagent",
+      "subtask"
+    ],
+    "bodyIsTemplate": true,
+    "deprecatedAlias": {
+      "subtask": "subagent"
+    },
+    "files": "{command,commands}/**/*.md under each config dir; name = path under it without the prefix and .md (nested = /team/review)",
+    "placeholders": [
+      "$ARGUMENTS",
+      "$1..$n"
+    ],
+    "shellInjection": "!`cmd` runs through the shell before the prompt is built, outside the permission flow",
+    "source": [
+      "[kode: packages/core/src/config/plugin/command.ts:125@65d023de]",
+      "[kode: packages/core/src/config/plugin/command.ts:224@65d023de]",
+      "[kode: packages/core/src/config/plugin/command.ts:200@65d023de]",
+      "[kode: packages/schema/src/config/command.ts:13@65d023de]"
+    ]
+  },
+  "skills": {
+    "file": "SKILL.md in a directory (id = directory name); at the scan root a flat <id>.md also counts; scan depth 6, dotfiles and ignored dirs skipped",
+    "frontmatter": [
+      "name",
+      "description",
+      "metadata",
+      "disable-model-invocation"
+    ],
+    "frontmatterNote": "name defaults to the id; metadata.opencode/autoinvoke or disable-model-invocation: false/true controls model auto-invocation",
+    "locations": [
+      "<configDir>/skills and <configDir>/skill for the system, global and every .opencode dir",
+      "~/.claude/skills, ~/.agents/skills, project .claude/skills, .agents/skills (compat roots)",
+      "`skills` config entries: paths (relative to the project, ~/ expanded) or http(s) URLs"
+    ],
+    "precedence": "later source wins by id",
+    "permissionAction": "skill",
+    "policyAction": "skill.use",
+    "source": [
+      "[kode: packages/core/src/config/plugin/skill-scan.ts:7@65d023de]",
+      "[kode: packages/core/src/config/plugin/skill-scan.ts:29@65d023de]",
+      "[kode: packages/core/src/config/plugin/skill.ts:126@65d023de]",
+      "[kode: packages/core/src/config/plugin/skill.ts:247@65d023de]",
+      "[kode: packages/core/src/config/plugin/skill-file.ts:48@65d023de]",
+      "[docs: services/site/src/docs/content/skills.mdx@65d023de]"
+    ]
+  },
+  "instructions": {
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md (only where a directory has no AGENTS.md; ~/.claude/CLAUDE.md when the global AGENTS.md is missing)"
+    ],
+    "global": "<globalDir>/AGENTS.md",
+    "configKey": "instructions: [ file | glob | ~/ | absolute | http(s) URL ]",
+    "urlTimeout": "5 seconds",
+    "disable": "OPENCODE_DISABLE_PROJECT_CONFIG (project) / OPENCODE_DISABLE_CLAUDE_CODE or _PROMPT (CLAUDE.md fallback)",
+    "source": [
+      "[kode: packages/core/src/instruction-discovery.ts:129@65d023de]",
+      "[kode: packages/core/src/config/plugin/instruction.ts:179@65d023de]",
+      "[kode: packages/core/src/config/plugin/instruction.ts:54@65d023de]",
+      "[docs: services/site/src/docs/content/instructions.mdx@65d023de]"
+    ]
+  },
+  "mcp": {
+    "configKey": "mcp: { timeout: {startup, catalog, execution} (ms), servers: { <name>: Local | Remote } }",
+    "local": [
+      "type",
+      "command",
+      "cwd",
+      "environment",
+      "disabled",
+      "codemode",
+      "timeout",
+      "protocol",
+      "pool"
+    ],
+    "remote": [
+      "type",
+      "url",
+      "headers",
+      "oauth",
+      "disabled",
+      "codemode",
+      "timeout",
+      "protocol",
+      "pool"
+    ],
+    "oauth": [
+      "client_id",
+      "client_secret",
+      "scope",
+      "callback_port",
+      "redirect_uri",
+      "auth_server_metadata_url"
+    ],
+    "timeout": [
+      "startup",
+      "catalog",
+      "execution"
+    ],
+    "protocol": [
+      "legacy",
+      "auto",
+      "2026-07-28"
+    ],
+    "oauthFalse": "oauth: false disables OAuth for a remote server",
+    "v1Shape": "mcp.<name> flat map is still read and migrated to mcp.servers.<name> [kode: packages/core/src/config/normalize.ts:303@65d023de]",
+    "permissionAction": "<server>_<tool>",
+    "policyAction": "mcp.use",
+    "source": [
+      "[kode: packages/schema/src/mcp.ts:27@65d023de]",
+      "[kode: packages/schema/src/mcp.ts:58@65d023de]",
+      "[kode: packages/schema/src/config/mcp.ts:21@65d023de]"
+    ]
+  },
+  "providers": {
+    "configKey": "providers: { <id>: { canonical?, name?, env?, package?, compatibility?, settings?, headers?, body?, models? } }",
+    "fields": [
+      "body",
+      "canonical",
+      "compatibility",
+      "env",
+      "headers",
+      "models",
+      "name",
+      "package",
+      "settings"
+    ],
+    "settingsNamedKeys": [
+      "timeout",
+      "headerTimeout",
+      "chunkTimeout",
+      "compaction",
+      "cache",
+      "transport",
+      "encoding",
+      "tls"
+    ],
+    "settingsRest": "every other settings key (for example baseURL, apiKey, reasoningEffort) is passed through to the provider package",
+    "gateway": {
+      "pattern": "providers.<id>.settings.baseURL (+ headers) on a catalog provider, or a custom provider with package openai-compatible",
+      "baseURLIsNamedKey": false,
+      "source": [
+        "[kode: packages/schema/src/provider.ts:90@65d023de]",
+        "[docs: services/site/src/docs/content/providers.mdx@65d023de]",
+        "[docs: services/site/src/docs/content/models.mdx@65d023de]"
+      ]
+    },
+    "credentials": [
+      "env vars named in providers.<id>.env",
+      "{env:NAME} / {file:path} substitution in config strings",
+      "opencode auth / /connect (stored outside config)"
+    ],
+    "substitution": [
+      {
+        "form": "{env:NAME}",
+        "source": "[docs: services/site/src/docs/content/config.mdx@65d023de]"
+      },
+      {
+        "form": "{file:path}",
+        "source": "[docs: services/site/src/docs/content/config.mdx@65d023de]"
+      }
+    ],
+    "policyAction": "provider.use",
+    "source": [
+      "[kode: packages/schema/src/config/provider.ts:113@65d023de]"
+    ]
+  },
+  "sandbox": {
+    "builtIn": false,
+    "claim": "no OS or container sandbox for the agent's shell or plugins; 'sandbox' in core only names remote workspace sandboxes (workspace.ts, environments.ts, file-access.ts). Isolation is permissions, policies, worktrees or running the server elsewhere.",
+    "evidence": [
+      "[docs: services/site/src/docs/content/permissions.mdx@65d023de]",
+      "[docs: services/site/src/docs/content/policies.mdx@65d023de]",
+      "[kode: packages/core/src/environments.ts:15@65d023de]"
+    ],
+    "searchedIn": "packages/core/src and packages/cli/src, grep -i sandbox: hits only in project.ts, workspace.ts, environments.ts, file-access.ts, filesystem.ts, automation.ts and generated database files [lokal: grep in the pinned tarball]",
+    "configKeysAbsent": [
+      "sandbox",
+      "hooks"
+    ]
+  },
+  "headless": {
+    "command": "opencode run [message..]",
+    "flags": [
+      {
+        "flag": "--agent"
+      },
+      {
+        "flag": "--archived"
+      },
+      {
+        "flag": "--auto"
+      },
+      {
+        "flag": "--continue",
+        "alias": "-c"
+      },
+      {
+        "flag": "--dangerously-skip-permissions",
+        "hidden": true
+      },
+      {
+        "flag": "--file",
+        "alias": "-f"
+      },
+      {
+        "flag": "--fork"
+      },
+      {
+        "flag": "--format",
+        "values": [
+          "default",
+          "json"
+        ]
+      },
+      {
+        "flag": "--model",
+        "alias": "-m"
+      },
+      {
+        "flag": "--server",
+        "global": true
+      },
+      {
+        "flag": "--session",
+        "alias": "-s"
+      },
+      {
+        "flag": "--standalone",
+        "global": true
+      },
+      {
+        "flag": "--thinking"
+      },
+      {
+        "flag": "--title"
+      },
+      {
+        "flag": "--worktree",
+        "alias": "-w",
+        "note": "optional value"
+      },
+      {
+        "flag": "--yolo",
+        "hidden": true
+      }
+    ],
+    "formatValues": [
+      "default",
+      "json"
+    ],
+    "formatJson": "--format json is a documented output mode; whether it is NDJSON event lines is [uverifisert] in the fetched files",
+    "autoApprove": "--auto = approve everything not denied; there is no flag that bypasses `deny` rules or policies",
+    "backgroundService": "run talks to a background service by default; --standalone starts a private server",
+    "source": [
+      "[kode: packages/cli/src/commands/commands.ts:420@65d023de]",
+      "[kode: packages/cli/src/commands/commands.ts:196@65d023de]",
+      "[docs: services/site/src/docs/content/cli/commands.mdx@65d023de]"
+    ]
+  },
+  "server": {
+    "command": "opencode serve [--hostname] [--port] [--cors <origin>]... [--service] [--stdio]",
+    "serveFlags": [
+      "hostname",
+      "port",
+      "cors",
+      "service",
+      "stdio"
+    ],
+    "openapi": "the HTTP API serves its OpenAPI document at /openapi.json [kode: packages/server/src/routes.ts:255@65d023de]",
+    "auth": "HTTP basic auth, user `opencode`, password from OPENCODE_PASSWORD (or generated) [docs: services/site/src/docs/content/cli/web.mdx@65d023de]",
+    "source": [
+      "[kode: packages/cli/src/commands/commands.ts:634@65d023de]"
+    ]
+  },
+  "sdk": {
+    "packages": {
+      "@opencode/sdk": "embedded host (OpenCode.create({plugins})), no listener",
+      "@opencode/client": "network client (Promise and Effect variants)",
+      "@opencode/plugin": "plugin API"
+    },
+    "versions": {
+      "sdk": "@opencode/sdk",
+      "client": "@opencode/client",
+      "plugin": "@opencode/plugin"
+    },
+    "v1": "the V1 SDK package @opencode-ai/sdk is a different API and is not what the pinned code publishes [docs: migrate-v1]",
+    "source": [
+      "[kode: packages/sdk/package.json:4@65d023de]",
+      "[kode: packages/client/package.json:3@65d023de]",
+      "[docs: services/site/src/docs/content/build/sdk/index.mdx@65d023de]",
+      "[docs: services/site/src/docs/content/build/client/index.mdx@65d023de]"
+    ]
+  },
+  "telemetry": {
+    "otlp": "OTLP export of logs and traces only when OTEL_EXPORTER_OTLP_ENDPOINT is set (headers from OTEL_EXPORTER_OTLP_HEADERS); otherwise local logs only",
+    "source": [
+      "[kode: packages/util/src/observability.ts:22@65d023de]",
+      "[kode: packages/util/src/observability.ts:36@65d023de]"
+    ],
+    "v1ExperimentalOpenTelemetry": "ignored with a warning [kode: packages/core/src/config/normalize.ts:49@65d023de]",
+    "vendorAnalytics": "[uverifisert] a grep of core/cli/util/server src found no analytics client, but not every package was searched; `username` is documented as telemetry identity in the config schema",
+    "usernameSource": "[kode: packages/schema/src/config.ts:53@65d023de]"
+  }
+}

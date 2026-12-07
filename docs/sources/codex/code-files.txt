@@ -1,0 +1,16 @@
+codex-rs/hooks/src/engine/discovery.rs
+codex-rs/hooks/src/engine/dispatcher.rs
+codex-rs/hooks/src/engine/matcher.rs
+codex-rs/hooks/src/engine/output_parser.rs
+codex-rs/hooks/src/engine/mod.rs
+codex-rs/hooks/src/declarations.rs
+codex-rs/hooks/src/config_rules.rs
+codex-rs/config/src/hook_config.rs
+codex-rs/config/src/project_trust.rs
+codex-rs/config/src/strict_config.rs
+codex-rs/config/src/loader/project_discovery.rs
+codex-rs/config/src/config_requirements.rs
+codex-rs/core-plugins/src/manifest.rs
+codex-rs/cli/src/plugin_cmd.rs
+codex-rs/core-plugins/src/marketplace_add/source.rs
+codex-rs/config/src/loader/mod.rs

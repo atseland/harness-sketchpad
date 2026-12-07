@@ -1,0 +1,557 @@
+{
+  "presets": {
+    "claude_code": {
+      "inputs": [
+        { "name": "task", "type": "any" },
+        { "name": "instructions", "type": "context" },
+        { "name": "skills", "type": "context" },
+        { "name": "subagents", "type": "artifact" },
+        { "name": "mcp tools", "type": "reference" },
+        { "name": "permissions", "type": "control" },
+        { "name": "hooks", "type": "control" },
+        { "name": "settings", "type": "json" }
+      ],
+      "outputs": [
+        { "name": "result", "type": "any" },
+        { "name": "hook events", "type": "event" },
+        { "name": "telemetry", "type": "stream" }
+      ]
+    },
+    "t3_discover": {
+      "inputs": [{ "name": "request", "type": "json" }],
+      "outputs": [{ "name": "capabilities", "type": "json" }]
+    },
+    "t3_delegate": {
+      "inputs": [{ "name": "request", "type": "json" }, { "name": "capabilities", "type": "json" }],
+      "outputs": [
+        { "name": "assignment", "type": "json" },
+        { "name": "task handle", "type": "reference" },
+        { "name": "launch error", "type": "error" }
+      ]
+    },
+    "t3_harness_target": {
+      "inputs": [{ "name": "assignment", "type": "json" }],
+      "outputs": [{ "name": "settlement", "type": "event" }]
+    },
+    "t3_task_followup": {
+      "inputs": [{ "name": "task handle", "type": "reference" }, { "name": "settlement", "type": "event" }],
+      "outputs": [{ "name": "result", "type": "tool_result" }, { "name": "cancelled", "type": "event" }]
+    },
+    "trigger": {
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "event",
+          "type": "event"
+        }
+      ]
+    },
+    "command": {
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "invocation",
+          "type": "event"
+        }
+      ]
+    },
+    "model": {
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "context",
+          "type": "context"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        }
+      ]
+    },
+    "agent": {
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "context",
+          "type": "context"
+        },
+        {
+          "name": "tool result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "failure",
+          "type": "error"
+        }
+      ]
+    },
+    "prompt": {
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ]
+    },
+    "skill": {
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "skill context",
+          "type": "context"
+        }
+      ]
+    },
+    "context": {
+      "inputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "memory",
+          "type": "any"
+        },
+        {
+          "name": "documents",
+          "type": "any"
+        },
+        {
+          "name": "task",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ]
+    },
+    "compaction": {
+      "inputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ]
+    },
+    "context_isolation": {
+      "inputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scoped context",
+          "type": "context"
+        },
+        {
+          "name": "blocked",
+          "type": "error"
+        }
+      ]
+    },
+    "context_filter": {
+      "inputs": [
+        {
+          "name": "candidates",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "context"
+        },
+        {
+          "name": "discarded",
+          "type": "any"
+        }
+      ]
+    },
+    "retrieval": {
+      "inputs": [
+        {
+          "name": "query",
+          "type": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "documents",
+          "type": "json"
+        }
+      ]
+    },
+    "tool": {
+      "inputs": [
+        {
+          "name": "arguments",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "tool_dispatch": {
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "definitions",
+          "type": "json"
+        },
+        {
+          "name": "authorization",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "invalid",
+          "type": "error"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "tool_registry": {
+      "inputs": [
+        {
+          "name": "scope",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tool definitions",
+          "type": "json"
+        },
+        {
+          "name": "unavailable",
+          "type": "error"
+        }
+      ]
+    },
+    "model_gateway": {
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "context",
+          "type": "context"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        },
+        {
+          "name": "fallback",
+          "type": "any"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "structured_output": {
+      "inputs": [
+        {
+          "name": "response",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "parsed",
+          "type": "json"
+        },
+        {
+          "name": "parse failure",
+          "type": "error"
+        }
+      ]
+    },
+    "schema": {
+      "inputs": [
+        {
+          "name": "payload",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "any"
+        },
+        {
+          "name": "invalid",
+          "type": "error"
+        }
+      ]
+    },
+    "artifact": {
+      "inputs": [
+        {
+          "name": "content",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "artifact"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "stream": {
+      "inputs": [
+        {
+          "name": "payload",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "event",
+          "type": "stream"
+        },
+        {
+          "name": "complete",
+          "type": "event"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "output": {
+      "inputs": [
+        {
+          "name": "result",
+          "type": "any"
+        }
+      ],
+      "outputs": []
+    },
+    "trace": {
+      "inputs": [
+        {
+          "name": "event",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trace",
+          "type": "json"
+        }
+      ]
+    },
+    "instructions": {
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ]
+    },
+    "context_reset": {
+      "inputs": [
+        {
+          "name": "handoff",
+          "type": "artifact"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fresh context",
+          "type": "context"
+        }
+      ]
+    },
+    "task_list": {
+      "inputs": [
+        {
+          "name": "status update",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "next task",
+          "type": "json"
+        },
+        {
+          "name": "all done",
+          "type": "event"
+        }
+      ]
+    },
+    "dataset": {
+      "inputs": [
+        {
+          "name": "cases",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cases",
+          "type": "json"
+        }
+      ]
+    },
+    "browser": {
+      "inputs": [
+        {
+          "name": "action",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "observation",
+          "type": "artifact"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ]
+    },
+    "credential_broker": {
+      "inputs": [
+        {
+          "name": "subject token",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token",
+          "type": "reference"
+        },
+        {
+          "name": "denied",
+          "type": "error"
+        }
+      ]
+    },
+    "harness_editor": {
+      "inputs": [
+        {
+          "name": "evidence",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "candidate",
+          "type": "artifact"
+        }
+      ]
+    },
+    "change_record": {
+      "inputs": [
+        {
+          "name": "change",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "record",
+          "type": "json"
+        }
+      ]
+    }
+  },
+  "optionalFirstInput": ["change_record", "context", "dataset", "task_list", "tool_registry"],
+  "noRequiredDefaultInput": [
+    "trigger",
+    "command",
+    "subharness",
+    "sub_input",
+    "sub_output",
+    "prompt",
+    "skill",
+    "memory",
+    "state",
+    "db",
+    "workspace",
+    "profile",
+    "scenario",
+    "policy",
+    "budget",
+    "identity",
+    "invariant",
+    "vcs",
+    "registry",
+    "harness_library",
+    "snapshot"
+  ]
+}

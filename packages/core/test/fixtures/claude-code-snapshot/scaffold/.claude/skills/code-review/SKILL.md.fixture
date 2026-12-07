@@ -1,0 +1,11 @@
+---
+name: code-review
+description: "Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge."
+when_to_use: When reviewing a diff
+---
+
+# Code review
+
+Acceptance: the skill gives a checklist-based review of a diff when invoked.
+
+TODO: write the instructions for this skill. Name any bundled files with paths relative to this directory.

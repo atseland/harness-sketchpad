@@ -1,0 +1,586 @@
+{
+  "formatVersion": 1,
+  "revision": 3,
+  "entries": {
+    "claude_code": {
+      "purpose": "Stand in for Claude Code, a runtime whose source is closed.",
+      "how": "Claude Code is closed source, so it cannot be opened or drilled into. Build around it: feed it instructions, skills, subagents, MCP tools, permissions, hooks and settings through its documented extension points, and consume its result, hook events and telemetry.",
+      "field": "version"
+    },
+    "trigger": {
+      "purpose": "Mark where work enters the harness.",
+      "how": "A person, service or timer supplies an event. Its contents become the starting input for the connected nodes.",
+      "field": "source"
+    },
+    "command": {
+      "purpose": "Let a person start a named piece of work by typing a slash command.",
+      "how": "The person types the command name, optionally followed by arguments. The harness runs the command's behavior with those arguments and the current session; the command is not triggered by the model.",
+      "field": "name"
+    },
+    "router": {
+      "purpose": "Send different requests down different paths.",
+      "how": "The router compares the request with its routing criteria and selects a destination. The outgoing connections show which destinations the design provides.",
+      "field": "policy"
+    },
+    "model": {
+      "purpose": "Generate a response from the information supplied to a model.",
+      "how": "The model takes instructions and context and predicts a response. A request to use a tool is still a proposal; another component must carry it out.",
+      "field": "provider"
+    },
+    "agent": {
+      "purpose": "Let the next action depend on what the last action revealed.",
+      "how": "The agent considers the task and current context, then answers or asks for a tool. A returned tool result informs the next decision. Stop criteria and an iteration limit bound the repetition.",
+      "field": "termination"
+    },
+    "planner": {
+      "purpose": "Turn a goal into smaller pieces of work.",
+      "how": "The planner considers the goal and constraints, identifies tasks and arranges them into a plan. Producing that plan is separate from carrying out its tasks.",
+      "field": "strategy"
+    },
+    "worker": {
+      "purpose": "Give a bounded piece of work to another agent.",
+      "how": "The worker receives a delegated task and a limited view of the context and tools. It returns its result or reports that it could not finish.",
+      "field": "scope"
+    },
+    "critic": {
+      "purpose": "Get a second judgment on a proposed result.",
+      "how": "A reviewer reads the result against a rubric. Its assessment distinguishes acceptable work from work that needs revision.",
+      "field": "rubric"
+    },
+    "prompt": {
+      "purpose": "Tell the model what role, rules or constraints to use.",
+      "how": "The harness includes this text in the context presented to the model. The instructions guide its choices; they do not independently prevent an action.",
+      "field": "instructions"
+    },
+    "skill": {
+      "purpose": "Reuse guidance for a particular kind of task.",
+      "how": "When the activation condition matches, the harness can add the skill's instructions to the available context instead of including them in every request.",
+      "field": "activation"
+    },
+    "context": {
+      "purpose": "Put the right material in front of the model for one decision.",
+      "how": "The builder collects material from its sources, orders it by priority and fits it within the available space. The result is context for a model call.",
+      "field": "sources"
+    },
+    "retrieval": {
+      "purpose": "Bring relevant outside knowledge into a task.",
+      "how": "A query is compared with material in a collection. The search strategy ranks matches and returns a selection rather than the entire collection.",
+      "field": "strategy"
+    },
+    "compaction": {
+      "purpose": "Make room for more work in a limited context window.",
+      "how": "When the context reaches a chosen threshold, the compaction policy determines which material to summarize, keep or drop. The next step receives the shorter context, not necessarily every original detail.",
+      "field": "strategy"
+    },
+    "workflow": {
+      "purpose": "Use a known sequence when the steps do not need to be invented on the fly.",
+      "how": "The workflow follows its specified steps in order. Its success and failure paths describe how the surrounding design can use the outcome.",
+      "field": "steps"
+    },
+    "orchestrator": {
+      "purpose": "Coordinate work that spans multiple tasks.",
+      "how": "The orchestrator uses task status and dependencies to decide what is ready to dispatch. Returned results inform what can run next.",
+      "field": "strategy"
+    },
+    "tool": {
+      "purpose": "Give the harness a callable operation.",
+      "how": "A caller supplies arguments matching the tool's contract. The operation returns a result or an error for the caller to interpret.",
+      "field": "schema"
+    },
+    "sandbox": {
+      "purpose": "Give work a place to run with defined limits.",
+      "how": "Commands run inside a designated environment. Its resource and network restrictions determine what those commands can reach, independently of what the model requests.",
+      "field": "limits"
+    },
+    "parallel": {
+      "purpose": "Split independent work into branches.",
+      "how": "The same stage dispatches work to several branches instead of waiting for each to finish in turn. A concurrency limit caps the number in progress.",
+      "field": "concurrency"
+    },
+    "merge": {
+      "purpose": "Bring separate branches back into one result.",
+      "how": "The join policy says which branch results are needed before proceeding and how to combine them. A branch finishing alone need not mean the combined result is ready.",
+      "field": "strategy"
+    },
+    "policy": {
+      "purpose": "Decide whether a proposed action is permitted.",
+      "how": "The requested action and its scope are compared with authorization rules. The decision is separate from the component that enforces it.",
+      "field": "rules"
+    },
+    "gate": {
+      "purpose": "Separate results that meet the requirements from those that need more work.",
+      "how": "The gate compares a result with explicit acceptance criteria. The criteria, not a person's judgment at this step, determine whether it passes. The outgoing connections show where each outcome leads.",
+      "field": "criteria"
+    },
+    "approval": {
+      "purpose": "Reserve a decision for a person.",
+      "how": "When an action needs approval, a person reviews the request and chooses whether to allow it. Unlike a quality gate, the condition determines when to ask, not what the answer will be.",
+      "field": "condition"
+    },
+    "retry": {
+      "purpose": "Recover from a failed attempt without repeating forever.",
+      "how": "The recovery policy decides whether to try the operation again and how long to wait. Once the attempt limit is reached, a fallback or an abort can take its place.",
+      "field": "attempts"
+    },
+    "budget": {
+      "purpose": "Put a ceiling on how much a run can consume.",
+      "how": "Usage is compared with the declared limits for tokens, time or cost. Crossing a limit gives the design a distinct outcome to handle.",
+      "field": "cost"
+    },
+    "memory": {
+      "purpose": "Keep information available beyond the step that produced it.",
+      "how": "A later step can look up stored information instead of reconstructing it from the current conversation. The retention policy describes what remains available and for how long.",
+      "field": "retention"
+    },
+    "state": {
+      "purpose": "Keep an explicit record of the harness's current state.",
+      "how": "Steps read and update named values according to a shared structure. Persistence determines whether those values survive beyond the current run.",
+      "field": "schema"
+    },
+    "queue": {
+      "purpose": "Let producers submit work without waiting for a consumer.",
+      "how": "Producers publish items and consumers receive them later. The delivery rules determine, for example, whether a consumer must tolerate the same item arriving twice.",
+      "field": "semantics"
+    },
+    "trace": {
+      "purpose": "Make the sequence of decisions and actions inspectable.",
+      "how": "Instrumented steps emit records to a trace destination. Related records can be read together to follow a request; redaction determines what details are omitted.",
+      "field": "sink"
+    },
+    "eval": {
+      "purpose": "Measure how the harness behaves on examples.",
+      "how": "An evaluation takes cases from a dataset and compares observed behavior with the chosen metrics. Its scores describe those cases, not a guarantee for every task.",
+      "field": "metrics"
+    },
+    "mcp": {
+      "purpose": "Expose capabilities to a client through a common protocol.",
+      "how": "A client discovers what the server offers and sends a request for a specific capability. The server handles that request and returns a response or error.",
+      "field": "capabilities"
+    },
+    "api": {
+      "purpose": "Use a capability provided by another service.",
+      "how": "The caller sends a request to a particular endpoint using that service's contract. The response or error crosses back into the harness.",
+      "field": "endpoint"
+    },
+    "db": {
+      "purpose": "Give the harness access to stored data.",
+      "how": "A consumer identifies a record or file in the named store. The access mode determines whether the consumer may only read it or also change it.",
+      "field": "store"
+    },
+    "output": {
+      "purpose": "Identify the result delivered outside the design.",
+      "how": "An upstream step supplies the result. The output contract describes the form in which a caller or user should receive it.",
+      "field": "format"
+    },
+    "custom": {
+      "purpose": "Describe a component that the standard catalog does not cover.",
+      "how": "Use its contract to explain what it receives, how it handles that input and what it returns. Its name and connections alone do not specify that behavior.",
+      "field": "contract"
+    },
+    "model_gateway": {
+      "purpose": "Give callers one entry point to several models.",
+      "how": "The gateway applies routing criteria to a model request and chooses a provider. A fallback policy describes what to try when that choice is unavailable or unsuitable.",
+      "field": "routing"
+    },
+    "handoff": {
+      "purpose": "Transfer responsibility for a task to another agent.",
+      "how": "The current owner packages the task and allowed context for a named recipient. Acceptance and return rules describe who owns the next step.",
+      "field": "target"
+    },
+    "context_filter": {
+      "purpose": "Keep low-value or repeated material out of the context.",
+      "how": "Candidates are ranked by relevance, deduplicated and selected within source limits. Only the selected material is offered to the next context-building step.",
+      "field": "selection"
+    },
+    "context_isolation": {
+      "purpose": "Keep one agent's private context out of another's view.",
+      "how": "At the boundary, visibility rules select what the receiving agent inherits. Separate write-back rules govern which changes can leave that scope.",
+      "field": "scope"
+    },
+    "memory_write": {
+      "purpose": "Decide which observations deserve to become memory.",
+      "how": "The writer extracts candidates from recent work and checks them against retention criteria and existing records. A conflict can be sent for review rather than overwriting an earlier fact.",
+      "field": "policy"
+    },
+    "branch": {
+      "purpose": "Choose a path using an explicit condition.",
+      "how": "The switch evaluates the condition against its input. The outcome selects the corresponding branch instead of sending the same work to all branches.",
+      "field": "predicate"
+    },
+    "loop": {
+      "purpose": "Repeat a step over items or while a condition holds.",
+      "how": "Each iteration gets the next item or rechecks the condition. Completion and reaching the safety limit are different outcomes.",
+      "field": "condition"
+    },
+    "transform": {
+      "purpose": "Adapt data to the shape another step expects.",
+      "how": "A mapping selects, renames or computes values from the input. The result follows the output structure rather than the original layout.",
+      "field": "mapping"
+    },
+    "tool_registry": {
+      "purpose": "Determine which tools a caller can discover.",
+      "how": "The registry collects tool definitions from its sources and filters them for the caller. It supplies names and contracts; it does not perform the calls.",
+      "field": "sources"
+    },
+    "tool_dispatch": {
+      "purpose": "Turn a tool request into a call to the right implementation.",
+      "how": "The dispatcher resolves the requested tool, checks the arguments and forwards the call. It returns the result in a form the caller can consume.",
+      "field": "binding"
+    },
+    "hook": {
+      "purpose": "Intervene at a named point in a run.",
+      "how": "At the chosen phase, the harness passes the current event to the hook. The hook's response can leave the operation unchanged, modify it or block it.",
+      "field": "phase"
+    },
+    "schema": {
+      "purpose": "Check whether incoming data satisfies an interface contract.",
+      "how": "The validator compares fields, types and constraints with a schema. Invalid data is distinguished from valid data before a consumer relies on it.",
+      "field": "schema"
+    },
+    "structured_output": {
+      "purpose": "Turn a model response into data other steps can read reliably.",
+      "how": "The parser interprets the response against an expected structure. A mismatch becomes a parse failure unless the chosen repair policy resolves it.",
+      "field": "schema"
+    },
+    "guardrail": {
+      "purpose": "Control what may cross a trust boundary.",
+      "how": "The guardrail inspects material against rules for that boundary. A violation can lead to redaction or rejection rather than passing the original material through.",
+      "field": "action"
+    },
+    "secret": {
+      "purpose": "Let an authorized operation use a credential without embedding its value in the design.",
+      "how": "The caller requests access by reference. The broker checks scope and expiry before granting a usable handle or denying access.",
+      "field": "scope"
+    },
+    "rate_limit": {
+      "purpose": "Protect a dependency from overload or repeated failing calls.",
+      "how": "A rate limit compares demand with capacity. A circuit breaker tracks failures and can temporarily refuse new calls while the dependency recovers.",
+      "field": "rate"
+    },
+    "idempotency": {
+      "purpose": "Avoid performing the same logical operation twice.",
+      "how": "The receiver looks up a key before acting. A matching prior request can reuse its result; reuse of the key for different work is a conflict.",
+      "field": "key"
+    },
+    "error_handler": {
+      "purpose": "Choose a response that fits the failure.",
+      "how": "The handler classifies an error and selects a recovery, compensation or escalation path. Compensation addresses work that already took effect.",
+      "field": "compensation"
+    },
+    "run_manager": {
+      "purpose": "Track which run is active and who may advance it.",
+      "how": "The manager associates a run identity with its state and owner. A start or resume request is interpreted against that record rather than treated as unrelated work.",
+      "field": "states"
+    },
+    "checkpoint": {
+      "purpose": "Resume work from a known point rather than starting over.",
+      "how": "At a chosen boundary, a checkpoint captures the state needed for continuation. Restore reloads that state according to a replay policy.",
+      "field": "payload"
+    },
+    "wait": {
+      "purpose": "Pause work until a particular event or deadline.",
+      "how": "The waiting step records what it is waiting for and how to recognize the matching event. A match, timeout or cancellation resolves the wait.",
+      "field": "condition"
+    },
+    "scheduler": {
+      "purpose": "Assign ready tasks without violating their dependencies.",
+      "how": "The scheduler checks prerequisites, priority and worker availability. It selects eligible tasks while leaving blocked ones pending.",
+      "field": "dependencies"
+    },
+    "cancel": {
+      "purpose": "Stop work that is no longer wanted.",
+      "how": "A cancellation signal identifies the affected work. Propagation and cleanup rules describe how pending and active operations should wind down.",
+      "field": "propagation"
+    },
+    "dead_letter": {
+      "purpose": "Keep failed work available for inspection instead of silently losing it.",
+      "how": "Items that cannot be delivered or processed are set aside with their failure information. A redrive policy determines whether they may be submitted again.",
+      "field": "redrive"
+    },
+    "cache": {
+      "purpose": "Reuse a previous result when the same request recurs.",
+      "how": "A key identifies a stored result. A match is useful only while the entry remains valid; a miss or stale entry calls for a fresh result.",
+      "field": "key"
+    },
+    "artifact": {
+      "purpose": "Keep large or durable outputs accessible by reference.",
+      "how": "A producer stores the content with identifying metadata. Consumers receive a reference they can resolve later, subject to access and retention rules.",
+      "field": "storage"
+    },
+    "metrics": {
+      "purpose": "Spot changes in system behavior across runs.",
+      "how": "Measurements such as counts or durations are grouped over time. Thresholds distinguish a signal worth alerting on from an ordinary observation.",
+      "field": "signals"
+    },
+    "audit": {
+      "purpose": "Make it possible to establish who did what and on what authority.",
+      "how": "Relevant actions are recorded with actor and evidence information. Retention and storage controls determine how those records can later be checked.",
+      "field": "events"
+    },
+    "test_harness": {
+      "purpose": "Check a design against repeatable examples before relying on it.",
+      "how": "The test supplies fixtures and controlled dependencies, then compares the resulting behavior with assertions. Replaying the same case makes regressions easier to isolate.",
+      "field": "assertions"
+    },
+    "human_input": {
+      "purpose": "Ask a person for information the harness lacks.",
+      "how": "The harness sends a question to a chosen recipient and associates the reply with the waiting task. Unlike approval, the answer supplies information rather than just permission.",
+      "field": "question"
+    },
+    "stream": {
+      "purpose": "Let a consumer see progress before the final result is ready.",
+      "how": "The producer emits partial results or lifecycle events in sequence. Ordering and flow-control rules tell the consumer how to interpret and keep up with them.",
+      "field": "protocol"
+    },
+    "external_agent": {
+      "purpose": "Delegate work across a service boundary.",
+      "how": "A client submits a task under the remote agent's contract. The response can contain a result, a pending status or an error rather than exposing the agent's internal steps.",
+      "field": "contract"
+    },
+    "subharness": {
+      "purpose": "Reuse a graph as one component of a larger design.",
+      "how": "The instance exposes the definition's inputs and outputs to its parent. Open the definition to follow the internal path; other instances of that definition share its structure."
+    },
+    "goal": {
+      "purpose": "Make success recognizable before work begins.",
+      "how": "The task contract pairs the goal with constraints and measurable completion criteria. A planner or reviewer can compare proposed work with those criteria.",
+      "field": "criteria"
+    },
+    "workspace": {
+      "purpose": "Define the working area visible to the agent.",
+      "how": "The workspace boundary identifies the files, processes and state the agent can see. That view is distinct from the mechanism that provisions or enforces it.",
+      "field": "boundary"
+    },
+    "provision": {
+      "purpose": "Prepare a repeatable environment for a task.",
+      "how": "The provisioner creates or restores an environment from a specified starting state. Work can then target that environment rather than relying on an unknown host setup.",
+      "field": "strategy"
+    },
+    "ledger": {
+      "purpose": "Give participants a common record of progress.",
+      "how": "Tasks are recorded with status, ownership and dependencies. Updating a record lets another participant determine what remains without reading the whole conversation.",
+      "field": "schema"
+    },
+    "context_budget": {
+      "purpose": "Keep competing sources of context within the available space.",
+      "how": "The manager allocates space among instructions, history and tool material. Those allocations guide which material is included when everything will not fit.",
+      "field": "allocation"
+    },
+    "offload": {
+      "purpose": "Keep bulky material available without carrying it in every model request.",
+      "how": "The material is stored outside the immediate context and replaced with a reference. A later step can fetch the original when its details matter.",
+      "field": "strategy"
+    },
+    "disclosure": {
+      "purpose": "Expose details or capabilities only when they become useful.",
+      "how": "The agent starts with a limited view. A request or task condition reveals the relevant details rather than loading the full collection up front.",
+      "field": "rules"
+    },
+    "profile": {
+      "purpose": "Adapt common harness settings to a particular model.",
+      "how": "A profile groups settings and overrides. Selecting it changes the effective choices without requiring a separate graph for every model.",
+      "field": "configuration"
+    },
+    "lock": {
+      "purpose": "Keep concurrent workers from making conflicting changes.",
+      "how": "A worker requests ownership of a resource before changing it. The lock or lease rules determine who waits and when ownership can pass to another worker.",
+      "field": "rules"
+    },
+    "stall": {
+      "purpose": "Recognize activity that is no longer making progress.",
+      "how": "Recent actions or state changes are compared with progress criteria. Repeated steps without the expected change can be reported for intervention.",
+      "field": "criteria"
+    },
+    "invariant": {
+      "purpose": "State a condition that must stay true across steps.",
+      "how": "An assertion compares the design or observed state with that condition. A failed assertion identifies a violation; it does not by itself specify a repair.",
+      "field": "assertion"
+    },
+    "steering": {
+      "purpose": "Let a person redirect work already in progress.",
+      "how": "A steering request changes priorities, instructions or the current course of work. The steering rules determine when an agent should accept that change.",
+      "field": "rules"
+    },
+    "identity": {
+      "purpose": "Tie delegated actions to a specific identity and scope.",
+      "how": "The broker checks who is acting and what authority was delegated. The resulting scoped identity limits which capabilities the recipient may request.",
+      "field": "scope"
+    },
+    "evidence": {
+      "purpose": "Back a completion claim with something a reviewer can check.",
+      "how": "The collector associates observations or artifacts with the task's criteria. A reviewer can inspect those records instead of relying only on the agent's summary.",
+      "field": "criteria"
+    },
+    "attribution": {
+      "purpose": "Identify which part of a harness is implicated in a failure.",
+      "how": "Observed failures are compared with categories such as context, model, tools and environment. The classification directs investigation; it is not proof of a cause.",
+      "field": "taxonomy"
+    },
+    "scenario": {
+      "purpose": "Describe a representative task and what a good outcome looks like.",
+      "how": "A scenario pairs starting conditions and a task with expectations. An evaluator uses the same case to assess different runs.",
+      "field": "dataset"
+    },
+    "grader": {
+      "purpose": "Apply a consistent judgment to an observed result.",
+      "how": "The grader compares the output, steps taken or final state with a rubric. The score expresses that rubric's judgment, whether applied offline or to sampled live runs.",
+      "field": "rubric"
+    },
+    "experiment": {
+      "purpose": "Find out how a design change affects measured behavior.",
+      "how": "Alternative configurations are evaluated on shared scenarios. Comparing the same metrics across variants makes their differences easier to interpret.",
+      "field": "metrics"
+    },
+    "sub_input": {
+      "purpose": "Show where values from a parent graph enter this definition.",
+      "how": "Each input on the parent instance appears here as an internal output. Follow its connections to see which internal steps receive that value."
+    },
+    "sub_output": {
+      "purpose": "Show which internal results are exposed to the parent graph.",
+      "how": "Internal steps connect their results to this boundary's inputs. Each corresponding output on the parent instance makes that result available outside the definition."
+    },
+    "egress_proxy": {
+      "purpose": "Control which external destinations an isolated environment may contact.",
+      "how": "Outbound requests pass through a proxy outside the guest. It checks the destination against an allowlist and can attach credentials without handing them to the guest.",
+      "field": "allowlist"
+    },
+    "snapshot": {
+      "purpose": "Preserve an environment so work can resume or branch from the same point.",
+      "how": "A snapshot captures the designated filesystem or process state. Restoring it recreates that captured starting point rather than reconstructing it from task notes.",
+      "field": "captured"
+    },
+    "browser": {
+      "purpose": "Interact with a running application through its user interface.",
+      "how": "A driver translates requested actions into interactions such as navigation or clicks. Observations of the resulting screen or page inform the next decision.",
+      "field": "scope"
+    },
+    "vcs": {
+      "purpose": "Keep changes inspectable and reversible across agents.",
+      "how": "Agents can work on separate branches or worktrees and record changes as commits. Review and merge rules govern which changes reach the shared history.",
+      "field": "policy"
+    },
+    "mcp_gateway": {
+      "purpose": "Apply one access policy in front of several MCP servers.",
+      "how": "The gateway checks the requested tool and destination, then forwards an allowed call with credentials appropriate to that server. Denied calls are not forwarded.",
+      "field": "policy"
+    },
+    "agent_gateway": {
+      "purpose": "Control how requests travel between agents.",
+      "how": "The gateway checks the caller's identity and delegated authority before routing a request to another agent. Its policy distinguishes allowed exchanges from denied ones.",
+      "field": "policy"
+    },
+    "registry": {
+      "purpose": "Help callers find approved agents, servers or skills.",
+      "how": "The registry keeps searchable entries describing available resources. A lookup returns a matching entry, not the result of invoking that resource.",
+      "field": "entries"
+    },
+    "credential_broker": {
+      "purpose": "Avoid passing long-lived credentials along a delegation chain.",
+      "how": "The broker exchanges authorized identity evidence for a token with a specific audience, scope and lifetime. A recipient gets only the authority granted by that exchange.",
+      "field": "exchange"
+    },
+    "instructions": {
+      "purpose": "Keep project-specific working guidance available across sessions.",
+      "how": "The harness reads the designated instruction files and applies their precedence when building context. These instructions guide the agent; they are not an enforcement boundary.",
+      "field": "files"
+    },
+    "task_list": {
+      "purpose": "Keep the plan outside the chat so later sessions can pick it up.",
+      "how": "An agent reads the list to find unfinished work and updates only the permitted fields. The remaining statuses show what is still open.",
+      "field": "mutable"
+    },
+    "context_reset": {
+      "purpose": "Start a fresh context without losing the thread of the task.",
+      "how": "The outgoing session leaves a structured handoff describing progress and next steps. The next session reads that artifact instead of inheriting a compressed conversation.",
+      "field": "handoff"
+    },
+    "dataset": {
+      "purpose": "Keep reusable regression cases tied to known behavior.",
+      "how": "Selected traces or written examples become cases with explicit pass and fail criteria. Evaluators can replay them after a change.",
+      "field": "criteria"
+    },
+    "review_queue": {
+      "purpose": "Use human judgment on a manageable sample of outputs.",
+      "how": "A sampling rule sends selected cases to reviewers for labeling. Their labels can be compared with automated judgments to check agreement.",
+      "field": "sampling"
+    },
+    "harness_editor": {
+      "purpose": "Propose changes to the harness itself.",
+      "how": "The editor produces a candidate change to an allowed component. The review rules distinguish changes that need a person's approval from those that do not.",
+      "field": "review"
+    },
+    "probe": {
+      "purpose": "Isolate the behavioral difference a candidate harness makes.",
+      "how": "A probe runs the same task under matched conditions and records what changed. Holding the model and environment constant helps separate harness effects from other differences.",
+      "field": "matched"
+    },
+    "harness_library": {
+      "purpose": "Let later work reuse designs supported by past experience.",
+      "how": "Each entry pairs a harness design with notes about where it worked and the evidence for that judgment. An index helps find a suitable starting point for a new task.",
+      "field": "entry"
+    },
+    "change_record": {
+      "purpose": "Keep an independent history of material changes to a harness.",
+      "how": "A record captures what changed, who requested it and the authority for the change. Keeping it outside the agent's writable area allows later comparison with the observed configuration.",
+      "field": "recorded"
+    },
+    "t3_discover": {
+      "purpose": "Find a harness that can take the next task.",
+      "how": "T3 Code reads the target environment's provider and model catalog along with its runtime options and delegation constraints. Use the reported eligibility to choose a target; a supported provider is not necessarily enabled or allowed to take this task.",
+      "field": "environment"
+    },
+    "t3_delegate": {
+      "purpose": "Assign one bounded task to a child agent, possibly on another harness.",
+      "how": "T3 Code gives the chosen child the task text, not the parent conversation. The child uses a shared checkout or an isolated Git worktree. The parent can continue asynchronously or wait for a result, question, approval request or timeout.",
+      "field": "target"
+    },
+    "t3_harness_target": {
+      "purpose": "Show where the delegated work actually runs.",
+      "how": "Only the selected eligible harness receives the assignment. It runs its own agent loop with its own context and tools; T3 Code tracks the child and makes its outcome available to the parent.",
+      "field": "provider"
+    },
+    "t3_task_followup": {
+      "purpose": "Bring a child result back to the parent or stop work that is no longer needed.",
+      "how": "When T3 Code reports that an asynchronous task has settled, the parent uses the task ID to read the result; it does not poll a running child. Cancellation uses the same ID and stops the task's remaining work, including its delegates.",
+      "field": "settlement"
+    },
+    "t3_threads": {
+      "purpose": "Coordinate independent conversations and their turns.",
+      "how": "Launch a top-level thread, or a batch in the same checkout, instead of creating a child task. Address threads by ID to read progress, choose a model, send or queue a message, wait for a run or interrupt it; a run can return typed data when its caller asks for it.",
+      "field": "strategy"
+    },
+    "t3_context_transfer": {
+      "purpose": "Carry selected conversation context between related threads explicitly.",
+      "how": "A fork copies context from a chosen point into a new thread without starting a turn. A merge-back transfers context to a related thread in the same project. Ordinary task delegation does neither.",
+      "field": "source"
+    },
+    "t3_schedule": {
+      "purpose": "Start work later without keeping a parent turn active.",
+      "how": "T3 Code stores a prompt with a time-based or webhook trigger. A matching trigger starts a turn; operators can also start it early, pause it or remove the schedule.",
+      "field": "trigger"
+    },
+    "t3_workflow": {
+      "purpose": "Show how a longer orchestration run is inspected or controlled.",
+      "how": "The durable workflow tool can start, inspect, signal, resume or cancel server-managed runs where exposed. The separate stop tool targets a Claude workflow coordinator inside a thread without stopping the thread itself.",
+      "field": "workflow"
+    },
+    "t3_environments": {
+      "purpose": "Coordinate work across explicitly linked machines.",
+      "how": "T3 Code lists linked environments and whether they are reachable. A delegate may target a linked environment when permitted; a handoff instead moves the existing thread and its work.",
+      "field": "destination"
+    },
+    "t3_worktrees": {
+      "purpose": "Keep changes to the same repository in separate checkouts.",
+      "how": "A thread can inspect available branches and checkouts or move into a new worktree. This changes the checkout of the same thread; separate worktrees for newly delegated children are selected at delegation.",
+      "field": "base"
+    },
+    "t3_background_wait": {
+      "purpose": "Keep the thread's working indicator accurate after a turn hands off to background commands.",
+      "how": "T3 Code marks which background shell or monitor tasks keep the thread working. Child-agent completion is tracked separately, through the delegation lifecycle."
+    },
+    "t3_user_input": {
+      "purpose": "Get information that only the user can supply.",
+      "how": "Read and resolve an outstanding question, or ask for a private value in a separate card. A question response cannot approve a permission request, and a private value should not become part of the task text."
+    }
+  }
+}

@@ -1,0 +1,1076 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "harness-sketchpad"
+    },
+    "version": {
+      "type": "number",
+      "const": 6
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 250
+    },
+    "root": {
+      "$ref": "#/$defs/Graph"
+    },
+    "subgraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Graph"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Component"
+      }
+    },
+    "schemas": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Package"
+      }
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Agent"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "projectId",
+    "root",
+    "subgraphs",
+    "components",
+    "schemas",
+    "profiles"
+  ],
+  "additionalProperties": false,
+  "title": "Harness Sketchpad project",
+  "$defs": {
+    "Graph": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Layer"
+          }
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "interface": {
+          "description": "Required on subgraphs, absent on the root graph",
+          "$ref": "#/$defs/Interface"
+        },
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "baseline": {
+          "$ref": "#/$defs/Baseline"
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Need"
+          },
+          "description": "Subgraphs only; the root graph binds components directly"
+        },
+        "shared": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SharedRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "nodes",
+        "edges",
+        "relations",
+        "layers",
+        "view",
+        "needs",
+        "shared"
+      ],
+      "additionalProperties": false
+    },
+    "Node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "type": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "description": "Canvas coordinate in world units"
+        },
+        "y": {
+          "type": "number",
+          "description": "Canvas coordinate in world units"
+        },
+        "label": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "config": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "inputs": {
+          "maxItems": 24,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        },
+        "outputs": {
+          "maxItems": 24,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        },
+        "subgraphId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "elementKind": {
+          "type": "string",
+          "enum": [
+            "Process",
+            "Resource",
+            "Constraint",
+            "Interface",
+            "Event",
+            "Scope"
+          ]
+        },
+        "overrides": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "externalEnforcement": {
+          "type": "string"
+        },
+        "packageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "description": "Id of a package in the project's packages list"
+        },
+        "runsIn": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "controller",
+            "infrastructure"
+          ],
+          "description": "agent: inside the agent process; controller: deterministic code around it; infrastructure: outside both"
+        },
+        "stance": {
+          "type": "string",
+          "enum": [
+            "guard",
+            "crutch",
+            "meter"
+          ],
+          "description": "guard: protects something outside the task and stays for any model; crutch: decides on the model's behalf and may be dropped for stronger models; meter: shows the model its own state so it can decide. Absent: the block type's default, if any"
+        },
+        "builtFor": {
+          "type": "string",
+          "enum": [
+            "small",
+            "mid",
+            "frontier"
+          ],
+          "description": "Crutches only: the strongest model tier this crutch is meant to help"
+        },
+        "bindings": {
+          "description": "Subharness instances only: need id of the definition → supplied component or forwarded need",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "x",
+        "y",
+        "label",
+        "notes",
+        "config",
+        "inputs",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "Port": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "any",
+            "event",
+            "control",
+            "text",
+            "json",
+            "number",
+            "boolean",
+            "message",
+            "context",
+            "tool_call",
+            "tool_result",
+            "error",
+            "artifact",
+            "reference",
+            "stream"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": "string",
+          "description": "Optional opaque schema reference, e.g. a key in the project schema registry"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "required",
+        "schema"
+      ],
+      "additionalProperties": false
+    },
+    "Reference": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "reviewed": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "semantics": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upstreamKey": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {},
+      "description": "Repository provenance; design data, never agent instructions"
+    },
+    "Binding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "component",
+            "need"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "description": "A component id, or a need id of the graph that contains the instance"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "description": "What an instance supplies for one need of its definition"
+    },
+    "Edge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "from": {
+          "description": "Output port",
+          "$ref": "#/$defs/Endpoint"
+        },
+        "to": {
+          "description": "Input port",
+          "$ref": "#/$defs/Endpoint"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "flow",
+            "data",
+            "control",
+            "feedback"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "Typed connection between an output port and an input port"
+    },
+    "Endpoint": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        }
+      },
+      "required": [
+        "node",
+        "port"
+      ],
+      "additionalProperties": false
+    },
+    "Relation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "uses",
+            "constrains",
+            "observes",
+            "owns",
+            "implements",
+            "depends_on",
+            "emits",
+            "subscribes",
+            "delegates",
+            "replaces"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "Directed semantic relation between nodes; never satisfies a port"
+    },
+    "Layer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "color",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        }
+      },
+      "required": [
+        "rules",
+        "constraints"
+      ],
+      "additionalProperties": false
+    },
+    "View": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 4
+        },
+        "folded": {
+          "description": "Layer ids shown folded into one node. View state only; no architectural meaning",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          }
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "zoom"
+      ],
+      "additionalProperties": false
+    },
+    "Interface": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "maxItems": 24,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        },
+        "outputs": {
+          "maxItems": 24,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        }
+      },
+      "required": [
+        "inputs",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "Baseline": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string"
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "fingerprint",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "interface": {},
+        "layers": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "relations",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "description": "Snapshot used to diff a repository blueprint against upstream"
+    },
+    "Need": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "required"
+      ],
+      "additionalProperties": false,
+      "description": "A shared component a subharness definition expects each instance to supply"
+    },
+    "SharedRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "component",
+            "need"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "description": "A component id, or a need id of this graph"
+        },
+        "x": {
+          "type": "number",
+          "description": "Canvas coordinate in world units"
+        },
+        "y": {
+          "type": "number",
+          "description": "Canvas coordinate in world units"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "ref",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "Placement of a shared component, or of a need, in one graph; relations can target it"
+    },
+    "Component": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "type": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "config": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "elementKind": {
+          "type": "string",
+          "enum": [
+            "Process",
+            "Resource",
+            "Constraint",
+            "Interface",
+            "Event",
+            "Scope"
+          ]
+        },
+        "externalEnforcement": {
+          "type": "string"
+        },
+        "packageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "description": "Id of a package in the project's packages list"
+        },
+        "runsIn": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "controller",
+            "infrastructure"
+          ],
+          "description": "agent: inside the agent process; controller: deterministic code around it; infrastructure: outside both"
+        },
+        "stance": {
+          "type": "string",
+          "enum": [
+            "guard",
+            "crutch",
+            "meter"
+          ],
+          "description": "guard: protects something outside the task and stays for any model; crutch: decides on the model's behalf and may be dropped for stronger models; meter: shows the model its own state so it can decide. Absent: the block type's default, if any"
+        },
+        "builtFor": {
+          "type": "string",
+          "enum": [
+            "small",
+            "mid",
+            "frontier"
+          ],
+          "description": "Crutches only: the strongest model tier this crutch is meant to help"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "label",
+        "notes",
+        "config"
+      ],
+      "additionalProperties": false,
+      "description": "Shared infrastructure (gateway, queue, trace sink …) that exists once and is placed in any number of graphs"
+    },
+    "Target": {
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "pi",
+            "claude-code",
+            "codex"
+          ]
+        },
+        "version": {
+          "description": "Version or commit of the runtime this design targets",
+          "type": "string"
+        },
+        "control": {
+          "description": "How the agents are driven",
+          "type": "string",
+          "enum": [
+            "interactive",
+            "sdk",
+            "rpc",
+            "json",
+            "headless"
+          ]
+        }
+      },
+      "required": [
+        "runtime"
+      ],
+      "additionalProperties": false,
+      "description": "The runtime this design is meant to be implemented on"
+    },
+    "Package": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "third-party",
+            "own"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "npm",
+            "git",
+            "local",
+            "builtin",
+            "marketplace"
+          ]
+        },
+        "spec": {
+          "type": "string",
+          "description": "Install spec, e.g. \"npm:@scope/pkg@1.2.3\", \"git:github.com/u/r@v1\" or \"./extensions/guard\""
+        },
+        "version": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "marketplace": {
+          "description": "Marketplace the package comes from, e.g. \"github:owner/repo@ref\" (source \"marketplace\")",
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "global",
+            "project",
+            "user",
+            "local",
+            "managed"
+          ]
+        },
+        "resources": {
+          "description": "Resource filter; it only narrows what the package declares",
+          "type": "object",
+          "properties": {
+            "extensions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "skills": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "prompts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "themes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "origin",
+        "source",
+        "spec",
+        "scope",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "description": "An extension package (third-party or own) that contributes blocks to the design"
+    },
+    "Agent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "graphId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "description": "The graph (root or a subgraph) that is this agent's harness"
+        },
+        "control": {
+          "type": "string",
+          "enum": [
+            "interactive",
+            "sdk",
+            "rpc",
+            "json",
+            "headless"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "modelTier": {
+          "description": "Capability tier of the agent's model; compared with crutches' builtFor",
+          "type": "string",
+          "enum": [
+            "small",
+            "mid",
+            "frontier"
+          ]
+        },
+        "tools": {
+          "description": "Tool allowlist; empty or absent means the defaults",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packages": {
+          "description": "Packages enabled for this agent; absent means all",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Id of a package in the project's packages list"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "graphId",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "description": "An agent whose harness is one graph of the project"
+    }
+  }
+}

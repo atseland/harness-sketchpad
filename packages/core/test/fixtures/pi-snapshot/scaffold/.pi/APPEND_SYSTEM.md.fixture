@@ -1,0 +1,5 @@
+# APPEND_SYSTEM.md
+
+## Operating rules
+
+Work in small steps. Save the plan, each decision and the verdict with the task_ledger tool. Never skip tests.

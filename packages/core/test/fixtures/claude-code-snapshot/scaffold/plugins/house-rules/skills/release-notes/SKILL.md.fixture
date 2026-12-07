@@ -1,0 +1,11 @@
+---
+name: release-notes
+description: Write release notes from merged changes. Use when preparing a release.
+when_to_use: When preparing a release
+---
+
+# Release notes
+
+Ships in the own plugin.
+
+TODO: write the instructions for this skill. Name any bundled files with paths relative to this directory.

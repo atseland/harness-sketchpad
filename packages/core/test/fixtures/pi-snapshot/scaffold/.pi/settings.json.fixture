@@ -1,0 +1,12 @@
+{
+  "packages": [
+    "npm:@example/pi-web-search@1.4.0",
+    {
+      "source": "git:github.com/example/pi-lint@v2.1.0",
+      "extensions": [
+        "extensions/*.ts",
+        "!extensions/legacy.ts"
+      ]
+    }
+  ]
+}

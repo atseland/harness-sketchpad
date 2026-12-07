@@ -1,0 +1,2135 @@
+{
+ "runtime": "claude-code",
+ "revision": "docs fetched 2026-12-06",
+ "sources": [
+  "https://code.claude.com/docs/en/hooks.md",
+  "https://code.claude.com/docs/en/settings.md",
+  "https://code.claude.com/docs/en/settings-reference.md",
+  "https://code.claude.com/docs/en/managed-settings.md",
+  "https://code.claude.com/docs/en/permissions.md",
+  "https://code.claude.com/docs/en/permission-modes.md",
+  "https://code.claude.com/docs/en/tools-reference.md",
+  "https://code.claude.com/docs/en/skills.md",
+  "https://code.claude.com/docs/en/sub-agents.md",
+  "https://code.claude.com/docs/en/plugins/manifest-reference.md",
+  "https://code.claude.com/docs/en/plugins/marketplace-reference.md",
+  "https://code.claude.com/docs/en/plugins/cli-reference.md",
+  "https://code.claude.com/docs/en/plugins/loading.md",
+  "https://code.claude.com/docs/en/plugins/components.md",
+  "https://code.claude.com/docs/en/plugins/mods/overview.md",
+  "https://code.claude.com/docs/en/mcp.md",
+  "https://code.claude.com/docs/en/memory.md",
+  "https://code.claude.com/docs/en/sandboxing.md",
+  "https://code.claude.com/docs/en/headless.md",
+  "https://code.claude.com/docs/en/cli-reference.md",
+  "https://code.claude.com/docs/en/agent-sdk/overview.md",
+  "https://code.claude.com/docs/en/agent-sdk/typescript.md",
+  "https://code.claude.com/docs/en/agent-sdk/python.md",
+  "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+  "https://code.claude.com/docs/en/agent-sdk/plugins.md",
+  "https://code.claude.com/docs/en/llm-gateway.md",
+  "https://code.claude.com/docs/en/llm-gateway-connect.md",
+  "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+  "https://code.claude.com/docs/en/monitoring-usage.md",
+  "https://code.claude.com/docs/en/agent-sdk/permissions.md",
+  "https://code.claude.com/docs/en/agent-sdk/subagents.md",
+  "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+  "https://code.claude.com/docs/en/agent-sdk/custom-tools.md",
+  "https://code.claude.com/docs/en/server-managed-settings.md",
+  "https://code.claude.com/docs/en/env-vars.md",
+  "https://code.claude.com/docs/en/keybindings.md",
+  "https://code.claude.com/docs/en/statusline.md",
+  "https://code.claude.com/docs/en/output-styles.md",
+  "https://code.claude.com/docs/en/llms.txt"
+ ],
+ "hookEvents": [
+  {
+   "name": "SessionStart",
+   "matcher": "session start type: startup|resume|clear|compact|fork",
+   "effect": "context",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2 does not block (stderr to user). JSON hookSpecificOutput.additionalContext, initialUserMessage (-p only), sessionTitle, watchPaths, reloadSkills; plain stdout is added as context. CLAUDE_ENV_FILE available.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "source",
+    "model",
+    "agent_type",
+    "session_title",
+    "seconds_since_last_response",
+    "context_tokens",
+    "prompt_cache_likely_expired",
+    "estimated_cache_write_usd",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#sessionstart"
+  },
+  {
+   "name": "Setup",
+   "matcher": "init|maintenance (which CLI flag fired it: --init-only/--init => init, --maintenance => maintenance)",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Cannot block; all JSON output fields discarded on every exit code. CLAUDE_ENV_FILE available. Only type=command hooks run.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "trigger",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#setup"
+  },
+  {
+   "name": "InstructionsLoaded",
+   "matcher": "load reason: session_start|nested_traversal|path_glob_match|include|compact",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "No decision control; exit code and JSON discarded. For audit logging.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "file_path",
+    "memory_type",
+    "load_reason",
+    "globs",
+    "trigger_file_path",
+    "parent_file_path",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#instructionsloaded"
+  },
+  {
+   "name": "UserPromptSubmit",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2 or JSON decision:'block' + reason blocks the prompt (reason shown to user). Cannot rewrite the prompt. Context: plain stdout or hookSpecificOutput.additionalContext; also sessionTitle, suppressOriginalPrompt.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "prompt",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#userpromptsubmit"
+  },
+  {
+   "name": "UserPromptExpansion",
+   "matcher": "command/skill name being expanded",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2 or decision:'block' + reason blocks the expansion; additionalContext adds context alongside expanded prompt.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "expansion_type",
+    "command_name",
+    "command_args",
+    "command_source",
+    "prompt",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#userpromptexpansion"
+  },
+  {
+   "name": "PreSkillShellCommand",
+   "matcher": "tool that runs the injected command: Bash|PowerShell",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2, permissionDecision:'deny' or decision:'block' blocks that injected command (skill still loads, shows '[not run: blocked by hook]'). Cannot approve or change the command; 'ask'/'defer'/updatedInput also block. continue:false fails skill invocation.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "tool_name",
+    "tool_input.command",
+    "tool_use_id",
+    "command_name",
+    "command_source",
+    "invoked_by",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#preskillshellcommand"
+  },
+  {
+   "name": "PreToolUse",
+   "matcher": "tool name (exact, | or , list, or JS regex; if-field on handler filters by tool args)",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": true,
+   "canAddContext": true,
+   "how": "exit 2 blocks (stderr to Claude). JSON hookSpecificOutput.permissionDecision allow|deny|ask|defer + permissionDecisionReason; updatedInput replaces the whole tool input; additionalContext. Precedence deny>defer>ask>allow. Deny/ask permission rules still apply after a hook 'allow'. 'defer' honored only in -p with a single tool call. A timed-out/failed hook does not block unless onFailure:'block'.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_name",
+    "tool_input",
+    "tool_use_id",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type",
+    "effort"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#pretooluse"
+  },
+  {
+   "name": "PermissionRequest",
+   "matcher": "tool name (exact, | or , list, or JS regex; if-field on handler filters by tool args)",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": true,
+   "canAddContext": false,
+   "how": "exit 2 is NOT read as a decision. JSON hookSpecificOutput.decision {behavior allow|deny, updatedInput (allow), updatedPermissions (allow), message (deny), interrupt (deny)}. Cannot approve what a deny rule refuses.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_name",
+    "tool_input",
+    "permission_suggestions",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#permissionrequest"
+  },
+  {
+   "name": "PermissionDenied",
+   "matcher": "tool name (exact, | or , list, or JS regex; if-field on handler filters by tool args)",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Fires after auto-mode denial; cannot block (already denied). Exit code ignored. hookSpecificOutput.retry:true tells the model it may retry (ignored for no-verdict denials).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_name",
+    "tool_input",
+    "tool_use_id",
+    "reason",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#permissiondenied"
+  },
+  {
+   "name": "PostToolUse",
+   "matcher": "tool name (exact, | or , list, or JS regex; if-field on handler filters by tool args)",
+   "effect": "modify",
+   "canBlock": false,
+   "canModify": true,
+   "canAddContext": true,
+   "how": "Feedback only: exit 2 shows stderr to Claude; decision:'block'+reason adds the reason next to the result, tool already ran and Claude still sees original output. hookSpecificOutput.updatedToolOutput (or updatedMCPToolOutput for MCP) replaces what Claude sees; additionalContext; classifierContext (auto mode).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_name",
+    "tool_input",
+    "tool_response",
+    "tool_use_id",
+    "duration_ms",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type",
+    "effort"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#posttooluse"
+  },
+  {
+   "name": "PostToolUseFailure",
+   "matcher": "tool name (exact, | or , list, or JS regex; if-field on handler filters by tool args)",
+   "effect": "context",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "Feedback only: exit 2 shows stderr to Claude; additionalContext adds context next to the error. decision:'block' accepted as top-level decision pattern (feedback).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_name",
+    "tool_input",
+    "tool_use_id",
+    "error",
+    "is_interrupt",
+    "duration_ms",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#posttoolusefailure"
+  },
+  {
+   "name": "PostToolBatch",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2, decision:'block' or continue:false stops the agentic loop before the next model call; additionalContext injected once before the next model call.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "tool_calls",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#posttoolbatch"
+  },
+  {
+   "name": "Notification",
+   "matcher": "notification type: permission_prompt|idle_prompt|auth_success|auth_storage_failure|elicitation_dialog|elicitation_url_dialog|elicitation_complete|elicitation_response|agent_needs_input|agent_completed|quota_auto_resume_fired|quota_auto_resume_stale|quota_auto_resume_disabled|plugin_notification",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Cannot block or modify; exit code/stderr ignored; only terminalSequence still honored.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "message",
+    "title",
+    "notification_type",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#notification"
+  },
+  {
+   "name": "MessageDisplay",
+   "matcher": null,
+   "effect": "modify",
+   "canBlock": false,
+   "canModify": true,
+   "canAddContext": false,
+   "how": "Display-only: hookSpecificOutput.displayContent replaces the on-screen text; transcript and what Claude sees keep the original. No decision control; default timeout 10 s; one call per message in -p/SDK.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "turn_id",
+    "message_id",
+    "index",
+    "final",
+    "delta",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#messagedisplay"
+  },
+  {
+   "name": "SubagentStart",
+   "matcher": "agent type (general-purpose, Explore, Plan, custom names, plugin-scoped like my-plugin:reviewer)",
+   "effect": "context",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "Cannot block (exit 2 shows stderr to user only). hookSpecificOutput.additionalContext added to the subagent's context before its first prompt.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "agent_id",
+    "agent_type",
+    "prompt_id",
+    "scratchpad_dir"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#subagentstart"
+  },
+  {
+   "name": "SubagentStop",
+   "matcher": "agent type (same values as SubagentStart)",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2 or decision:'block'+reason prevents the subagent stopping; hookSpecificOutput.additionalContext gives non-error feedback and continues.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "stop_hook_active",
+    "agent_id",
+    "agent_type",
+    "agent_transcript_path",
+    "last_assistant_message",
+    "background_tasks",
+    "session_crons",
+    "prompt_id",
+    "scratchpad_dir",
+    "effort"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#subagentstop"
+  },
+  {
+   "name": "TaskCreated",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block'+reason deletes the task and returns the message to Claude as a tool error; continue:false ignored.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "task_id",
+    "task_subject",
+    "task_description",
+    "teammate_name",
+    "team_name",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#taskcreated"
+  },
+  {
+   "name": "TaskCompleted",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' keeps the task open; continue:false makes the teammate go idle (ignored on a TaskUpdate call).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "task_id",
+    "task_subject",
+    "task_description",
+    "teammate_name",
+    "team_name",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#taskcompleted"
+  },
+  {
+   "name": "Stop",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "exit 2 or decision:'block'+reason (required) prevents Claude stopping; hookSpecificOutput.additionalContext feeds back non-error instruction and continues. Check stop_hook_active to avoid loops.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "stop_hook_active",
+    "last_assistant_message",
+    "background_tasks",
+    "session_crons",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type",
+    "effort"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#stop"
+  },
+  {
+   "name": "StopFailure",
+   "matcher": "error type: rate_limit|authentication_failed|oauth_org_not_allowed|account_on_hold|billing_error|invalid_request|model_not_found|server_error|max_output_tokens|cloud_credential_error|unknown",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Output and exit code ignored (only terminalSequence honored).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "error",
+    "error_details",
+    "last_assistant_message",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#stopfailure"
+  },
+  {
+   "name": "TeammateIdle",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' keeps the agent-team teammate working; continue:false lets it go idle.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "permission_mode",
+    "teammate_name",
+    "team_name",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#teammateidle"
+  },
+  {
+   "name": "ConfigChange",
+   "matcher": "configuration source: user_settings|project_settings|local_settings|policy_settings|skills",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' skips the settings/skill reload that follows the change; policy_settings changes cannot be blocked. Blocked change surfaces no message.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "source",
+    "file_path",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#configchange"
+  },
+  {
+   "name": "CwdChanged",
+   "matcher": null,
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "No decision control. JSON watchPaths replaces the dynamic FileChanged watch list. CLAUDE_ENV_FILE available.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "old_cwd",
+    "new_cwd",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#cwdchanged"
+  },
+  {
+   "name": "DirectoryAdded",
+   "matcher": "how the directory was added: slash_command|register_repo_root",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "No decision control; exit 2 stderr goes to debug log; directory already added.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "directory",
+    "source",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#directoryadded"
+  },
+  {
+   "name": "FileChanged",
+   "matcher": "literal filenames to watch, | separated (e.g. .envrc|.env)",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "No decision control. JSON watchPaths updates the watch list; systemMessage shown briefly. CLAUDE_ENV_FILE available.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "file_path",
+    "event",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#filechanged"
+  },
+  {
+   "name": "WorktreeCreate",
+   "matcher": null,
+   "effect": "modify",
+   "canBlock": true,
+   "canModify": true,
+   "canAddContext": false,
+   "how": "Replaces default git worktree creation. Command hook prints the created worktree path as last non-empty stdout line; HTTP hook returns hookSpecificOutput.worktreePath. Any non-zero exit or missing path fails creation.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "name",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#worktreecreate"
+  },
+  {
+   "name": "WorktreeRemove",
+   "matcher": null,
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Any non-zero exit fails removal if the directory still exists; JSON output discarded.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "worktree_path",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#worktreeremove"
+  },
+  {
+   "name": "PreCompact",
+   "matcher": "trigger: manual|auto",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' blocks compaction; on exit 0 stdout (<10,000 chars) is used as instructions for the compaction summary (not additionalContext; systemMessage and continue discarded).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "trigger",
+    "custom_instructions",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#precompact"
+  },
+  {
+   "name": "PostCompact",
+   "matcher": "trigger: manual|auto",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "No decision control; exit 2 shows stderr to user only.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "trigger",
+    "compact_summary",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#postcompact"
+  },
+  {
+   "name": "PreModelSwitch",
+   "matcher": "canonical name of the model being switched to (e.g. claude-opus-5; | list or regex)",
+   "effect": "block",
+   "canBlock": true,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "exit 2 or top-level decision:'block' cancels; or hookSpecificOutput.permissionDecision allow|deny|ask (+Reason). 'ask' only prompts in interactive /model, else refusal. No defer/updatedInput/additionalContext. A timeout blocks the switch (30 s default).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "from_model",
+    "to_model",
+    "requested_model",
+    "source",
+    "context_tokens",
+    "prompt_cache_warm",
+    "cache_ttl",
+    "estimated_cache_write_usd",
+    "pricing",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#premodelswitch"
+  },
+  {
+   "name": "PostModelSwitch",
+   "matcher": "canonical name of the model switched to",
+   "effect": "context",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": true,
+   "how": "Cannot block. Plain stdout or hookSpecificOutput.additionalContext delivered with the next request. Same input as PreModelSwitch; source also 'auto' or 'resume'.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "from_model",
+    "to_model",
+    "requested_model",
+    "source",
+    "context_tokens",
+    "prompt_cache_warm",
+    "cache_ttl",
+    "estimated_cache_write_usd",
+    "pricing",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#postmodelswitch"
+  },
+  {
+   "name": "Elicitation",
+   "matcher": "MCP server name",
+   "effect": "modify",
+   "canBlock": true,
+   "canModify": true,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' declines; on exit 0 hookSpecificOutput.action accept(+content)|decline|cancel answers on behalf of the user (no dialog). reason/systemMessage/continue discarded.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "mcp_server_name",
+    "message",
+    "mode",
+    "requested_schema",
+    "url",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#elicitation"
+  },
+  {
+   "name": "ElicitationResult",
+   "matcher": "MCP server name",
+   "effect": "modify",
+   "canBlock": true,
+   "canModify": true,
+   "canAddContext": false,
+   "how": "exit 2 or decision:'block' turns the response into decline; hookSpecificOutput.action accept(+content to replace values)|decline|cancel on exit 0.",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "mcp_server_name",
+    "action",
+    "content",
+    "mode",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#elicitationresult"
+  },
+  {
+   "name": "SessionEnd",
+   "matcher": "end reason: clear|resume|logout|prompt_input_exit|other",
+   "effect": "observe",
+   "canBlock": false,
+   "canModify": false,
+   "canAddContext": false,
+   "how": "Cannot block (stderr to user only). 1.5 s shared budget unless per-hook timeout set (max 60 s).",
+   "inputFields": [
+    "session_id",
+    "transcript_path",
+    "cwd",
+    "hook_event_name",
+    "reason",
+    "prompt_id",
+    "scratchpad_dir",
+    "agent_id",
+    "agent_type"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#sessionend"
+  }
+ ],
+ "hookHandlerTypes": [
+  {
+   "type": "command",
+   "fields": [
+    "type",
+    "command",
+    "args",
+    "async",
+    "asyncRewake",
+    "shell",
+    "onFailure",
+    "if",
+    "timeout",
+    "statusMessage",
+    "once"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#command-hook-fields"
+  },
+  {
+   "type": "http",
+   "fields": [
+    "type",
+    "url",
+    "headers",
+    "allowedEnvVars",
+    "onFailure",
+    "if",
+    "timeout",
+    "statusMessage",
+    "once"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#http-hook-fields"
+  },
+  {
+   "type": "mcp_tool",
+   "fields": [
+    "type",
+    "server",
+    "tool",
+    "input",
+    "onFailure",
+    "if",
+    "timeout",
+    "statusMessage",
+    "once"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#mcp-tool-hook-fields"
+  },
+  {
+   "type": "prompt",
+   "fields": [
+    "type",
+    "prompt",
+    "model",
+    "continueOnBlock",
+    "if",
+    "timeout",
+    "statusMessage",
+    "once"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#prompt-and-agent-hook-fields"
+  },
+  {
+   "type": "agent",
+   "fields": [
+    "type",
+    "prompt",
+    "model",
+    "if",
+    "timeout",
+    "statusMessage",
+    "once"
+   ],
+   "source": "https://code.claude.com/docs/en/hooks.md#agent-based-hooks"
+  }
+ ],
+ "settingsFiles": [
+  {
+   "scope": "managed",
+   "path": "macOS /Library/Application Support/ClaudeCode/managed-settings.json (+ managed-settings.d/*.json); Linux/WSL /etc/claude-code/managed-settings.json; Windows C:\\Program Files\\ClaudeCode\\managed-settings.json; also MDM (plist/HKLM registry) and server-managed (claude.ai/gateway). By default only the highest-ranked managed source applies (managedSourcesBehavior first-wins|merge)",
+   "precedence": 1
+  },
+  {
+   "scope": "cli",
+   "path": "--settings <file-or-json> (one session)",
+   "precedence": 2
+  },
+  {
+   "scope": "local",
+   "path": ".claude/settings.local.json",
+   "precedence": 3
+  },
+  {
+   "scope": "project",
+   "path": ".claude/settings.json",
+   "precedence": 4
+  },
+  {
+   "scope": "user",
+   "path": "~/.claude/settings.json",
+   "precedence": 5
+  },
+  {
+   "scope": "user",
+   "path": "~/.claude.json (global config: autoConnectIde, autoInstallIdeExtension, claudeInChromeDefaultEnabled, copyFullResponse, copyOnSelect, defaultToAgentsView, diffTool, externalEditorContext, leftArrowOpensAgents, permissionExplainerEnabled, prStatusFooterEnabled, teammateDefaultModel; also MCP local/user scope)",
+   "precedence": null
+  },
+  {
+   "scope": "plugin",
+   "path": null,
+   "precedence": null
+  }
+ ],
+ "settingsKeys": [
+  "advisorModel",
+  "agent",
+  "agentPushNotifEnabled",
+  "allowAllClaudeAiMcps",
+  "allowClaudeInChromeWithManagedMcp",
+  "allowedAdminConsoleOrgUUIDs",
+  "allowedChannelPlugins",
+  "allowedHttpHookUrls",
+  "allowedMcpServers",
+  "allowedProviders",
+  "allowManagedHooksOnly",
+  "allowManagedMcpServersOnly",
+  "allowManagedPermissionRulesOnly",
+  "alwaysThinkingEnabled",
+  "apiKeyHelper",
+  "appendPlugins",
+  "askUserQuestionTimeout",
+  "attribution",
+  "attributionProject",
+  "attributionProjectPolicy",
+  "autoCompactEnabled",
+  "autoCompactWindow",
+  "autoContinueAtUsageLimit",
+  "autoMemoryDirectory",
+  "autoMemoryEnabled",
+  "autoMode",
+  "autoScrollEnabled",
+  "autoUpdatesChannel",
+  "availableModels",
+  "availableModelsMatch",
+  "awaySummaryEnabled",
+  "awsAuthRefresh",
+  "awsCredentialExport",
+  "axScreenReader",
+  "bashEditDiffEnabled",
+  "bashOutputMaxChars",
+  "blockedMarketplaces",
+  "browserExternalPageTools",
+  "channelsEnabled",
+  "claudeMd",
+  "claudeMdExcludes",
+  "cleanupPeriodDays",
+  "companyAnnouncements",
+  "crossSessionInbound",
+  "defaultShell",
+  "deniedMcpServers",
+  "deniedModels",
+  "desktopSessionCleanupPeriodDays",
+  "dialogExpiry",
+  "disableAgentView",
+  "disableAllHooks",
+  "disableArtifact",
+  "disableAutoMode",
+  "disableBrowserExternalNavigation",
+  "disableBundledSkills",
+  "disableClaudeAiConnectors",
+  "disableCommandPluginSources",
+  "disableDeepLinkRegistration",
+  "disableDesktopLocalSessions",
+  "disableDirectMcpSkills",
+  "disabledMcpjsonServers",
+  "disableMobileSimulatorTools",
+  "disableRemoteControl",
+  "disableRemotePreviewScripts",
+  "disableSideloadFlags",
+  "disableSkillShellExecution",
+  "disableWindowsBashCommandSplit",
+  "disableWorkflows",
+  "editorMode",
+  "effortLevel",
+  "emojiCompletionEnabled",
+  "enableAllProjectMcpServers",
+  "enableArtifact",
+  "enabledMcpjsonServers",
+  "enabledPlugins",
+  "enableWorkflows",
+  "enforceAnthropicSignIn",
+  "enforceAvailableModels",
+  "env",
+  "extraKnownMarketplaces",
+  "fallbackModel",
+  "fastMode",
+  "fastModePerSessionOptIn",
+  "feedbackDrafts",
+  "feedbackSurveyRate",
+  "fileCheckpointingEnabled",
+  "fileSuggestion",
+  "footerLinksRegexes",
+  "forceLoginGatewayUrl",
+  "forceLoginMethod",
+  "forceLoginOrgUUID",
+  "forceRemoteSettingsRefresh",
+  "gatewayInternalNetworks",
+  "gcpAuthRefresh",
+  "hooks",
+  "httpHookAllowedEnvVars",
+  "idleCompaction",
+  "includeCoAuthoredBy",
+  "includeGitInstructions",
+  "inputNeededNotifEnabled",
+  "isolatePeerMachines",
+  "keybindingFlavor",
+  "language",
+  "managedMcpServers",
+  "managedSourcesBehavior",
+  "maxEffortLevel",
+  "maxProseWidth",
+  "minimumVersion",
+  "model",
+  "modelOverrides",
+  "modelPicker",
+  "modelPricing",
+  "modelSettings",
+  "otelHeadersHelper",
+  "outputStyle",
+  "parentSettingsBehavior",
+  "permissions",
+  "plansDirectory",
+  "pluginConfigs",
+  "pluginSuggestionMarketplaces",
+  "pluginTrustMessage",
+  "policyHelper",
+  "preferredNotifChannel",
+  "prefersReducedMotion",
+  "prependPlugins",
+  "processWrapper",
+  "promptCacheTtl",
+  "promptSuggestionEnabled",
+  "prUrlTemplate",
+  "remote",
+  "remoteControlAtStartup",
+  "requiredMaximumVersion",
+  "requiredMinimumVersion",
+  "respectGitignore",
+  "respondToBashCommands",
+  "sandbox",
+  "showClearContextOnPlanAccept",
+  "showThinkingSummaries",
+  "showTurnDuration",
+  "skillListingBudgetFraction",
+  "skillListingMaxDescChars",
+  "skillOverrides",
+  "skipAutoPermissionPrompt",
+  "skipDangerousModePermissionPrompt",
+  "skipWebFetchPreflight",
+  "spellcheck",
+  "spinnerTipsEnabled",
+  "spinnerTipsOverride",
+  "spinnerVerbs",
+  "sshConfigs",
+  "sshHostAllowlist",
+  "sshHostCommands",
+  "statusLine",
+  "strictKnownMarketplaces",
+  "strictPluginOnlyCustomization",
+  "subagentPromptCacheTtl",
+  "switchModelsOnFlag",
+  "syncClaudeAiPlugins",
+  "syncClaudeAiSkills",
+  "syntaxHighlightingDisabled",
+  "taskOutputMaxChars",
+  "teammateMode",
+  "terminalProgressBarEnabled",
+  "terminalTitleFromRename",
+  "theme",
+  "timeFormat",
+  "timeZone",
+  "tui",
+  "ultracode",
+  "useAutoModeDuringPlan",
+  "verbose",
+  "viewMode",
+  "vimInsertModeRemaps",
+  "voice",
+  "voiceEnabled",
+  "wheelScrollAccelerationEnabled",
+  "workflowKeywordTriggerEnabled",
+  "workflowSizeGuideline",
+  "worktree",
+  "wslInheritsWindowsSettings"
+ ],
+ "managedOnlyKeys": [
+  "allowAllClaudeAiMcps",
+  "allowClaudeInChromeWithManagedMcp",
+  "allowedAdminConsoleOrgUUIDs",
+  "allowedChannelPlugins",
+  "allowedProviders",
+  "allowManagedHooksOnly",
+  "allowManagedMcpServersOnly",
+  "allowManagedPermissionRulesOnly",
+  "attributionProjectPolicy",
+  "availableModelsMatch",
+  "blockedMarketplaces",
+  "browserExternalPageTools",
+  "channelsEnabled",
+  "claudeMd",
+  "deniedModels",
+  "disableBrowserExternalNavigation",
+  "disableCommandPluginSources",
+  "disableDesktopLocalSessions",
+  "disableDirectMcpSkills",
+  "disableMobileSimulatorTools",
+  "disableRemotePreviewScripts",
+  "disableSideloadFlags",
+  "disableWindowsBashCommandSplit",
+  "enforceAnthropicSignIn",
+  "forceRemoteSettingsRefresh",
+  "gatewayInternalNetworks",
+  "managedMcpServers",
+  "managedSourcesBehavior",
+  "modelPricing",
+  "parentSettingsBehavior",
+  "pluginSuggestionMarketplaces",
+  "pluginTrustMessage",
+  "policyHelper",
+  "policyHelper.path",
+  "policyHelper.refreshIntervalMs",
+  "policyHelper.timeoutMs",
+  "requiredMaximumVersion",
+  "requiredMinimumVersion",
+  "sandbox.bwrapPath",
+  "sandbox.filesystem.allowManagedReadPathsOnly",
+  "sandbox.network.allowManagedDomainsOnly",
+  "sandbox.socatPath",
+  "sshHostAllowlist",
+  "strictKnownMarketplaces",
+  "strictPluginOnlyCustomization",
+  "strictPluginOnlyCustomization.agents",
+  "strictPluginOnlyCustomization.hooks",
+  "strictPluginOnlyCustomization.mcp",
+  "strictPluginOnlyCustomization.skills",
+  "wslInheritsWindowsSettings"
+ ],
+ "permissionModes": [
+  "default",
+  "acceptEdits",
+  "plan",
+  "auto",
+  "dontAsk",
+  "bypassPermissions"
+ ],
+ "permissionRuleSyntax": "Tool or Tool(specifier); evaluation deny, then ask, then allow, first match wins; bare tool name matches all uses (Bash(*) == Bash; as deny removes the tool from context). Bash(npm run build) exact, Bash(npm run *) wildcard (space before * = word boundary), compound commands split on && || ; | etc. Read(./secrets/**) / Edit(/src/**) path patterns (// absolute, ~/ home, / project-relative, ./ cwd-relative; Edit rule also grants read; Read deny also blocks Edit/Write). WebFetch(domain:example.com). WebSearch (no specifier). Skill(deploy *). Agent(Explore) subagent type. mcp__server, mcp__server__*, mcp__server__tool (allow globs only after literal mcp__<server>__ prefix; deny/ask accept tool-name globs like mcp__*); plugin servers mcp__plugin_<plugin>_<server>__*. Deny/ask accept Tool(param:value) input-parameter rules on built-in tools (e.g. Bash(run_in_background:true)); mcp__ rules with parentheses are skipped in settings files.",
+ "builtinTools": [
+  "Agent",
+  "Artifact",
+  "AskUserQuestion",
+  "Bash",
+  "CronCreate",
+  "CronDelete",
+  "CronList",
+  "Edit",
+  "EndConversation",
+  "EnterPlanMode",
+  "EnterWorktree",
+  "ExitPlanMode",
+  "ExitWorktree",
+  "Glob",
+  "Grep",
+  "ListAgents",
+  "ListMcpResourcesTool",
+  "ListPlugins",
+  "ListSkills",
+  "LSP",
+  "Monitor",
+  "NotebookEdit",
+  "PowerShell",
+  "propose_skills",
+  "PushNotification",
+  "Read",
+  "ReadMcpResourceTool",
+  "RemoteTrigger",
+  "REPL",
+  "ReportFindings",
+  "ScheduleWakeup",
+  "SearchPlugins",
+  "SearchSkills",
+  "SendFeedback",
+  "SendMessage",
+  "SendUserFile",
+  "ShareOnboardingGuide",
+  "Skill",
+  "SubagentHandback",
+  "SuggestPluginInstall",
+  "SuggestSkills",
+  "TaskCreate",
+  "TaskGet",
+  "TaskList",
+  "TaskStop",
+  "TaskUpdate",
+  "TodoWrite",
+  "ToolSearch",
+  "WaitForMcpServers",
+  "WebFetch",
+  "WebSearch",
+  "Workflow",
+  "Write"
+ ],
+ "absentByDefaultTools": [
+  "Glob",
+  "Grep"
+ ],
+ "absentByDefaultSource": "https://code.claude.com/docs/en/tools-reference.md#glob-tool-behavior",
+ "skill": {
+  "locations": [
+   "enterprise: .claude/skills/<name>/SKILL.md in the managed settings directory",
+   "personal: ~/.claude/skills/<name>/SKILL.md",
+   "project: .claude/skills/<name>/SKILL.md",
+   "nested: <subdir>/.claude/skills/<name>/SKILL.md",
+   "additional dir: .claude/skills/ in a --add-dir directory",
+   "plugin: <plugin>/skills/<name>/SKILL.md (invoked /plugin:skill)",
+   "claude.ai account (synced)",
+   "legacy: .claude/commands/<name>.md (same frontmatter except name and paths)"
+  ],
+  "frontmatter": [
+   {
+    "key": "name",
+    "required": false,
+    "note": "defaults to directory name"
+   },
+   {
+    "key": "description",
+    "required": false,
+    "note": "recommended; description+when_to_use truncated at 1,536 chars in listing"
+   },
+   {
+    "key": "when_to_use",
+    "required": false,
+    "note": "appended to description"
+   },
+   {
+    "key": "argument-hint",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "arguments",
+    "required": false,
+    "note": "named positional args for $name"
+   },
+   {
+    "key": "disable-model-invocation",
+    "required": false,
+    "note": "true = user-only; also blocks preload into subagents"
+   },
+   {
+    "key": "user-invocable",
+    "required": false,
+    "note": "false = Claude-only, hidden from / menu"
+   },
+   {
+    "key": "allowed-tools",
+    "required": false,
+    "note": "pre-approved while skill active; space/comma string or YAML list"
+   },
+   {
+    "key": "disallowed-tools",
+    "required": false,
+    "note": "removed from pool while active"
+   },
+   {
+    "key": "model",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "effort",
+    "required": false,
+    "note": "low|medium|high|xhigh|max"
+   },
+   {
+    "key": "context",
+    "required": false,
+    "note": "fork = run in forked subagent"
+   },
+   {
+    "key": "agent",
+    "required": false,
+    "note": "subagent type when context: fork"
+   },
+   {
+    "key": "background",
+    "required": false,
+    "note": "with context: fork; default true"
+   },
+   {
+    "key": "hooks",
+    "required": false,
+    "note": "hooks keyed by event; once honored only here"
+   },
+   {
+    "key": "paths",
+    "required": false,
+    "note": "glob activation"
+   },
+   {
+    "key": "shell",
+    "required": false,
+    "note": "bash|powershell for !`cmd` blocks"
+   },
+   {
+    "key": "metadata",
+    "required": false,
+    "note": "free-form, not read by Claude Code"
+   },
+   {
+    "key": "license",
+    "required": false,
+    "note": "accepted, not acted on"
+   },
+   {
+    "key": "compatibility",
+    "required": false,
+    "note": "accepted, not acted on; max 500 chars"
+   }
+  ],
+  "nameRule": "Optional; defaults to the directory name; in a plugin the name is namespaced as /plugin:name. Claude Code refuses names containing zero-width/control/private-use/bidi characters, a blank other than one plain space between words, or < or >. Folder named synced (any case) or anthropic-skills outside a plugin does not load. No length or lowercase rule is stated on the fetched pages. Unknown frontmatter fields are ignored silently.",
+  "source": "https://code.claude.com/docs/en/skills.md#frontmatter-reference"
+ },
+ "subagent": {
+  "locations": [
+   "managed settings (priority 1)",
+   "--agents CLI JSON (session, priority 2)",
+   ".claude/agents/ (project, recursive, priority 3)",
+   "~/.claude/agents/ (user, recursive, priority 4)",
+   "plugin agents/ (priority 5; hooks, mcpServers, permissionMode ignored for plugin agents)"
+  ],
+  "frontmatter": [
+   {
+    "key": "name",
+    "required": true,
+    "note": "<=256 chars, no ':' , not starting with '-'; identity comes from name not path"
+   },
+   {
+    "key": "description",
+    "required": true,
+    "note": "when Claude should delegate"
+   },
+   {
+    "key": "tools",
+    "required": false,
+    "note": "comma string or YAML list; omitted = inherit all; Agent(x,y) restricts spawnable types"
+   },
+   {
+    "key": "disallowedTools",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "model",
+    "required": false,
+    "note": "sonnet|opus|haiku|fable|full ID|inherit"
+   },
+   {
+    "key": "permissionMode",
+    "required": false,
+    "note": "default|acceptEdits|auto|dontAsk|bypassPermissions|plan|manual"
+   },
+   {
+    "key": "maxTurns",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "autoCompactWindow",
+    "required": false,
+    "note": ">=100000, v2.1.296+"
+   },
+   {
+    "key": "skills",
+    "required": false,
+    "note": "preloaded in full"
+   },
+   {
+    "key": "mcpServers",
+    "required": false,
+    "note": "names or inline definitions"
+   },
+   {
+    "key": "hooks",
+    "required": false,
+    "note": "scoped to the running subagent; Stop converted to SubagentStop"
+   },
+   {
+    "key": "memory",
+    "required": false,
+    "note": "user|project|local"
+   },
+   {
+    "key": "background",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "omitClaudeMd",
+    "required": false,
+    "note": ""
+   },
+   {
+    "key": "effort",
+    "required": false,
+    "note": "low|medium|high|xhigh|max"
+   },
+   {
+    "key": "isolation",
+    "required": false,
+    "note": "worktree"
+   },
+   {
+    "key": "color",
+    "required": false,
+    "note": "red|blue|green|yellow|purple|orange|pink|cyan"
+   },
+   {
+    "key": "initialPrompt",
+    "required": false,
+    "note": "main-session agent only"
+   },
+   {
+    "key": "experimental",
+    "required": false,
+    "note": "map; cacheTtl 5m|1h"
+   }
+  ],
+  "source": "https://code.claude.com/docs/en/sub-agents.md#frontmatter-reference"
+ },
+ "plugin": {
+  "manifestPath": ".claude-plugin/plugin.json",
+  "manifestFields": [
+   "$schema",
+   "name",
+   "displayName",
+   "version",
+   "description",
+   "author",
+   "homepage",
+   "repository",
+   "license",
+   "keywords",
+   "metadata",
+   "icon",
+   "documentationUrl",
+   "supportUrl",
+   "privacyPolicyUrl",
+   "termsOfServiceUrl",
+   "defaultEnabled",
+   "engines",
+   "dependencies",
+   "network",
+   "userConfig",
+   "types",
+   "channels",
+   "skills",
+   "commands",
+   "agents",
+   "hooks",
+   "mcpServers",
+   "lspServers",
+   "outputStyles",
+   "workflows",
+   "experimental.themes",
+   "experimental.monitors",
+   "experimental.evals"
+  ],
+  "componentDirs": [
+   "skills/",
+   "commands/",
+   "agents/",
+   "hooks/hooks.json",
+   ".mcp.json",
+   ".lsp.json",
+   "output-styles/",
+   "workflows/",
+   "themes/",
+   "monitors/monitors.json",
+   "bin/ (on Bash PATH while enabled)"
+  ],
+  "installCommand": "claude plugin install <plugin>@<marketplace> [--scope user|project|local]",
+  "pinning": "plugin.json version (wins over marketplace entry version) or entry version pins until the string changes; without either, version = source commit SHA (12 chars) for github/url/git-subdir/relative-in-git, sha256 for archive, 'unknown' for npm/non-git local; github/url/git-subdir plugin sources accept ref (branch/tag) and sha (40-char commit, sha wins); marketplace source github/git accepts ref incl. full SHA (v2.1.324+); npm source takes version.",
+  "source": "https://code.claude.com/docs/en/plugins/manifest-reference.md"
+ },
+ "marketplace": {
+  "file": ".claude-plugin/marketplace.json",
+  "fields": [
+   "$schema",
+   "name",
+   "owner",
+   "plugins",
+   "description",
+   "version",
+   "metadata.description",
+   "metadata.version",
+   "metadata.pluginRoot",
+   "forceRemoveDeletedPlugins",
+   "allowCrossMarketplaceDependenciesOn",
+   "renames",
+   "plugins[].name",
+   "plugins[].source",
+   "plugins[].description",
+   "plugins[].version",
+   "plugins[].category",
+   "plugins[].tags",
+   "plugins[].strict",
+   "plugins[].relevance",
+   "plugins[].dependencies",
+   "plugins[].engines",
+   "plugins[].defaultEnabled",
+   "plugins[].displayName",
+   "plugins[].metadata",
+   "plugins[].headers",
+   "plugins[].headersHelper"
+  ],
+  "sourceTypes": [
+   "plugin:relative-path",
+   "plugin:github",
+   "plugin:url",
+   "plugin:git-subdir",
+   "plugin:npm",
+   "plugin:archive",
+   "plugin:command",
+   "marketplace:url",
+   "marketplace:github",
+   "marketplace:git",
+   "marketplace:file",
+   "marketplace:directory",
+   "marketplace:settings",
+   "marketplace:npm",
+   "marketplace:skills-dir",
+   "marketplace:hostPattern",
+   "marketplace:pathPattern"
+  ],
+  "source": "https://code.claude.com/docs/en/plugins/marketplace-reference.md"
+ },
+ "mcp": {
+  "files": [
+   {
+    "scope": "local",
+    "path": "~/.claude.json (per-project entry)"
+   },
+   {
+    "scope": "project",
+    "path": ".mcp.json (project root)"
+   },
+   {
+    "scope": "user",
+    "path": "~/.claude.json"
+   },
+   {
+    "scope": "managed",
+    "path": "managed-mcp.json in the managed directory, or managedMcpServers in managed settings"
+   },
+   {
+    "scope": "plugin",
+    "path": "<plugin>/.mcp.json or inline mcpServers in plugin.json"
+   },
+   {
+    "scope": "cli",
+    "path": "--mcp-config <file|json>, --strict-mcp-config"
+   }
+  ],
+  "transports": [
+   "stdio",
+   "http",
+   "sse",
+   "ws",
+   "sdk"
+  ],
+  "toolNaming": "mcp__<server>__<tool>; non-alphanumeric characters in server name become _; plugin servers mcp__plugin_<plugin>_<server>__<tool>; claude.ai connectors mcp__claude_ai_<server>__<tool>. Same-name precedence: managed > local > project > user > plugin > claude.ai connectors (entries not merged).",
+  "source": "https://code.claude.com/docs/en/mcp.md#mcp-installation-scopes"
+ },
+ "memory": {
+  "files": [
+   {
+    "scope": "managed",
+    "path": "macOS /Library/Application Support/ClaudeCode/CLAUDE.md; Linux/WSL /etc/claude-code/CLAUDE.md; Windows C:\\Program Files\\ClaudeCode\\CLAUDE.md"
+   },
+   {
+    "scope": "user",
+    "path": "~/.claude/CLAUDE.md"
+   },
+   {
+    "scope": "project",
+    "path": "./CLAUDE.md or ./.claude/CLAUDE.md (every ancestor directory also loads at launch; subdirectories load on demand)"
+   },
+   {
+    "scope": "local",
+    "path": "./CLAUDE.local.md"
+   },
+   {
+    "scope": "project (AGENTS.md)",
+    "path": "./AGENTS.md or .claude/AGENTS.md: read only when no CLAUDE.md/.claude/CLAUDE.md/CLAUDE.local.md exists in cwd or above (default), v2.1.277+; configurable via pluginConfigs cc-plugin-agents-md@builtin options.instructionFiles"
+   },
+   {
+    "scope": "auto memory",
+    "path": "~/.claude/projects/<project>/memory/ (MEMORY.md; override with autoMemoryDirectory setting)"
+   }
+  ],
+  "imports": "@path/to/file inside CLAUDE.md (relative to the importing file, absolute allowed), recursive to max depth 4 hops; HTML comments stripped; claudeMdExcludes skips files",
+  "rulesDir": ".claude/rules/*.md (recursive); files without paths frontmatter load at launch, with paths: glob frontmatter load when matching files are touched",
+  "source": "https://code.claude.com/docs/en/memory.md"
+ },
+ "sandbox": {
+  "builtIn": true,
+  "platforms": [
+   "macOS",
+   "Linux",
+   "WSL2"
+  ],
+  "settingsKeys": [
+   "sandbox.enabled",
+   "sandbox.failIfUnavailable",
+   "sandbox.autoAllowBashIfSandboxed",
+   "sandbox.excludedCommands",
+   "sandbox.allowUnsandboxedCommands",
+   "sandbox.filesystem.allowWrite",
+   "sandbox.filesystem.denyWrite",
+   "sandbox.filesystem.allowRead",
+   "sandbox.filesystem.denyRead",
+   "sandbox.filesystem.disabled",
+   "sandbox.filesystem.allowManagedReadPathsOnly",
+   "sandbox.network.allowedDomains",
+   "sandbox.network.deniedDomains",
+   "sandbox.network.allowUnixSockets",
+   "sandbox.network.allowAllUnixSockets",
+   "sandbox.network.allowLocalBinding",
+   "sandbox.network.allowMachLookup",
+   "sandbox.network.httpProxyPort",
+   "sandbox.network.socksProxyPort",
+   "sandbox.network.strictAllowlist",
+   "sandbox.network.allowManagedDomainsOnly",
+   "sandbox.network.tlsTerminate",
+   "sandbox.credentials",
+   "sandbox.ignoreViolations",
+   "sandbox.enableWeakerNestedSandbox",
+   "sandbox.enableWeakerNetworkIsolation",
+   "sandbox.allowAppleEvents",
+   "sandbox.allowNestedUserNamespaces",
+   "sandbox.ripgrep",
+   "sandbox.bwrapPath",
+   "sandbox.socatPath"
+  ],
+  "notes": "Mechanisms: Seatbelt on macOS; bubblewrap + socat on Linux/WSL2. Native Windows is not sandboxed. Off by default (sandbox.enabled default false). Wraps shell commands only; Read/Edit/Write/WebFetch/WebSearch, command hooks, local MCP servers, plugin monitors, LSP servers, statusLine/apiKeyHelper commands, mods, ! commands, excludedCommands matches and unsandboxed retries run outside it. If the sandbox cannot start, commands run unsandboxed unless failIfUnavailable. Subagents share the parent's sandbox. autoAllowBashIfSandboxed default false (true before v2.1.324). Built on @anthropic-ai/sandbox-runtime.",
+  "source": "https://code.claude.com/docs/en/sandboxing.md"
+ },
+ "headless": {
+  "flags": [
+   {
+    "flag": "-p",
+    "meaning": "non-interactive run (alias --print)"
+   },
+   {
+    "flag": "--output-format",
+    "meaning": "text|json|stream-json"
+   },
+   {
+    "flag": "--input-format",
+    "meaning": "text|stream-json, print mode"
+   },
+   {
+    "flag": "--json-schema",
+    "meaning": "validated structured output (print mode)"
+   },
+   {
+    "flag": "--include-partial-messages",
+    "meaning": "partial stream events (stream-json)"
+   },
+   {
+    "flag": "--include-hook-events",
+    "meaning": "hook lifecycle events in the stream"
+   },
+   {
+    "flag": "--replay-user-messages",
+    "meaning": "re-emit stdin user messages (stream-json in/out)"
+   },
+   {
+    "flag": "--forward-subagent-text",
+    "meaning": "emit subagent text/thinking in the stream"
+   },
+   {
+    "flag": "--prompt-suggestions",
+    "meaning": "emit prompt_suggestion messages"
+   },
+   {
+    "flag": "--verbose",
+    "meaning": "full turn-by-turn output; every documented stream-json example in headless.md passes it (whether it is strictly required is not stated)"
+   },
+   {
+    "flag": "--bare",
+    "meaning": "skip auto-discovery of hooks, skills, commands, subagents, MCP servers, auto memory, CLAUDE.md"
+   },
+   {
+    "flag": "--max-turns",
+    "meaning": "print mode only"
+   },
+   {
+    "flag": "--max-budget-usd",
+    "meaning": "client-side cost estimate cap, print mode only"
+   },
+   {
+    "flag": "--fallback-model",
+    "meaning": "fallback when primary overloaded"
+   },
+   {
+    "flag": "--model",
+    "meaning": "model alias or ID"
+   },
+   {
+    "flag": "--effort",
+    "meaning": "low|medium|high|xhigh|max"
+   },
+   {
+    "flag": "--allowedTools",
+    "meaning": "tools that run without prompting (alias --allowed-tools)"
+   },
+   {
+    "flag": "--disallowedTools",
+    "meaning": "deny rules; bare name removes tool from context (alias --disallowed-tools)"
+   },
+   {
+    "flag": "--tools",
+    "meaning": "restrict built-in tools (\"\" none, \"default\")"
+   },
+   {
+    "flag": "--restricted",
+    "meaning": "removes WebFetch and command-running built-ins"
+   },
+   {
+    "flag": "--permission-mode",
+    "meaning": "default|acceptEdits|plan|auto|dontAsk|bypassPermissions; manual accepted as alias for default"
+   },
+   {
+    "flag": "--dangerously-skip-permissions",
+    "meaning": "same as bypassPermissions"
+   },
+   {
+    "flag": "--permission-prompt-tool",
+    "meaning": "MCP tool answers permission prompts"
+   },
+   {
+    "flag": "--permission-prompts",
+    "meaning": "none = deny prompts when nobody can answer (v2.1.259+)"
+   },
+   {
+    "flag": "--settings",
+    "meaning": "per-session settings (precedence above project/local/user)"
+   },
+   {
+    "flag": "--setting-sources",
+    "meaning": "which settings sources load"
+   },
+   {
+    "flag": "--mcp-config",
+    "meaning": "MCP servers for the run (JSON file or string, repeatable)"
+   },
+   {
+    "flag": "--strict-mcp-config",
+    "meaning": "ignore other MCP configs, use only --mcp-config"
+   },
+   {
+    "flag": "--agents",
+    "meaning": "session-only subagents"
+   },
+   {
+    "flag": "--agent",
+    "meaning": "run as a named agent"
+   },
+   {
+    "flag": "--plugin-dir",
+    "meaning": "load plugin from directory or .zip for one session"
+   },
+   {
+    "flag": "--plugin-url",
+    "meaning": "fetch plugin .zip for one session"
+   },
+   {
+    "flag": "--add-dir",
+    "meaning": "additional working directories"
+   },
+   {
+    "flag": "--system-prompt",
+    "meaning": "replace the system prompt"
+   },
+   {
+    "flag": "--system-prompt-file",
+    "meaning": "replace from file"
+   },
+   {
+    "flag": "--append-system-prompt",
+    "meaning": "append to the system prompt"
+   },
+   {
+    "flag": "--append-system-prompt-file",
+    "meaning": "append from file"
+   },
+   {
+    "flag": "--append-subagent-system-prompt",
+    "meaning": "append to every subagent prompt"
+   },
+   {
+    "flag": "--append-subagent-system-prompt-file",
+    "meaning": "same, from file"
+   },
+   {
+    "flag": "--session-id",
+    "meaning": "fixed session id"
+   },
+   {
+    "flag": "--resume",
+    "meaning": "resume by id, name or session file path (alias -r)"
+   },
+   {
+    "flag": "--continue",
+    "meaning": "most recent conversation in cwd (alias -c)"
+   },
+   {
+    "flag": "--fork-session",
+    "meaning": "new id when resuming"
+   },
+   {
+    "flag": "--no-session-persistence",
+    "meaning": "print mode only"
+   },
+   {
+    "flag": "--name",
+    "meaning": "display name"
+   },
+   {
+    "flag": "--worktree",
+    "meaning": "isolated git worktree"
+   },
+   {
+    "flag": "--bg",
+    "meaning": "start as background agent session"
+   },
+   {
+    "flag": "--init",
+    "meaning": "run Setup hooks (init matcher), print mode"
+   },
+   {
+    "flag": "--init-only",
+    "meaning": "run Setup and SessionStart hooks then exit"
+   },
+   {
+    "flag": "--maintenance",
+    "meaning": "run Setup hooks (maintenance matcher), print mode"
+   },
+   {
+    "flag": "--debug",
+    "meaning": "debug logging with optional category filter"
+   },
+   {
+    "flag": "--debug-file",
+    "meaning": "write debug log to a path"
+   }
+  ],
+  "outputFormats": [
+   "text",
+   "json",
+   "stream-json"
+  ],
+  "inputFormats": [
+   "text",
+   "stream-json"
+  ],
+  "source": "https://code.claude.com/docs/en/headless.md"
+ },
+ "sdk": {
+  "packages": [
+   {
+    "language": "TypeScript",
+    "name": "@anthropic-ai/claude-agent-sdk"
+   },
+   {
+    "language": "Python",
+    "name": "claude-agent-sdk"
+   }
+  ],
+  "entry": "query()",
+  "options": [
+   "allowedTools",
+   "disallowedTools",
+   "tools",
+   "permissionMode",
+   "canUseTool",
+   "permissionPromptToolName",
+   "permissionPrompts",
+   "hooks",
+   "settingSources",
+   "settings",
+   "managedSettings",
+   "agents",
+   "agent",
+   "mcpServers",
+   "strictMcpConfig",
+   "plugins",
+   "skills",
+   "sandbox",
+   "cwd",
+   "additionalDirectories",
+   "env",
+   "maxTurns",
+   "maxBudgetUsd",
+   "model",
+   "fallbackModel",
+   "effort",
+   "thinking",
+   "systemPrompt",
+   "outputFormat",
+   "resume",
+   "continue",
+   "forkSession",
+   "sessionId",
+   "persistSession",
+   "includePartialMessages",
+   "includeHookEvents",
+   "forwardSubagentText",
+   "enableFileCheckpointing",
+   "sessionStore",
+   "onElicitation",
+   "pathToClaudeCodeExecutable",
+   "abortController"
+  ],
+  "source": "https://code.claude.com/docs/en/agent-sdk/typescript.md#options"
+ },
+ "gateway": {
+  "envVars": [
+   {
+    "name": "ANTHROPIC_BASE_URL",
+    "meaning": "Anthropic Messages endpoint override; gateway must expose /v1/messages (count_tokens optional)"
+   },
+   {
+    "name": "ANTHROPIC_AUTH_TOKEN",
+    "meaning": "gateway credential sent as Authorization: Bearer"
+   },
+   {
+    "name": "ANTHROPIC_API_KEY",
+    "meaning": "gateway credential sent as x-api-key"
+   },
+   {
+    "name": "ANTHROPIC_CUSTOM_HEADERS",
+    "meaning": "extra request headers, one 'Name: Value' per line"
+   },
+   {
+    "name": "CLAUDE_CODE_API_KEY_HELPER_TTL_MS",
+    "meaning": "apiKeyHelper output cache lifetime (default 5 min)"
+   },
+   {
+    "name": "ANTHROPIC_BEDROCK_BASE_URL",
+    "meaning": "Bedrock InvokeModel gateway URL; use with CLAUDE_CODE_USE_BEDROCK=1"
+   },
+   {
+    "name": "CLAUDE_CODE_USE_BEDROCK",
+    "meaning": "select Amazon Bedrock format"
+   },
+   {
+    "name": "ANTHROPIC_VERTEX_BASE_URL",
+    "meaning": "Google Cloud Agent Platform rawPredict gateway URL; use with CLAUDE_CODE_USE_VERTEX=1"
+   },
+   {
+    "name": "CLAUDE_CODE_USE_VERTEX",
+    "meaning": "select Agent Platform format"
+   },
+   {
+    "name": "ANTHROPIC_FOUNDRY_BASE_URL",
+    "meaning": "Microsoft Foundry endpoint URL"
+   },
+   {
+    "name": "CLAUDE_CODE_SKIP_BEDROCK_AUTH",
+    "meaning": "skip Bedrock-side auth when the gateway handles it"
+   },
+   {
+    "name": "CLAUDE_CODE_SKIP_FOUNDRY_AUTH",
+    "meaning": "skip Foundry-side auth when the gateway handles it"
+   },
+   {
+    "name": "ANTHROPIC_DEFAULT_OPUS_MODEL",
+    "meaning": "pin the model ID behind the opus alias"
+   },
+   {
+    "name": "ANTHROPIC_DEFAULT_SONNET_MODEL",
+    "meaning": "pin the model ID behind the sonnet alias"
+   },
+   {
+    "name": "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+    "meaning": "pin the model ID behind the haiku alias (also moves background tasks)"
+   },
+   {
+    "name": "CLAUDE_CODE_OAUTH_TOKEN",
+    "meaning": "long-lived subscription token from claude setup-token"
+   },
+   {
+    "name": "apiKeyHelper",
+    "meaning": "[setting, not an env var] command that prints the gateway credential"
+   },
+   {
+    "name": "allowedProviders",
+    "meaning": "[managed setting, not an env var] [\"customEndpoint\"] pins sessions to ANTHROPIC_BASE_URL"
+   },
+   {
+    "name": "x-claude-code-session-id",
+    "meaning": "[request header Claude Code sends, not an env var] session id"
+   },
+   {
+    "name": "x-claude-code-agent-id",
+    "meaning": "[request header, not an env var] subagent id, only on subagent requests"
+   },
+   {
+    "name": "x-claude-code-parent-agent-id",
+    "meaning": "[request header, not an env var] parent agent id for nested agents"
+   }
+  ],
+  "source": "https://code.claude.com/docs/en/llm-gateway-protocol.md"
+ },
+ "telemetry": {
+  "enableEnv": "CLAUDE_CODE_ENABLE_TELEMETRY=1 (+ OTEL_METRICS_EXPORTER / OTEL_LOGS_EXPORTER; traces additionally need CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1 and OTEL_TRACES_EXPORTER)",
+  "metrics": [
+   "claude_code.session.count",
+   "claude_code.lines_of_code.count",
+   "claude_code.pull_request.count",
+   "claude_code.commit.count",
+   "claude_code.cost.usage",
+   "claude_code.token.usage",
+   "claude_code.code_edit_tool.decision",
+   "claude_code.active_time.total"
+  ],
+  "events": [
+   "claude_code.user_prompt",
+   "claude_code.assistant_response",
+   "claude_code.tool_result",
+   "claude_code.api_request",
+   "claude_code.api_error",
+   "claude_code.api_refusal",
+   "claude_code.api_request_body",
+   "claude_code.api_response_body",
+   "claude_code.tool_decision",
+   "claude_code.safety_event",
+   "claude_code.permission_mode_changed",
+   "claude_code.auth",
+   "claude_code.mcp_server_connection",
+   "claude_code.internal_error",
+   "claude_code.plugin_installed",
+   "claude_code.plugin_loaded",
+   "claude_code.skill_activated",
+   "claude_code.at_mention",
+   "claude_code.api_retries_exhausted",
+   "claude_code.hook_registered",
+   "claude_code.hook_execution_start",
+   "claude_code.hook_execution_complete",
+   "claude_code.hook_plugin_metrics",
+   "claude_code.compaction",
+   "claude_code.subagent_completed",
+   "claude_code.feedback_survey",
+   "claude_code.retention_sweep",
+   "claude_code.managed_settings_resolved"
+  ],
+  "source": "https://code.claude.com/docs/en/monitoring-usage.md"
+ }
+}

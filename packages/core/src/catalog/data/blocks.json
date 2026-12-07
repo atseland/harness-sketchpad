@@ -1,0 +1,2705 @@
+{
+  "groups": [
+    "Entry",
+    "Intelligence",
+    "Context",
+    "Execution",
+    "Contracts",
+    "Control",
+    "Lifecycle",
+    "State",
+    "Observability",
+    "Integration",
+    "Utility",
+    "Environment",
+    "Configuration",
+    "Evaluation",
+    "T3 Code",
+    "Runtimes"
+  ],
+  "blocks": [
+    {
+      "id": "trigger",
+      "name": "Trigger / Input",
+      "icon": "↦",
+      "group": "Entry",
+      "role": "entry",
+      "description": "User, webhook, schedule or event",
+      "outputs": ["event"],
+      "fields": [
+        {
+          "key": "source",
+          "label": "Source",
+          "default": "User / API",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "name": "Slash Command",
+      "icon": "/",
+      "group": "Entry",
+      "role": "entry",
+      "description": "User-invoked slash command",
+      "outputs": ["invocation"],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Command name (without slash)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "behavior",
+          "label": "Behavior",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "name": "Router",
+      "icon": "⑂",
+      "group": "Entry",
+      "role": "orchestrator",
+      "stance": "crutch",
+      "description": "Choose execution path",
+      "outputs": ["routine", "workflow", "agent"],
+      "fields": [
+        {
+          "key": "policy",
+          "label": "Routing criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "name": "LLM / Model",
+      "icon": "✳",
+      "group": "Intelligence",
+      "role": "agent",
+      "description": "Inference and reasoning",
+      "outputs": ["response"],
+      "fields": [
+        {
+          "key": "provider",
+          "label": "Provider / model",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "effort",
+          "label": "Reasoning effort",
+          "default": "medium",
+          "multiline": false
+        },
+        {
+          "key": "temperature",
+          "label": "Temperature",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "maxTokens",
+          "label": "Max output tokens",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "name": "Agent Loop",
+      "icon": "⟳",
+      "group": "Intelligence",
+      "role": "agent",
+      "description": "Observe, decide, act, repeat",
+      "outputs": ["tool call", "done", "failure"],
+      "fields": [
+        {
+          "key": "termination",
+          "label": "Stop criteria",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "iterations",
+          "label": "Max iterations",
+          "default": "20",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "planner",
+      "name": "Planner",
+      "icon": "≋",
+      "group": "Intelligence",
+      "role": "agent",
+      "stance": "crutch",
+      "description": "Decompose a goal into tasks",
+      "outputs": ["plan"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Planning strategy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "name": "Subagent",
+      "icon": "♙",
+      "group": "Intelligence",
+      "role": "agent",
+      "description": "Delegated agent with scoped context",
+      "outputs": ["result", "failure"],
+      "fields": [
+        {
+          "key": "role",
+          "label": "Role",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "scope",
+          "label": "Scope / allowed tools",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "model",
+          "label": "Model",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "name": "Critic / Reviewer",
+      "icon": "◉",
+      "group": "Intelligence",
+      "role": "agent",
+      "stance": "crutch",
+      "description": "Independent judgment and review",
+      "outputs": ["pass", "revise"],
+      "fields": [
+        {
+          "key": "rubric",
+          "label": "Review rubric",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "prompt",
+      "name": "Instructions / Prompt",
+      "icon": "¶",
+      "group": "Context",
+      "role": "state",
+      "description": "System prompt, rules and constraints",
+      "outputs": ["instructions"],
+      "fields": [
+        {
+          "key": "instructions",
+          "label": "Instructions",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "file",
+          "label": "File",
+          "default": "",
+          "options": ["AGENTS.md", "SYSTEM.md", "APPEND_SYSTEM.md", "prompt template"],
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "name": "Skill",
+      "icon": "✧",
+      "group": "Context",
+      "role": "state",
+      "description": "Reusable task-specific instructions",
+      "outputs": ["skill context"],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Skill name (lowercase, digits, hyphens)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "description",
+          "label": "Description (what it does and when to use it)",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "path",
+          "label": "Skill path / name",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "activation",
+          "label": "Activation condition",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "name": "Context Builder",
+      "icon": "▤",
+      "group": "Context",
+      "role": "state",
+      "description": "Assemble relevant model context",
+      "outputs": ["context"],
+      "fields": [
+        {
+          "key": "sources",
+          "label": "Context sources / priority",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "budget",
+          "label": "Token budget",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "retrieval",
+      "name": "Retrieval / RAG",
+      "icon": "⌕",
+      "group": "Context",
+      "role": "state",
+      "description": "Search, filter and rank knowledge",
+      "outputs": ["documents"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Retrieval strategy",
+          "default": "Hybrid search",
+          "multiline": false
+        },
+        {
+          "key": "topK",
+          "label": "Top K",
+          "default": "10",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "compaction",
+      "name": "Context Compaction",
+      "icon": "⇲",
+      "group": "Context",
+      "role": "state",
+      "stance": "crutch",
+      "description": "Summarize or evict stale context",
+      "outputs": ["context"],
+      "fields": [
+        {
+          "key": "threshold",
+          "label": "Trigger threshold",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "strategy",
+          "label": "Compaction policy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "name": "Workflow",
+      "icon": "▥",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Deterministic sequence of steps",
+      "outputs": ["success", "failure"],
+      "fields": [
+        {
+          "key": "steps",
+          "label": "Steps / specification",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "orchestrator",
+      "name": "Orchestrator",
+      "icon": "⎇",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Coordinate tasks, dependencies and state",
+      "outputs": ["dispatch", "complete", "failure"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Scheduling / orchestration",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "name": "Tool / Function",
+      "icon": "⚒",
+      "group": "Execution",
+      "role": "execution",
+      "description": "Typed callable capability",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Tool name",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "description",
+          "label": "Description (shown to the model)",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "parameters",
+          "label": "Parameters (JSON / TypeBox sketch)",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "schema",
+          "label": "Input/output contract",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "name": "Sandbox / Runtime",
+      "icon": "▣",
+      "group": "Execution",
+      "role": "execution",
+      "stance": "guard",
+      "description": "Isolated command or code execution",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "environment",
+          "label": "Environment",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "limits",
+          "label": "Resource / network limits",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel / Fan-out",
+      "icon": "⋔",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Dispatch independent work streams",
+      "outputs": ["branch A", "branch B", "branch C"],
+      "fields": [
+        {
+          "key": "concurrency",
+          "label": "Max concurrency",
+          "default": "3",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "name": "Join / Aggregate",
+      "icon": "⋈",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Combine results from multiple branches",
+      "outputs": ["merged"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Join / aggregation policy",
+          "default": "Wait for all",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "name": "Policy / Permissions",
+      "icon": "⬡",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Authorize actions and enforce scope",
+      "outputs": ["allow", "deny"],
+      "fields": [
+        {
+          "key": "rules",
+          "label": "Rules / authorization",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "name": "Quality Gate",
+      "icon": "◇",
+      "group": "Control",
+      "role": "orchestrator",
+      "description": "Deterministic acceptance criteria",
+      "outputs": ["pass", "fail"],
+      "fields": [
+        {
+          "key": "criteria",
+          "label": "Acceptance criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "name": "Human Approval",
+      "icon": "✓",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Explicit human decision point",
+      "outputs": ["approve", "reject"],
+      "fields": [
+        {
+          "key": "condition",
+          "label": "Approval condition",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "name": "Retry / Recovery",
+      "icon": "↻",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "crutch",
+      "description": "Handle failures and retries",
+      "outputs": ["retry", "fallback", "abort"],
+      "fields": [
+        {
+          "key": "attempts",
+          "label": "Max attempts",
+          "default": "3",
+          "multiline": false
+        },
+        {
+          "key": "backoff",
+          "label": "Backoff / fallback",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "name": "Budget / Limits",
+      "icon": "◴",
+      "group": "Control",
+      "role": "orchestrator",
+      "description": "Enforce token, time and cost caps",
+      "outputs": ["within limit", "exceeded"],
+      "fields": [
+        {
+          "key": "tokens",
+          "label": "Token limit",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "cost",
+          "label": "Cost cap",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "timeout",
+          "label": "Timeout",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "icon": "▱",
+      "group": "State",
+      "role": "state",
+      "description": "Persistent or working knowledge",
+      "outputs": ["memory"],
+      "fields": [
+        {
+          "key": "kind",
+          "label": "Memory type",
+          "default": "Working / long-term",
+          "multiline": false
+        },
+        {
+          "key": "retention",
+          "label": "Retention policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "name": "State Store",
+      "icon": "▰",
+      "group": "State",
+      "role": "state",
+      "description": "Structured execution state and checkpoints",
+      "outputs": ["state"],
+      "fields": [
+        {
+          "key": "schema",
+          "label": "State schema",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "persistence",
+          "label": "Persistence",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "name": "Queue / Event Bus",
+      "icon": "⇄",
+      "group": "State",
+      "role": "state",
+      "description": "Durable tasks and event delivery",
+      "outputs": ["event"],
+      "fields": [
+        {
+          "key": "semantics",
+          "label": "Delivery semantics",
+          "default": "At least once",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "trace",
+      "name": "Trace / Logging",
+      "icon": "≣",
+      "group": "Observability",
+      "role": "state",
+      "description": "Record decisions and tool calls",
+      "outputs": ["trace"],
+      "fields": [
+        {
+          "key": "sink",
+          "label": "Trace sink",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "redaction",
+          "label": "Redaction rules",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "conventions",
+          "label": "Semantic conventions / export",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "eval",
+      "name": "Evaluation",
+      "icon": "▧",
+      "group": "Observability",
+      "role": "orchestrator",
+      "description": "Measure behavior against test cases",
+      "outputs": ["score", "failure"],
+      "fields": [
+        {
+          "key": "dataset",
+          "label": "Eval dataset",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "metrics",
+          "label": "Metrics",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "name": "MCP Server",
+      "icon": "⊞",
+      "group": "Integration",
+      "role": "execution",
+      "description": "Tools, resources and prompts",
+      "outputs": ["response", "error"],
+      "fields": [
+        {
+          "key": "server",
+          "label": "Server / transport",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "capabilities",
+          "label": "Exposed capabilities",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "name": "API / Service",
+      "icon": "⇆",
+      "group": "Integration",
+      "role": "execution",
+      "description": "External service or application",
+      "outputs": ["response", "error"],
+      "fields": [
+        {
+          "key": "endpoint",
+          "label": "Endpoint / method",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "auth",
+          "label": "Auth reference (not secret)",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "name": "Database / Files",
+      "icon": "⛃",
+      "group": "Integration",
+      "role": "state",
+      "description": "External durable data or artifacts",
+      "outputs": ["data", "error"],
+      "fields": [
+        {
+          "key": "store",
+          "label": "Storage / resource",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "access",
+          "label": "Access mode",
+          "default": "Read only",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "Output / Response",
+      "icon": "↤",
+      "group": "Utility",
+      "role": "entry",
+      "description": "Return result to caller",
+      "outputs": [],
+      "fields": [
+        {
+          "key": "format",
+          "label": "Output contract",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "custom",
+      "name": "Custom Block",
+      "icon": "□",
+      "group": "Utility",
+      "role": "execution",
+      "description": "Define your own abstraction",
+      "outputs": ["out"],
+      "fields": [
+        {
+          "key": "contract",
+          "label": "Responsibility / contract",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "model_gateway",
+      "name": "Model Gateway",
+      "icon": "⇌",
+      "group": "Intelligence",
+      "role": "agent",
+      "description": "Select providers, fallback models and inference policy",
+      "outputs": ["response", "fallback", "error"],
+      "fields": [
+        {
+          "key": "routing",
+          "label": "Model routing / escalation policy",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "fallbacks",
+          "label": "Fallback models / providers",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "cache",
+          "label": "Prompt caching strategy",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "criteria",
+          "label": "Quality, latency and cost criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "Agent Handoff",
+      "icon": "⇥",
+      "group": "Intelligence",
+      "role": "agent",
+      "description": "Transfer ownership and context to another agent",
+      "outputs": ["accepted", "rejected"],
+      "fields": [
+        {
+          "key": "target",
+          "label": "Target agent / owner",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "payload",
+          "label": "Handoff payload and context boundary",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "return",
+          "label": "Return / completion policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "context_filter",
+      "name": "Context Filter / Ranker",
+      "icon": "≡",
+      "group": "Context",
+      "role": "state",
+      "description": "Select, rank and deduplicate context before assembly",
+      "outputs": ["selected", "discarded"],
+      "fields": [
+        {
+          "key": "selection",
+          "label": "Relevance / ranking policy",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "limits",
+          "label": "Per-source limits and priority",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "dedup",
+          "label": "Deduplication strategy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "context_isolation",
+      "name": "Context Isolation",
+      "icon": "⧉",
+      "group": "Context",
+      "role": "orchestrator",
+      "description": "Scope information to an agent, task or tenant",
+      "outputs": ["scoped context", "blocked"],
+      "fields": [
+        {
+          "key": "scope",
+          "label": "Visibility / isolation boundary",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "inherit",
+          "label": "Inherited vs private context",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "sharing",
+          "label": "Sharing / write-back policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "memory_write",
+      "name": "Memory Write / Consolidation",
+      "icon": "✎",
+      "group": "Context",
+      "role": "state",
+      "description": "Decide what to retain, update or forget",
+      "outputs": ["stored", "discarded", "review"],
+      "fields": [
+        {
+          "key": "policy",
+          "label": "Retention / extraction criteria",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "conflicts",
+          "label": "Conflict resolution and provenance",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "destination",
+          "label": "Memory destination",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "branch",
+      "name": "Condition / Switch",
+      "icon": "⋎",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Deterministically branch on a predicate or value",
+      "outputs": ["true", "false"],
+      "fields": [
+        {
+          "key": "predicate",
+          "label": "Predicate / expression",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "default",
+          "label": "Default branch",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "name": "Loop / Iterator",
+      "icon": "∞",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Repeat over items or until a condition is met",
+      "outputs": ["iteration", "complete", "limit reached"],
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Mode: for each / while",
+          "default": "For each",
+          "multiline": false
+        },
+        {
+          "key": "condition",
+          "label": "Items / exit condition",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "max",
+          "label": "Maximum iterations",
+          "default": "100",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "transform",
+      "name": "Data Transform",
+      "icon": "⇢",
+      "group": "Execution",
+      "role": "execution",
+      "description": "Map, normalize or enrich a payload without inference",
+      "outputs": ["transformed", "error"],
+      "fields": [
+        {
+          "key": "mapping",
+          "label": "Mapping / transformation",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "input",
+          "label": "Input schema",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "output",
+          "label": "Output schema",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "tool_registry",
+      "name": "Tool Registry / Discovery",
+      "icon": "⊠",
+      "group": "Execution",
+      "role": "execution",
+      "description": "Discover and expose tools available to a given agent",
+      "outputs": ["tool definitions", "unavailable"],
+      "fields": [
+        {
+          "key": "sources",
+          "label": "Registry sources / discovery",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "selection",
+          "label": "Tool selection / capability filtering",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "version",
+          "label": "Versioning / schema policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "tool_dispatch",
+      "name": "Tool Dispatcher",
+      "icon": "⇉",
+      "group": "Execution",
+      "role": "execution",
+      "description": "Resolve, validate and invoke a tool call",
+      "outputs": ["result", "invalid", "error"],
+      "fields": [
+        {
+          "key": "binding",
+          "label": "Tool binding / dispatch strategy",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "execution",
+          "label": "Sync / async / concurrency",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "result",
+          "label": "Result normalization / size limits",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "name": "Lifecycle Hook / Middleware",
+      "icon": "⊹",
+      "group": "Execution",
+      "role": "execution",
+      "description": "Intercept model calls, tool calls or lifecycle events",
+      "outputs": ["continue", "modify", "block"],
+      "fields": [
+        {
+          "key": "phase",
+          "label": "Phase (before / after model / tool / run)",
+          "default": "",
+          "options": ["before model call", "after model call", "before tool call", "after tool call", "before run", "after run"],
+          "multiline": false
+        },
+        {
+          "key": "behavior",
+          "label": "Hook / middleware behavior",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "order",
+          "label": "Ordering / failure semantics",
+          "default": "",
+          "multiline": false
+        },
+        { "key": "matcher", "label": "Matcher (tool name, regex or pipe list; empty = all)", "default": "", "multiline": false },
+        { "key": "handler", "label": "Handler type (command, http, mcp_tool, prompt, agent)", "default": "", "multiline": false },
+        { "key": "target", "label": "Handler target (http: URL, mcp_tool: server:tool)", "default": "", "multiline": false }
+      ]
+    },
+    {
+      "id": "schema",
+      "name": "Schema / Contract Validator",
+      "icon": "⟐",
+      "group": "Contracts",
+      "role": "orchestrator",
+      "description": "Validate typed inputs, outputs and tool arguments",
+      "outputs": ["valid", "invalid"],
+      "fields": [
+        {
+          "key": "schema",
+          "label": "Schema / interface contract",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "mode",
+          "label": "Strictness / coercion",
+          "default": "Strict",
+          "multiline": false
+        },
+        {
+          "key": "failure",
+          "label": "Invalid payload handling",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "structured_output",
+      "name": "Structured Output / Parser",
+      "icon": "{}",
+      "group": "Contracts",
+      "role": "orchestrator",
+      "description": "Constrain or parse model output into a typed result",
+      "outputs": ["parsed", "parse failure"],
+      "fields": [
+        {
+          "key": "schema",
+          "label": "Expected schema",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "strategy",
+          "label": "Constrained decoding / parse strategy",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "repair",
+          "label": "Repair / retry policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "guardrail",
+      "name": "Guardrail / Trust Boundary",
+      "icon": "⛉",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Inspect untrusted input or output before it crosses a boundary",
+      "outputs": ["allow", "redact", "block"],
+      "fields": [
+        {
+          "key": "threats",
+          "label": "Threat model / validation rules",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "trust",
+          "label": "Trust levels / data classification",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "action",
+          "label": "Policy on violations",
+          "default": "",
+          "multiline": true
+        },
+        { "key": "rules", "label": "Permission rules (one per line, allow:/ask:/deny: prefix)", "default": "", "multiline": true }
+      ]
+    },
+    {
+      "id": "secret",
+      "name": "Secrets / Credential Broker",
+      "icon": "⚿",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Supply scoped credentials without exposing secret values to models",
+      "outputs": ["authorized handle", "denied"],
+      "fields": [
+        {
+          "key": "reference",
+          "label": "Credential reference (never secret value)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "scope",
+          "label": "Scopes / tenant / least privilege",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "expiry",
+          "label": "TTL / rotation policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "rate_limit",
+      "name": "Rate Limit / Circuit Breaker",
+      "icon": "⊘",
+      "group": "Control",
+      "role": "orchestrator",
+      "description": "Throttle requests and isolate unhealthy dependencies",
+      "outputs": ["allow", "throttled", "circuit open"],
+      "fields": [
+        {
+          "key": "rate",
+          "label": "Rate / concurrency limits",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "breaker",
+          "label": "Circuit breaker thresholds / cooldown",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "overflow",
+          "label": "Queue, reject or fallback",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "idempotency",
+      "name": "Idempotency / Deduplication",
+      "icon": "≍",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Prevent repeated side effects across retries and replay",
+      "outputs": ["new operation", "existing result", "conflict"],
+      "fields": [
+        {
+          "key": "key",
+          "label": "Idempotency key / scope",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "storage",
+          "label": "Deduplication store / TTL",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "conflict",
+          "label": "Conflict handling",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "error_handler",
+      "name": "Error Handler / Compensation",
+      "icon": "↶",
+      "group": "Control",
+      "role": "orchestrator",
+      "description": "Classify errors and repair or compensate failed side effects",
+      "outputs": ["recovered", "escalate", "dead letter"],
+      "fields": [
+        {
+          "key": "taxonomy",
+          "label": "Error classification",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "compensation",
+          "label": "Compensating actions / rollback",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "escalation",
+          "label": "Escalation policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "run_manager",
+      "name": "Run / Session Manager",
+      "icon": "◷",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Own run identity, execution lifecycle and session scope",
+      "outputs": ["started", "resumed", "finished", "failed"],
+      "fields": [
+        {
+          "key": "identity",
+          "label": "Run / session / tenant identity",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "states",
+          "label": "Lifecycle states / transitions",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "ownership",
+          "label": "Ownership / execution lease",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "checkpoint",
+      "name": "Checkpoint / Restore",
+      "icon": "◩",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Persist a resumable execution snapshot",
+      "outputs": ["saved", "restored", "error"],
+      "fields": [
+        {
+          "key": "boundary",
+          "label": "Checkpoint boundaries / frequency",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "payload",
+          "label": "State, context and pending operations",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "restore",
+          "label": "Restore / replay strategy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "name": "Wait / Suspend / Resume",
+      "icon": "Ⅱ",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Persistently pause until an event, timer or human reply",
+      "outputs": ["resumed", "timeout", "cancelled"],
+      "fields": [
+        {
+          "key": "condition",
+          "label": "Resume event / correlation key",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "timeout",
+          "label": "Deadline / timeout policy",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "persist",
+          "label": "Suspension state / checkpoint",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler / Task Graph",
+      "icon": "▦",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Release ready tasks based on time and dependencies",
+      "outputs": ["ready task", "blocked", "missed deadline"],
+      "fields": [
+        {
+          "key": "dependencies",
+          "label": "DAG / dependency rules",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "schedule",
+          "label": "Schedule / priority / fairness",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "workers",
+          "label": "Worker pool / concurrency",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "name": "Cancel / Interrupt",
+      "icon": "■",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Propagate cancellation and clean up in-flight work",
+      "outputs": ["cancelled", "cleanup failure"],
+      "fields": [
+        {
+          "key": "signal",
+          "label": "Cancellation signal / scope",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "propagation",
+          "label": "Propagation / graceful shutdown",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "cleanup",
+          "label": "Cleanup / finalization actions",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "dead_letter",
+      "name": "Dead Letter / Failed Task Store",
+      "icon": "✉",
+      "group": "Lifecycle",
+      "role": "orchestrator",
+      "description": "Quarantine exhausted failures for inspection or redrive",
+      "outputs": ["quarantined", "redrive"],
+      "fields": [
+        {
+          "key": "policy",
+          "label": "Failure routing / retention",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "redrive",
+          "label": "Manual or automated redrive policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "name": "Cache",
+      "icon": "⌗",
+      "group": "State",
+      "role": "state",
+      "description": "Reuse bounded intermediate results or inference responses",
+      "outputs": ["hit", "miss", "stale"],
+      "fields": [
+        {
+          "key": "key",
+          "label": "Cache key / scope",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "ttl",
+          "label": "TTL / invalidation",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "storage",
+          "label": "Store / eviction policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "artifact",
+      "name": "Artifact Store",
+      "icon": "▨",
+      "group": "State",
+      "role": "state",
+      "description": "Persist generated files, reports and other versioned artifacts",
+      "outputs": ["reference", "error"],
+      "fields": [
+        {
+          "key": "storage",
+          "label": "Artifact location / backend",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "metadata",
+          "label": "Metadata / version / provenance",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "access",
+          "label": "Access / retention policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "name": "Metrics / Alerts",
+      "icon": "⌁",
+      "group": "Observability",
+      "role": "state",
+      "stance": "meter",
+      "description": "Track costs, latency, errors and service objectives",
+      "outputs": ["metrics", "alert"],
+      "fields": [
+        {
+          "key": "signals",
+          "label": "Counters / histograms / dimensions",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "thresholds",
+          "label": "SLOs / alert thresholds",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "sink",
+          "label": "Metrics sink / alert destination",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "name": "Audit Trail / Provenance",
+      "icon": "⎘",
+      "group": "Observability",
+      "role": "state",
+      "stance": "guard",
+      "description": "Record who authorized what and where data came from",
+      "outputs": ["audit record"],
+      "fields": [
+        {
+          "key": "events",
+          "label": "Events / attribution / evidence",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "storage",
+          "label": "Retention / tamper resistance",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "redaction",
+          "label": "Sensitive data handling",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "test_harness",
+      "name": "Test Harness / Replay",
+      "icon": "▷",
+      "group": "Observability",
+      "role": "orchestrator",
+      "description": "Replay fixtures, mock dependencies and run regression tests",
+      "outputs": ["pass", "fail", "report"],
+      "fields": [
+        {
+          "key": "fixtures",
+          "label": "Fixtures / scenarios / recorded traces",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "mocks",
+          "label": "Mocked tools / models / fault injection",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "assertions",
+          "label": "Regression assertions / invariants",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "human_input",
+      "name": "Human Input / Clarification",
+      "icon": "?",
+      "group": "Entry",
+      "role": "entry",
+      "description": "Request missing information or feedback, then resume",
+      "outputs": ["answer", "timeout", "cancelled"],
+      "fields": [
+        {
+          "key": "question",
+          "label": "Question / input contract",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "recipient",
+          "label": "Recipient / communication channel",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "resume",
+          "label": "Resume / timeout policy",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "name": "Streaming / Event Output",
+      "icon": "≈",
+      "group": "Utility",
+      "role": "execution",
+      "description": "Publish partial output, progress or lifecycle events",
+      "outputs": ["event", "complete", "error"],
+      "fields": [
+        {
+          "key": "protocol",
+          "label": "Protocol / event schema",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "ordering",
+          "label": "Ordering / backpressure",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "recipient",
+          "label": "Consumer / destination",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "external_agent",
+      "name": "External Agent / A2A",
+      "icon": "♘",
+      "group": "Integration",
+      "role": "agent",
+      "description": "Invoke an independent agent through a service boundary",
+      "outputs": ["result", "pending", "error"],
+      "fields": [
+        {
+          "key": "endpoint",
+          "label": "Agent endpoint / protocol",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "contract",
+          "label": "Task / result contract",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "auth",
+          "label": "Authorization reference",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "subharness",
+      "name": "Subharness",
+      "icon": "⧈",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Reusable nested graph with a shared typed interface",
+      "outputs": ["out"],
+      "fields": []
+    },
+    {
+      "id": "goal",
+      "name": "Goals & Task Contract",
+      "icon": "◎",
+      "group": "Intelligence",
+      "role": "orchestrator",
+      "description": "Goals, constraints and measurable completion criteria",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "criteria",
+          "label": "Criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "name": "Workspace / Environment",
+      "icon": "⌂",
+      "group": "Environment",
+      "role": "execution",
+      "description": "Files, processes and state visible to the agent",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "boundary",
+          "label": "Boundary",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "provision",
+      "name": "Environment Provisioner",
+      "icon": "⚙",
+      "group": "Environment",
+      "role": "execution",
+      "description": "Create, snapshot and restore an execution environment",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Strategy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "Task Board / Progress Ledger",
+      "icon": "☰",
+      "group": "State",
+      "role": "state",
+      "description": "Authoritative task status, dependencies and ownership",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "schema",
+          "label": "Schema",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "context_budget",
+      "name": "Context Budget Manager",
+      "icon": "◔",
+      "group": "Context",
+      "role": "state",
+      "stance": "crutch",
+      "description": "Allocate tokens among instructions, history and tools",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "allocation",
+          "label": "Allocation",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "offload",
+      "name": "Context Offloading",
+      "icon": "⇪",
+      "group": "Context",
+      "role": "state",
+      "description": "Replace bulky context with artifact references",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "strategy",
+          "label": "Strategy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "disclosure",
+      "name": "Progressive Disclosure",
+      "icon": "⋯",
+      "group": "Context",
+      "role": "state",
+      "description": "Expose information and capabilities on demand",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "rules",
+          "label": "Rules",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Harness Profile",
+      "icon": "⚑",
+      "group": "Configuration",
+      "role": "state",
+      "description": "Model-specific configuration and overrides",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "configuration",
+          "label": "Configuration",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "name": "Concurrency / Lock Manager",
+      "icon": "⊟",
+      "group": "Execution",
+      "role": "orchestrator",
+      "description": "Leases, conflict resolution and concurrency limits",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "rules",
+          "label": "Rules",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "stall",
+      "name": "Stall / Loop Detector",
+      "icon": "⧖",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "crutch",
+      "description": "Detect repetitive actions or stalled progress",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "criteria",
+          "label": "Criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "invariant",
+      "name": "Invariant / Assertion",
+      "icon": "∀",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Always-true architectural or runtime constraint",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "assertion",
+          "label": "Assertion",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "steering",
+      "name": "Human Steering",
+      "icon": "⇝",
+      "group": "Control",
+      "role": "orchestrator",
+      "description": "Interrupt, redirect or reprioritize a running agent",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "rules",
+          "label": "Rules",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "name": "Capability / Identity Broker",
+      "icon": "⊙",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Bind delegated authority to scoped identities",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "scope",
+          "label": "Scope",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence / Verification Collector",
+      "icon": "⊡",
+      "group": "Observability",
+      "role": "state",
+      "description": "Capture objective proof of task completion",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "criteria",
+          "label": "Criteria",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "attribution",
+      "name": "Failure Attribution",
+      "icon": "⌖",
+      "group": "Observability",
+      "role": "state",
+      "description": "Attribute failures to model, tools, context or environment",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "taxonomy",
+          "label": "Taxonomy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "scenario",
+      "name": "Eval Dataset / Scenario",
+      "icon": "☷",
+      "group": "Evaluation",
+      "role": "orchestrator",
+      "description": "Representative tasks and expected outcomes",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "dataset",
+          "label": "Dataset",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "grader",
+      "name": "Grader / Scorer",
+      "icon": "✦",
+      "group": "Evaluation",
+      "role": "agent",
+      "description": "Score outcomes, trajectories and system state",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "rubric",
+          "label": "Rubric",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "mode",
+          "label": "Mode (offline / online)",
+          "default": "Offline",
+          "multiline": false
+        },
+        {
+          "key": "sampling",
+          "label": "Online sample rate",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "name": "Experiment / A-B Comparator",
+      "icon": "⚖",
+      "group": "Evaluation",
+      "role": "orchestrator",
+      "description": "Compare configurations against shared scenarios",
+      "outputs": ["result", "error"],
+      "fields": [
+        {
+          "key": "metrics",
+          "label": "Metrics",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "sub_input",
+      "name": "Interface Input",
+      "icon": "⊳",
+      "group": "Contracts",
+      "role": "entry",
+      "description": "Pass parent inputs into the internal graph",
+      "outputs": [],
+      "fields": []
+    },
+    {
+      "id": "sub_output",
+      "name": "Interface Output",
+      "icon": "⊲",
+      "group": "Contracts",
+      "role": "entry",
+      "description": "Return internal results to the parent graph",
+      "outputs": [],
+      "fields": []
+    },
+    {
+      "id": "egress_proxy",
+      "name": "Egress Proxy / Network Policy",
+      "icon": "⛨",
+      "group": "Environment",
+      "role": "execution",
+      "stance": "guard",
+      "description": "Deny-by-default network egress; injects credentials outside the sandbox",
+      "outputs": ["allowed", "blocked"],
+      "fields": [
+        {
+          "key": "allowlist",
+          "label": "Allowed destinations",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "credentials",
+          "label": "Credentials injected at the proxy",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "enforcement",
+          "label": "Enforcement point (outside the guest)",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "name": "Environment Snapshot",
+      "icon": "◫",
+      "group": "Environment",
+      "role": "execution",
+      "description": "Pause, resume or fork a sandbox from captured filesystem and process state",
+      "outputs": ["snapshot", "restored", "error"],
+      "fields": [
+        {
+          "key": "captured",
+          "label": "Captured state",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "when",
+          "label": "When to snapshot / restore",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "retention",
+          "label": "Retention",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "Browser / Computer Use",
+      "icon": "◰",
+      "group": "Environment",
+      "role": "execution",
+      "description": "Drive a browser or desktop to act on, or check, a running application",
+      "outputs": ["observation", "error"],
+      "fields": [
+        {
+          "key": "driver",
+          "label": "Driver (Playwright, CDP, computer use)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "scope",
+          "label": "Allowed sites / applications",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "artifacts",
+          "label": "Screenshots / recordings kept",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "vcs",
+      "name": "Version Control",
+      "icon": "⑃",
+      "group": "Environment",
+      "role": "execution",
+      "description": "Commits as checkpoints and rollback; a branch or worktree per agent",
+      "outputs": ["commit", "conflict"],
+      "fields": [
+        {
+          "key": "repository",
+          "label": "Repository",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "isolation",
+          "label": "Isolation (branch / worktree per agent)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "policy",
+          "label": "Commit, review and merge policy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "mcp_gateway",
+      "name": "MCP Gateway",
+      "icon": "⊛",
+      "group": "Integration",
+      "role": "execution",
+      "description": "One proxy in front of MCP servers: per-server tokens, tool allowlist, audit",
+      "outputs": ["forwarded", "denied", "error"],
+      "fields": [
+        {
+          "key": "servers",
+          "label": "Upstream servers (from a registry)",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "auth",
+          "label": "Token audience / per-server credentials",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "policy",
+          "label": "Tool allowlist and policy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "agent_gateway",
+      "name": "Agent Gateway (A2A)",
+      "icon": "⇋",
+      "group": "Integration",
+      "role": "execution",
+      "description": "Agent-to-agent traffic with authentication, policy and tracing",
+      "outputs": ["forwarded", "denied", "error"],
+      "fields": [
+        {
+          "key": "protocol",
+          "label": "Protocol",
+          "default": "A2A",
+          "multiline": false
+        },
+        {
+          "key": "auth",
+          "label": "Authentication / delegation",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "policy",
+          "label": "Routing and policy",
+          "default": "",
+          "multiline": true
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "name": "Registry / Discovery",
+      "icon": "⌸",
+      "group": "Integration",
+      "role": "execution",
+      "description": "Approved agents, MCP servers and skills, with cards and discovery",
+      "outputs": ["entry", "not found"],
+      "fields": [
+        {
+          "key": "entries",
+          "label": "Entry kinds (agents, MCP servers, skills)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "approval",
+          "label": "Approval process",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "discovery",
+          "label": "Discovery / search",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "credential_broker",
+      "name": "Credential Broker",
+      "icon": "⚷",
+      "group": "Control",
+      "role": "orchestrator",
+      "stance": "guard",
+      "description": "Short-lived, scoped tokens along the delegation chain (token exchange)",
+      "outputs": ["token", "denied"],
+      "fields": [
+        {
+          "key": "issuer",
+          "label": "Identity provider",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "exchange",
+          "label": "Exchange / delegation rules",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "lifetime",
+          "label": "Token lifetime and audience",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "instructions",
+      "name": "Project Instructions",
+      "icon": "⁋",
+      "group": "Context",
+      "role": "state",
+      "description": "Persistent operating knowledge (AGENTS.md / CLAUDE.md), loaded at start; guidance, not enforcement",
+      "outputs": ["instructions"],
+      "fields": [
+        {
+          "key": "file",
+          "label": "File",
+          "default": "",
+          "options": ["AGENTS.md", "CLAUDE.md", "SYSTEM.md", "APPEND_SYSTEM.md"],
+          "multiline": false
+        },
+        {
+          "key": "files",
+          "label": "Files and precedence",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "loaded",
+          "label": "Loaded when",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "task_list",
+      "name": "Task List / Feature List",
+      "icon": "☑",
+      "group": "Context",
+      "role": "state",
+      "description": "Structured plan kept outside the chat; agents may only change status fields",
+      "outputs": ["next task", "all done"],
+      "fields": [
+        {
+          "key": "format",
+          "label": "Format (e.g. feature_list.json)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "mutable",
+          "label": "Fields agents may change",
+          "default": "status",
+          "multiline": false
+        },
+        {
+          "key": "source",
+          "label": "Created by",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "context_reset",
+      "name": "Context Reset + Handoff",
+      "icon": "⟲",
+      "group": "Context",
+      "role": "state",
+      "description": "Start a fresh context from a structured handoff artifact instead of compacting",
+      "outputs": ["fresh context"],
+      "fields": [
+        {
+          "key": "handoff",
+          "label": "Handoff artifact (progress log, git log, next step)",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "when",
+          "label": "When to reset",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "dataset",
+      "name": "Eval Dataset",
+      "icon": "⊜",
+      "group": "Evaluation",
+      "role": "state",
+      "description": "Regression cases built from failing traces, each with pass / fail criteria",
+      "outputs": ["cases"],
+      "fields": [
+        {
+          "key": "source",
+          "label": "Source (production traces, hand-written)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "criteria",
+          "label": "Pass / fail criteria",
+          "default": "",
+          "multiline": true
+        },
+        {
+          "key": "curation",
+          "label": "Who decides what enters",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "review_queue",
+      "name": "Human Review Queue",
+      "icon": "☍",
+      "group": "Evaluation",
+      "role": "entry",
+      "description": "Humans label sampled outputs; their labels calibrate LLM judges",
+      "outputs": ["labels", "escalation"],
+      "fields": [
+        {
+          "key": "sampling",
+          "label": "What gets reviewed",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "reviewers",
+          "label": "Reviewers",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "calibration",
+          "label": "Judge agreement target",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "harness_editor",
+      "name": "Harness Editor",
+      "icon": "✐",
+      "group": "Evaluation",
+      "role": "agent",
+      "description": "Proposes edits to harness components; edits to tools, guardrails and permissions need approval",
+      "outputs": ["candidate"],
+      "fields": [
+        {
+          "key": "targets",
+          "label": "Editable components",
+          "default": "system prompt, guardrails, memory, tool guidance, subagents, skills, scripts, plugins",
+          "multiline": true
+        },
+        {
+          "key": "review",
+          "label": "Edits that need human approval",
+          "default": "tools, guardrails, permissions",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "probe",
+      "name": "Harness Probe",
+      "icon": "⌬",
+      "group": "Evaluation",
+      "role": "orchestrator",
+      "description": "Runs a candidate harness on the same task and records the behavioral contrast",
+      "outputs": ["run", "contrast", "error"],
+      "fields": [
+        {
+          "key": "matched",
+          "label": "Held constant (model, environment, task)",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "budget",
+          "label": "Per-probe budget",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "harness_library",
+      "name": "Harness Library",
+      "icon": "⛁",
+      "group": "State",
+      "role": "state",
+      "description": "Adopted harnesses with evidence-backed experience notes, indexed for later tasks",
+      "outputs": ["entry"],
+      "fields": [
+        {
+          "key": "entry",
+          "label": "Entry format",
+          "default": "harness tree + EXPERIENCE.md",
+          "multiline": false
+        },
+        {
+          "key": "index",
+          "label": "Index / lookup",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "change_record",
+      "name": "Harness Change Record",
+      "icon": "⎙",
+      "group": "Observability",
+      "role": "state",
+      "description": "Append-only record of material harness changes during a run, kept outside the agent's writable surface",
+      "outputs": ["record"],
+      "fields": [
+        {
+          "key": "storage",
+          "label": "Storage outside the agent's reach",
+          "default": "",
+          "multiline": false
+        },
+        {
+          "key": "recorded",
+          "label": "Recorded per change",
+          "default": "old and new value, requester, authorization, effective interval, reversal",
+          "multiline": true
+        },
+        {
+          "key": "reconciliation",
+          "label": "Reconciliation with observed configuration",
+          "default": "",
+          "multiline": false
+        }
+      ]
+    },
+    {
+      "id": "t3_discover",
+      "name": "Discover targets",
+      "icon": "⦿",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Find eligible harnesses, models and settings for delegation",
+      "outputs": ["capabilities"],
+      "fields": [{ "key": "environment", "label": "Target environment", "default": "", "multiline": false }],
+      "mcpTools": ["orchestrator_capabilities"]
+    },
+    {
+      "id": "t3_delegate",
+      "name": "Delegate task",
+      "icon": "↗",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Start a child agent on one eligible target",
+      "outputs": ["assignment", "task handle", "launch error"],
+      "fields": [
+        { "key": "target", "label": "Target selection", "default": "", "multiline": true },
+        { "key": "isolation", "label": "Checkout isolation", "default": "", "multiline": false },
+        { "key": "mode", "label": "Wait mode", "default": "", "multiline": false }
+      ],
+      "mcpTools": ["delegate_task"]
+    },
+    {
+      "id": "t3_harness_target",
+      "name": "Child harness target",
+      "icon": "◈",
+      "group": "T3 Code",
+      "role": "agent",
+      "description": "A provider harness that runs the assigned task with its own agent loop",
+      "outputs": ["settlement"],
+      "fields": [{ "key": "provider", "label": "Provider harness", "default": "", "multiline": false }]
+    },
+    {
+      "id": "t3_task_followup",
+      "name": "Follow up on task",
+      "icon": "↵",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Read a settled child result or cancel delegated work",
+      "outputs": ["result", "cancelled"],
+      "fields": [{ "key": "settlement", "label": "When to read the result", "default": "", "multiline": true }],
+      "mcpTools": ["task_status", "task_cancel"]
+    },
+    {
+      "id": "t3_threads",
+      "name": "Coordinate threads",
+      "icon": "⫶",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Launch and coordinate independent threads and turns",
+      "outputs": ["thread update", "error"],
+      "fields": [{ "key": "strategy", "label": "Thread coordination policy", "default": "", "multiline": true }],
+      "mcpTools": [
+        "t3_thread_launch",
+        "create_threads",
+        "t3_thread_list",
+        "t3_thread_search",
+        "t3_thread_read",
+        "t3_thread_send",
+        "t3_thread_wait",
+        "t3_thread_interrupt",
+        "t3_thread_configure",
+        "t3_thread_update",
+        "t3_thread_organize",
+        "t3_queue",
+        "t3_submit_output"
+      ]
+    },
+    {
+      "id": "t3_context_transfer",
+      "name": "Transfer context",
+      "icon": "↔",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Fork a thread at a stable point or merge context back",
+      "outputs": ["transfer", "error"],
+      "fields": [{ "key": "source", "label": "Context source point", "default": "", "multiline": false }],
+      "mcpTools": ["t3_thread_transfer"]
+    },
+    {
+      "id": "t3_schedule",
+      "name": "Schedule work",
+      "icon": "◶",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Start a turn on a timer or webhook, without an active parent turn",
+      "outputs": ["scheduled run", "error"],
+      "fields": [{ "key": "trigger", "label": "Schedule trigger", "default": "", "multiline": false }],
+      "mcpTools": ["schedule_task", "list_scheduled_tasks", "run_scheduled_task_now", "delete_scheduled_task"]
+    },
+    {
+      "id": "t3_workflow",
+      "name": "Manage workflow runs",
+      "icon": "⋮",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Inspect or control a durable workflow, or stop a running Claude workflow",
+      "outputs": ["run update", "error"],
+      "fields": [{ "key": "workflow", "label": "Workflow or coordinator", "default": "", "multiline": false }],
+      "mcpTools": ["t3_workflow", "t3_workflow_stop"]
+    },
+    {
+      "id": "t3_environments",
+      "name": "Route across environments",
+      "icon": "⊕",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Find and link execution environments or move an existing thread",
+      "outputs": ["environment", "handoff", "error"],
+      "fields": [{ "key": "destination", "label": "Destination environment", "default": "", "multiline": false }],
+      "mcpTools": ["t3_environment_links", "t3_environment_link", "t3_environment_unlink", "t3_thread_handoff", "t3_thread_import"]
+    },
+    {
+      "id": "t3_worktrees",
+      "name": "Manage worktree isolation",
+      "icon": "⎆",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Inspect Git checkouts or move the current thread into a separate worktree",
+      "outputs": ["worktree", "error"],
+      "fields": [{ "key": "base", "label": "Worktree base", "default": "", "multiline": false }],
+      "mcpTools": ["t3_worktree_status", "t3_worktree_list", "t3_worktree_handoff"]
+    },
+    {
+      "id": "t3_background_wait",
+      "name": "Track background work",
+      "icon": "◌",
+      "group": "T3 Code",
+      "role": "orchestrator",
+      "description": "Keep a thread working while tracked background commands run",
+      "outputs": ["tracked tasks"],
+      "fields": [],
+      "mcpTools": ["t3_background_wait"]
+    },
+    {
+      "id": "t3_user_input",
+      "name": "Resolve user input",
+      "icon": "¿",
+      "group": "T3 Code",
+      "role": "entry",
+      "description": "Resolve pending questions or ask for a value in a private card",
+      "outputs": ["answer or reference"],
+      "fields": [],
+      "mcpTools": ["t3_pending_request", "request_secret"]
+    },
+    {
+      "id": "claude_code",
+      "name": "Claude Code",
+      "icon": "⌘",
+      "group": "Runtimes",
+      "role": "agent",
+      "opaque": true,
+      "description": "Closed-source coding agent runtime; build around its documented extension points",
+      "outputs": ["result", "hook events", "telemetry"],
+      "fields": [{ "key": "version", "label": "Version / revision", "default": "", "multiline": false }]
+    }
+  ]
+}

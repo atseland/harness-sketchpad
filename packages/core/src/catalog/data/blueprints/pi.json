@@ -1,0 +1,936 @@
+{
+  "key": "pi",
+  "name": "Pi Agent",
+  "subtitle": "pi-ai · agent-core · coding-agent · extensions",
+  "mark": "π",
+  "repo": "https://github.com/earendil-works/pi",
+  "revision": "main branch documentation (not commit-pinned)",
+  "reviewed": "2026-12-05",
+  "summary": "Pi reference map, formerly badlogic/pi-mono. Core loop and coding-agent shell are distinct. Extensions and optional packages are not universally enabled. Pi does not provide an OS-level permission sandbox by default; add external enforcement where needed.",
+  "semantics": "Logical design map; links are conceptual responsibilities, not exact execution order or public API schemas.",
+  "sources": [
+    "https://github.com/earendil-works/pi",
+    "https://github.com/earendil-works/pi/blob/main/packages/agent/README.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/agent-session.ts",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/session-format.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/containerization.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/mcp/README.md",
+    "https://github.com/earendil-works/pi/blob/main/packages/env/README.md"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task",
+        "type": "any",
+        "required": true
+      },
+      {
+        "name": "steering",
+        "type": "message",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "any",
+        "required": false
+      },
+      {
+        "name": "events",
+        "type": "stream",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "error",
+        "required": false
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "host",
+      "type": "api",
+      "label": "CLI / RPC / SDK / TUI",
+      "col": 1,
+      "row": 1,
+      "notes": "Alternative entry modes; SDK embeds AgentSession, RPC exposes it to another process.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "any"
+        },
+        {
+          "name": "steer",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "session",
+      "type": "run_manager",
+      "label": "AgentSession",
+      "col": 2,
+      "row": 1,
+      "notes": "Coding-agent lifecycle; owns integration with extensions, session state, compaction and Agent core.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/agent-session.ts",
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "resources",
+      "type": "context",
+      "label": "Resource loader / settings",
+      "col": 1,
+      "row": 0,
+      "notes": "Load project context, extensions, skills and prompt templates; settings control defaults.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "resources",
+          "type": "context"
+        },
+        {
+          "name": "extension config",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "skills",
+      "type": "skill",
+      "label": "Skills / prompt templates",
+      "col": 2,
+      "row": 0,
+      "notes": "Reusable instructions and prompt expansions; not independent agents.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md",
+      "inputs": [
+        {
+          "name": "resources",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "transform",
+      "type": "context",
+      "label": "transformContext / convertToLlm",
+      "col": 3,
+      "row": 0,
+      "notes": "AgentMessage history can be transformed and then converted to provider-compatible messages.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/agent/README.md",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "core",
+      "type": "agent",
+      "label": "pi-agent-core / Agent loop",
+      "col": 3,
+      "row": 1,
+      "notes": "Owns tool-call loop, state, turn events, streaming, steering and follow-up handling.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/agent/README.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        },
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "response",
+          "type": "message"
+        },
+        {
+          "name": "tool result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inference",
+          "type": "message"
+        },
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {
+        "termination": "Finish when no further tool calls or queued follow-ups remain, or on abort/error; caller may enforce extra budgets."
+      }
+    },
+    {
+      "key": "ai",
+      "type": "model_gateway",
+      "label": "pi-ai / ModelRuntime",
+      "col": 4,
+      "row": 0,
+      "notes": "Provider-neutral model interfaces, stream events and model/credential management via coding-agent runtime.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/ai/README.md",
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "compact",
+      "type": "compaction",
+      "label": "Session compaction",
+      "col": 4,
+      "row": 1,
+      "notes": "Summarize earlier context and preserve relevant recent history; customizable through extensions.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "ext",
+      "type": "hook",
+      "label": "Extension runner / events",
+      "col": 1,
+      "row": 2,
+      "notes": "Register tools and commands; hooks can modify context, intercept tool calls and react to session events.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md",
+      "inputs": [
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "call",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        },
+        {
+          "name": "allowed call",
+          "type": "tool_call"
+        },
+        {
+          "name": "blocked result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "registry",
+      "type": "tool_registry",
+      "label": "AgentTool catalog",
+      "col": 2,
+      "row": 2,
+      "notes": "Built-in tools plus selected extension tools; schemas exposed to model.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/agent/README.md",
+      "inputs": [
+        {
+          "name": "extensions",
+          "type": "json"
+        },
+        {
+          "name": "MCP tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "tools",
+      "type": "tool_dispatch",
+      "label": "Tool execution / built-ins",
+      "col": 3,
+      "row": 2,
+      "notes": "Execute AgentTool implementations; coding tools include filesystem and shell operations. No default OS-level sandbox.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md",
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "workspace action",
+          "type": "json"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "workspace",
+      "type": "db",
+      "label": "Working directory / process",
+      "col": 4,
+      "row": 2,
+      "notes": "Filesystem and processes accessible to the launched Pi user. Use an externally enforced sandbox for isolation.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/containerization.md",
+      "inputs": [
+        {
+          "name": "action",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "store",
+      "type": "state",
+      "label": "SessionManager / JSONL tree",
+      "col": 2,
+      "row": 3,
+      "notes": "Persist session entries and branches; transcript persistence is not automatically crash-safe tool execution.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/session-format.md",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "mcp",
+      "type": "mcp",
+      "label": "MCP / Code Mode extensions (optional)",
+      "col": 0,
+      "row": 2,
+      "notes": "Configured extension capabilities; activation and registration vary by mode and version.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "durable",
+      "type": "checkpoint",
+      "label": "pi-durable (optional package)",
+      "col": 3,
+      "row": 3,
+      "notes": "Separate durable conversation/task/document runtime in the monorepo; not implied by normal coding-agent sessions.",
+      "source": "https://github.com/earendil-works/pi",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "reference"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "telemetry",
+      "type": "trace",
+      "label": "pi-telemetry (optional package)",
+      "col": 4,
+      "row": 3,
+      "notes": "Separate telemetry contracts and adapter; integrate explicitly if needed.",
+      "source": "https://github.com/earendil-works/pi",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trace",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "pi_mcp",
+      "type": "mcp",
+      "label": "pi-mcp client (optional)",
+      "col": 0,
+      "row": 4,
+      "notes": "Separate MCP client package; registration depends on extensions or host integration.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/mcp/README.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "pi_code",
+      "type": "tool_dispatch",
+      "label": "pi-codemode (optional)",
+      "col": 1,
+      "row": 4,
+      "notes": "Separate programmatic tool exposure; nested calls should go through agent tool hooks.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/agent/README.md",
+      "inputs": [
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "pi_env",
+      "type": "workspace",
+      "label": "pi-env (optional)",
+      "col": 4,
+      "row": 4,
+      "notes": "Remote execution environment for Durable; not an implicit sandbox for the normal coding agent.",
+      "source": "https://github.com/earendil-works/pi/blob/main/packages/env/README.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "fromPort": "task",
+      "to": "host",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "steering",
+      "to": "host",
+      "toPort": "steering",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "prompt",
+      "to": "session",
+      "toPort": "prompt",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "steer",
+      "to": "session",
+      "toPort": "steering",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "resources",
+      "fromPort": "resources",
+      "to": "skills",
+      "toPort": "resources",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "resources",
+      "fromPort": "extension config",
+      "to": "ext",
+      "toPort": "config",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "skills",
+      "fromPort": "instructions",
+      "to": "transform",
+      "toPort": "instructions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "transform",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "compact",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "compact",
+      "fromPort": "compacted",
+      "to": "transform",
+      "toPort": "compacted",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "task",
+      "to": "core",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "steering",
+      "to": "core",
+      "toPort": "steering",
+      "kind": "control",
+      "label": ""
+    },
+    {
+      "from": "transform",
+      "fromPort": "messages",
+      "to": "core",
+      "toPort": "messages",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "core",
+      "fromPort": "inference",
+      "to": "ai",
+      "toPort": "messages",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "ai",
+      "toPort": "tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "ai",
+      "fromPort": "response",
+      "to": "core",
+      "toPort": "response",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "core",
+      "fromPort": "tool call",
+      "to": "ext",
+      "toPort": "call",
+      "kind": "control",
+      "label": "Hook may intercept"
+    },
+    {
+      "from": "ext",
+      "fromPort": "allowed call",
+      "to": "tools",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "ext",
+      "fromPort": "blocked result",
+      "to": "core",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "ext",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "extensions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "mcp",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "MCP tools",
+      "kind": "data",
+      "label": "If enabled"
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "tools",
+      "toPort": "definitions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "tools",
+      "fromPort": "result",
+      "to": "core",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "tools",
+      "fromPort": "workspace action",
+      "to": "workspace",
+      "toPort": "action",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "workspace",
+      "fromPort": "result",
+      "to": "core",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "tools",
+      "fromPort": "error",
+      "to": "session",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "core",
+      "fromPort": "done",
+      "to": "session",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "core",
+      "fromPort": "error",
+      "to": "session",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "core",
+      "fromPort": "events",
+      "to": "session",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "ext",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "store",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "store",
+      "fromPort": "history",
+      "to": "transform",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "durable",
+      "toPort": "events",
+      "kind": "data",
+      "label": "Optional integration; design proposal"
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "telemetry",
+      "toPort": "events",
+      "kind": "data",
+      "label": "Optional integration; design proposal"
+    },
+    {
+      "from": "session",
+      "fromPort": "result",
+      "to": "out",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "out",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "error",
+      "to": "out",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "pi_mcp",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "MCP tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "pi_code",
+      "toPort": "definitions",
+      "kind": "data",
+      "label": ""
+    }
+  ],
+  "layers": [
+    {
+      "name": "Resources / model context",
+      "color": "#79b7c0",
+      "members": ["resources", "skills", "transform", "ai"]
+    },
+    {
+      "name": "Tools / extension points",
+      "color": "#e5af72",
+      "members": ["mcp", "ext", "registry", "tools", "workspace"]
+    },
+    {
+      "name": "Persistence / optional packages",
+      "color": "#8cbf99",
+      "members": ["store", "durable", "telemetry"]
+    }
+  ],
+  "relations": [
+    {
+      "from": "pi_code",
+      "to": "tools",
+      "kind": "uses",
+      "label": "Tool-call hooks"
+    },
+    {
+      "from": "durable",
+      "to": "pi_env",
+      "kind": "uses",
+      "label": "Optional remote environment"
+    },
+    {
+      "from": "mcp",
+      "to": "pi_mcp",
+      "kind": "uses",
+      "label": "Optional package"
+    }
+  ]
+}

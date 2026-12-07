@@ -1,0 +1,923 @@
+{
+  "key": "opencode",
+  "name": "OpenCode",
+  "subtitle": "Client / server · sessions · permissions · plugins",
+  "mark": "OC",
+  "repo": "https://github.com/anomalyco/opencode",
+  "revision": "dev branch / V2 documentation (not commit-pinned)",
+  "reviewed": "2026-12-05",
+  "summary": "OpenCode V2 reference map. Logical responsibilities, not a call graph. The server/SDK owns sessions and exposes events; agents and tool execution are configurable. Permission checks are not equivalent to OS isolation.",
+  "semantics": "Logical design map; links are conceptual responsibilities, not exact execution order or public API schemas.",
+  "sources": [
+    "https://github.com/anomalyco/opencode",
+    "https://opencode.ai/docs/build/sdk/",
+    "https://opencode.ai/docs/agents/",
+    "https://opencode.ai/docs/permissions/",
+    "https://opencode.ai/docs/compaction/",
+    "https://opencode.ai/docs/snapshots/",
+    "https://opencode.ai/docs/plugins/",
+    "https://opencode.ai/docs/tools/",
+    "https://opencode.ai/docs/config/",
+    "https://github.com/anomalyco/opencode/blob/dev/packages/codemode/README.md",
+    "https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/permissions.mdx"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task",
+        "type": "any",
+        "required": true
+      },
+      {
+        "name": "steering",
+        "type": "message",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "any",
+        "required": false
+      },
+      {
+        "name": "events",
+        "type": "stream",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "error",
+        "required": false
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "host",
+      "type": "api",
+      "label": "Server / SDK host",
+      "col": 1,
+      "row": 1,
+      "notes": "Session API and host lifecycle; network client or embedded SDK.",
+      "source": "https://opencode.ai/docs/build/sdk/",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "steering",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "request",
+          "type": "any"
+        },
+        {
+          "name": "follow-up",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "session",
+      "type": "run_manager",
+      "label": "Session / location",
+      "col": 2,
+      "row": 1,
+      "notes": "Owns conversation, location/workspace scope, run lifecycle and prompt entry.",
+      "source": "https://opencode.ai/docs/build/sdk/",
+      "inputs": [
+        {
+          "name": "request",
+          "type": "any"
+        },
+        {
+          "name": "follow-up",
+          "type": "message"
+        },
+        {
+          "name": "model events",
+          "type": "stream"
+        },
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "failure",
+          "type": "error"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "result",
+          "type": "any"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "config",
+      "type": "prompt",
+      "label": "Config / instructions",
+      "col": 1,
+      "row": 0,
+      "notes": "Configuration layering, agent definitions and project instructions.",
+      "source": "https://opencode.ai/docs/config/",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "agents",
+      "type": "router",
+      "label": "Agent configuration",
+      "col": 2,
+      "row": 0,
+      "notes": "Primary and specialist agents; model, instructions and permission selection.",
+      "source": "https://opencode.ai/docs/agents/",
+      "inputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "agent config",
+          "type": "context"
+        },
+        {
+          "name": "permission rules",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "context",
+      "type": "context",
+      "label": "Prompt / context assembly",
+      "col": 3,
+      "row": 0,
+      "notes": "Compose session messages, agent instructions and relevant resources.",
+      "source": "https://opencode.ai/docs/instructions/",
+      "inputs": [
+        {
+          "name": "agent config",
+          "type": "context"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        },
+        {
+          "name": "compacted",
+          "type": "message"
+        },
+        {
+          "name": "skills",
+          "type": "context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "context",
+          "type": "context"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "skills",
+      "type": "skill",
+      "label": "Skills / resource loading",
+      "col": 0,
+      "row": 0,
+      "notes": "Discover and load reusable instructions when needed.",
+      "source": "https://opencode.ai/docs/skills/",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "skills",
+          "type": "context"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "loop",
+      "type": "agent",
+      "label": "Session prompt / processor",
+      "col": 3,
+      "row": 1,
+      "notes": "Coordinates model steps, tool calls, completion and error handling; source is branch-dependent.",
+      "source": "https://github.com/anomalyco/opencode/blob/dev/packages/opencode/src/session/processor.ts",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "context",
+          "type": "context"
+        },
+        {
+          "name": "response",
+          "type": "message"
+        },
+        {
+          "name": "tool result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inference",
+          "type": "message"
+        },
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "failure",
+          "type": "error"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "config": {
+        "termination": "Finish when the model step completes without pending tool work, or on abort/error; enforce configured limits."
+      }
+    },
+    {
+      "key": "model",
+      "type": "model_gateway",
+      "label": "Provider / model adapter",
+      "col": 4,
+      "row": 0,
+      "notes": "Provider selection, model options and streamed inference.",
+      "source": "https://opencode.ai/docs/providers/",
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "compact",
+      "type": "compaction",
+      "label": "Session compaction",
+      "col": 4,
+      "row": 1,
+      "notes": "Summarizes conversation according to context limits and configured strategy.",
+      "source": "https://opencode.ai/docs/compaction/",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "registry",
+      "type": "tool_registry",
+      "label": "Tool catalog / discovery",
+      "col": 1,
+      "row": 2,
+      "notes": "Resolves built-in tools, custom tools and configured MCP capabilities.",
+      "source": "https://opencode.ai/docs/tools/",
+      "inputs": [
+        {
+          "name": "MCP tools",
+          "type": "json"
+        },
+        {
+          "name": "plugin tools",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "perm",
+      "type": "policy",
+      "label": "Permissions / approval",
+      "col": 2,
+      "row": 2,
+      "notes": "Evaluate tool action/resource rules; allow, ask or deny before execution. Subagents have their own rules.",
+      "source": "https://opencode.ai/docs/permissions/",
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "rules",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "authorized",
+          "type": "tool_call"
+        },
+        {
+          "name": "denied",
+          "type": "error"
+        }
+      ],
+      "config": {
+        "rules": "Configured action/resource rules. Ask via user approval; deny must not execute."
+      }
+    },
+    {
+      "key": "dispatch",
+      "type": "tool_dispatch",
+      "label": "Tool execution",
+      "col": 3,
+      "row": 2,
+      "notes": "Dispatch validated and authorized calls, return tool results or errors.",
+      "source": "https://opencode.ai/docs/tools/",
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        },
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        },
+        {
+          "name": "delegate",
+          "type": "tool_call"
+        },
+        {
+          "name": "workspace action",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "child",
+      "type": "worker",
+      "label": "Subagent / child session",
+      "col": 4,
+      "row": 2,
+      "notes": "Delegated work via configured subagent; independent child session and permission configuration.",
+      "source": "https://opencode.ai/docs/agents/",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "mcp",
+      "type": "mcp",
+      "label": "MCP servers (configured)",
+      "col": 0,
+      "row": 2,
+      "notes": "Optional external tool capability exposure.",
+      "source": "https://opencode.ai/docs/mcp-servers/",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "plugins",
+      "type": "hook",
+      "label": "Plugins / lifecycle hooks",
+      "col": 0,
+      "row": 3,
+      "notes": "Extension points for custom capabilities and event processing. Availability depends on configured plugins.",
+      "source": "https://opencode.ai/docs/plugins/",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tools",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "workspace",
+      "type": "db",
+      "label": "Project workspace / snapshots",
+      "col": 3,
+      "row": 3,
+      "notes": "Workspace file operations and optional filesystem snapshots for undo/revert; not durable run checkpointing.",
+      "source": "https://opencode.ai/docs/snapshots/",
+      "inputs": [
+        {
+          "name": "action",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "store",
+      "type": "state",
+      "label": "Session persistence",
+      "col": 2,
+      "row": 3,
+      "notes": "Persist conversation and run/session records; distinct from filesystem snapshots.",
+      "source": "https://github.com/anomalyco/opencode",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "codemode",
+      "type": "tool_dispatch",
+      "label": "Code Mode interpreter",
+      "col": 5,
+      "row": 2,
+      "notes": "Optional programmatic tool calls via the lightweight interpreter. Nested calls require their own permission enforcement.",
+      "source": "https://github.com/anomalyco/opencode/blob/dev/packages/codemode/README.md",
+      "inputs": [
+        {
+          "name": "definitions",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "policy_rules",
+      "type": "policy",
+      "label": "Host policy configuration",
+      "col": 2,
+      "row": 4,
+      "notes": "Design distinction: host policy and per-agent permission rules are separate inputs to authorization. Verify enforcement for each configured tool.",
+      "source": "https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/permissions.mdx",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "rules",
+          "type": "json"
+        }
+      ],
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "fromPort": "task",
+      "to": "host",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "in",
+      "fromPort": "steering",
+      "to": "host",
+      "toPort": "steering",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "request",
+      "to": "session",
+      "toPort": "request",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "follow-up",
+      "to": "session",
+      "toPort": "follow-up",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "config",
+      "fromPort": "instructions",
+      "to": "agents",
+      "toPort": "instructions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "agents",
+      "fromPort": "agent config",
+      "to": "context",
+      "toPort": "agent config",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "agents",
+      "fromPort": "permission rules",
+      "to": "perm",
+      "toPort": "rules",
+      "kind": "control",
+      "label": ""
+    },
+    {
+      "from": "skills",
+      "fromPort": "skills",
+      "to": "context",
+      "toPort": "skills",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "context",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "history",
+      "to": "compact",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "compact",
+      "fromPort": "compacted",
+      "to": "context",
+      "toPort": "compacted",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "task",
+      "to": "loop",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "context",
+      "fromPort": "context",
+      "to": "loop",
+      "toPort": "context",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "inference",
+      "to": "model",
+      "toPort": "messages",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "model",
+      "toPort": "tools",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "model",
+      "fromPort": "response",
+      "to": "loop",
+      "toPort": "response",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "tool call",
+      "to": "perm",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "perm",
+      "fromPort": "authorized",
+      "to": "dispatch",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "dispatch",
+      "toPort": "definitions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "mcp",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "MCP tools",
+      "kind": "data",
+      "label": "Configured"
+    },
+    {
+      "from": "plugins",
+      "fromPort": "tools",
+      "to": "registry",
+      "toPort": "plugin tools",
+      "kind": "data",
+      "label": "If supplied"
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "delegate",
+      "to": "child",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "child",
+      "fromPort": "result",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "result",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "workspace action",
+      "to": "workspace",
+      "toPort": "action",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "workspace",
+      "fromPort": "result",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "perm",
+      "fromPort": "denied",
+      "to": "session",
+      "toPort": "failure",
+      "kind": "control",
+      "label": ""
+    },
+    {
+      "from": "dispatch",
+      "fromPort": "error",
+      "to": "session",
+      "toPort": "failure",
+      "kind": "control",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "failure",
+      "to": "session",
+      "toPort": "failure",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "done",
+      "to": "session",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "events",
+      "to": "session",
+      "toPort": "model events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "store",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "plugins",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "store",
+      "fromPort": "history",
+      "to": "context",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "result",
+      "to": "out",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "events",
+      "to": "out",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "session",
+      "fromPort": "error",
+      "to": "out",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "registry",
+      "fromPort": "definitions",
+      "to": "codemode",
+      "toPort": "definitions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "codemode",
+      "fromPort": "tool call",
+      "to": "perm",
+      "toPort": "call",
+      "kind": "control",
+      "label": ""
+    },
+    {
+      "from": "policy_rules",
+      "fromPort": "rules",
+      "to": "perm",
+      "toPort": "rules",
+      "kind": "control",
+      "label": ""
+    }
+  ],
+  "layers": [
+    {
+      "name": "Configuration / context",
+      "color": "#79b7c0",
+      "members": ["skills", "config", "agents", "context", "model"]
+    },
+    {
+      "name": "Execution / authorization",
+      "color": "#e5af72",
+      "members": ["mcp", "registry", "perm", "dispatch", "child"]
+    }
+  ],
+  "relations": [
+    {
+      "from": "policy_rules",
+      "to": "perm",
+      "kind": "constrains",
+      "label": "Host policy intent"
+    },
+    {
+      "from": "codemode",
+      "to": "dispatch",
+      "kind": "uses",
+      "label": "Nested tool execution"
+    }
+  ]
+}

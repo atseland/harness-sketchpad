@@ -1,0 +1,12 @@
+---
+name: release-notes
+description: Write release notes from merged changes. Use when preparing a release.
+---
+
+# Release notes
+
+Use when: When preparing a release
+
+Turns the ledger and commit log into notes.
+
+TODO: write the instructions for this skill. Name any bundled files with paths relative to this directory.

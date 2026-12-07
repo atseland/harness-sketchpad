@@ -1,0 +1,22 @@
+{
+  "name": "@harness/cli",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read .harness.json files and emit validation, spec, Markdown or Mermaid — for CI and agents.",
+  "bin": {
+    "harness": "./bin/harness.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@harness/core": "workspace:*",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2"
+  }
+}

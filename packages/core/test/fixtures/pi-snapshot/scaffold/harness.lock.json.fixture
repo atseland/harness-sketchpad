@@ -1,0 +1,55 @@
+{
+  "lockVersion": 1,
+  "planVersion": 1,
+  "projectId": "pi-project-example",
+  "designFingerprint": "hg87vjvdcm",
+  "target": {
+    "runtime": "pi",
+    "version": "2989ae1 (main)",
+    "control": "sdk"
+  },
+  "packages": [
+    {
+      "id": "pi002",
+      "name": "Example web search",
+      "origin": "third-party",
+      "source": "npm",
+      "spec": "npm:@example/pi-web-search@1.4.0"
+    },
+    {
+      "id": "pi003",
+      "name": "Example lint tools",
+      "origin": "third-party",
+      "source": "git",
+      "spec": "git:github.com/example/pi-lint@v2.1.0"
+    },
+    {
+      "id": "pi004",
+      "name": "Example night theme",
+      "origin": "third-party",
+      "source": "npm",
+      "spec": "npm:@example/pi-theme-night@0.3.1"
+    },
+    {
+      "id": "pi005",
+      "name": "guard",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/guard"
+    },
+    {
+      "id": "pi006",
+      "name": "checkpoint",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/checkpoint"
+    },
+    {
+      "id": "pi007",
+      "name": "ledger",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/ledger"
+    }
+  ]
+}

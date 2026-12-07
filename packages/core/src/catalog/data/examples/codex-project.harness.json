@@ -1,0 +1,1393 @@
+{
+  "format": "harness-sketchpad",
+  "version": 6,
+  "projectId": "codex-project-example",
+  "root": {
+    "id": "root",
+    "name": "Codex project harness",
+    "nodes": [
+      {
+        "id": "cx001",
+        "type": "trigger",
+        "x": 0,
+        "y": 0,
+        "label": "Task from tracker",
+        "notes": "Starts one run per ready issue. Runs in the controller, not in Codex.",
+        "config": {
+          "source": "Issue labelled ready-for-agent"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx003",
+            "name": "event",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx04z",
+        "type": "budget",
+        "x": 0,
+        "y": 200,
+        "label": "Run limits",
+        "notes": "Acceptance: the controller stops a run that exceeds the limit.",
+        "config": {
+          "tokens": "",
+          "cost": "",
+          "timeout": "Per-run wall-clock limit, enforced by the controller"
+        },
+        "inputs": [
+          {
+            "id": "cx050",
+            "name": "input",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx051",
+            "name": "within limit",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx052",
+            "name": "exceeded",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx004",
+        "type": "workflow",
+        "x": 300,
+        "y": 0,
+        "label": "Plan, implement, review",
+        "notes": "Acceptance: one run ends in a reviewed change; Codex receives the task and nothing else decides how it works inside.",
+        "config": {
+          "steps": "1. Codex plans, implements and reviews (planner, implementer, reviewer agents)\n2. gate: tests pass\n3. human approval\n4. merge"
+        },
+        "inputs": [
+          {
+            "id": "cx008",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx009",
+            "name": "success",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx00a",
+            "name": "failure",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx00b",
+        "type": "gate",
+        "x": 1500,
+        "y": 0,
+        "label": "Tests pass",
+        "notes": "Acceptance: the test command exits 0 before the run goes on to approval.",
+        "config": {
+          "criteria": "The project's test command exits 0; no test is skipped or deleted by the run."
+        },
+        "inputs": [
+          {
+            "id": "cx00f",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx00g",
+            "name": "pass",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx00h",
+            "name": "fail",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx00i",
+        "type": "approval",
+        "x": 1800,
+        "y": 0,
+        "label": "Human approval before merge",
+        "notes": "Acceptance: nothing merges until a person approves the diff.",
+        "config": {
+          "condition": "A person approves the diff."
+        },
+        "inputs": [
+          {
+            "id": "cx00m",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx00n",
+            "name": "approve",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx00o",
+            "name": "reject",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx00p",
+        "type": "vcs",
+        "x": 2100,
+        "y": 0,
+        "label": "Merge to main",
+        "notes": "Acceptance: the merge uses the approved commit; nothing is merged without approval.",
+        "config": {
+          "repository": "the project repository",
+          "isolation": "one worktree per run",
+          "policy": "Merge only after the gate and approval."
+        },
+        "inputs": [
+          {
+            "id": "cx00t",
+            "name": "input",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx00u",
+            "name": "commit",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx00v",
+            "name": "conflict",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cx00w",
+        "type": "agent",
+        "x": 900,
+        "y": 400,
+        "label": "Codex",
+        "notes": "Closed to this design: no internals are modelled. Everything around it uses the documented extension points (config.toml, hooks, rules, skills, agents, AGENTS.md, plugins, MCP).",
+        "config": {
+          "termination": "A turn ends with the final response or a failed turn (turn.completed or turn.failed in the exec JSON events); the controller enforces the run limit."
+        },
+        "inputs": [
+          {
+            "id": "cx011",
+            "name": "task",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          },
+          {
+            "id": "cx012",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx013",
+            "name": "skills",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx014",
+            "name": "subagents",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx015",
+            "name": "mcp tools",
+            "type": "reference",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx016",
+            "name": "permissions",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx017",
+            "name": "hooks",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx018",
+            "name": "settings",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx019",
+            "name": "result",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx01a",
+            "name": "hook events",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx01b",
+            "name": "telemetry",
+            "type": "stream",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx01c",
+        "type": "instructions",
+        "x": 300,
+        "y": 300,
+        "label": "Project memory",
+        "notes": "Acceptance: AGENTS.md holds the build and test commands and the code rules Codex must follow.",
+        "config": {
+          "file": "AGENTS.md",
+          "files": "# Project\n\nRun the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked.",
+          "loaded": "At session start"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx01f",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx01g",
+        "type": "skill",
+        "x": 300,
+        "y": 450,
+        "label": "Code review",
+        "notes": "Acceptance: the skill gives a checklist-based review of a diff when invoked.",
+        "config": {
+          "name": "code-review",
+          "description": "Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge.",
+          "path": ".agents/skills/code-review",
+          "activation": "When reviewing a diff"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx01j",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx01k",
+        "type": "skill",
+        "x": 300,
+        "y": 600,
+        "label": "Release notes",
+        "notes": "Ships in the own plugin.",
+        "config": {
+          "name": "release-notes",
+          "description": "Write release notes from merged changes. Use when preparing a release.",
+          "path": "plugins/house-rules/skills/release-notes",
+          "activation": "When preparing a release"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx01n",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent",
+        "packageId": "pk-house"
+      },
+      {
+        "id": "cx01o",
+        "type": "worker",
+        "x": 300,
+        "y": 750,
+        "label": "Code reviewer",
+        "notes": "Read-only subagent: set by the controller; agent files have no tool allowlist.",
+        "config": {
+          "role": "Reviews a diff for correctness, security and missing tests. Use proactively after code changes.",
+          "scope": ""
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx01s",
+            "name": "result",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx01t",
+        "type": "worker",
+        "x": 300,
+        "y": 900,
+        "label": "Researcher",
+        "notes": "Acceptance: reports what the docs say about an API, with sources, and does not edit files.",
+        "config": {
+          "role": "Researches how a library or API behaves and reports what the docs say. Use when a task depends on an unfamiliar API.",
+          "scope": ""
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cx01x",
+            "name": "result",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx01y",
+        "type": "hook",
+        "x": 1500,
+        "y": 300,
+        "label": "Guard destructive Bash",
+        "notes": "Acceptance: rm -rf and sudo never reach the shell; the reason is shown to Codex.",
+        "config": {
+          "phase": "PreToolUse",
+          "behavior": "Deny rm -rf and sudo before the shell runs: print a deny decision with a reason, or exit 2 with the reason on stderr.",
+          "order": "Runs before the approval prompt",
+          "matcher": "Bash",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cx023",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx024",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx025",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx026",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx027",
+        "type": "hook",
+        "x": 1500,
+        "y": 450,
+        "label": "Format after edit",
+        "notes": "Ships in the own plugin.",
+        "config": {
+          "phase": "PostToolUse",
+          "behavior": "Run the formatter on the edited file and feed any problem back to Codex as feedback.",
+          "order": "",
+          "matcher": "Edit|Write",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cx02c",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx02d",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02e",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02f",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent",
+        "packageId": "pk-house"
+      },
+      {
+        "id": "cx02g",
+        "type": "hook",
+        "x": 1500,
+        "y": 600,
+        "label": "Tests before stop",
+        "notes": "Acceptance: Codex cannot finish a turn while the tests fail; the failures are fed back.",
+        "config": {
+          "phase": "Stop",
+          "behavior": "Run the test command; exit 2 with the failures on stderr so Codex keeps working.",
+          "order": "",
+          "matcher": "",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cx02l",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx02m",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02n",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02o",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx02p",
+        "type": "hook",
+        "x": 1500,
+        "y": 750,
+        "label": "Load project context",
+        "notes": "Acceptance: a new or resumed session starts with the open issue summary in context.",
+        "config": {
+          "phase": "SessionStart",
+          "behavior": "Print the open issue summary as additional context for the session.",
+          "order": "",
+          "matcher": "startup|resume",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cx02u",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx02v",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02w",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx02x",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx02y",
+        "type": "mcp",
+        "x": 300,
+        "y": 1050,
+        "label": "Docs server",
+        "notes": "EXAMPLE URL; not a real server.",
+        "config": {
+          "server": "https://mcp.example.com/docs",
+          "capabilities": "Search and read the project documentation"
+        },
+        "inputs": [
+          {
+            "id": "cx032",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx033",
+            "name": "response",
+            "type": "reference",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx034",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx035",
+        "type": "mcp_gateway",
+        "x": 0,
+        "y": 1050,
+        "label": "MCP gateway",
+        "notes": "Acceptance: only listed MCP tools are forwarded; denied calls return an error and are not run.",
+        "config": {
+          "servers": "docs",
+          "auth": "Per-run token from the credential broker",
+          "policy": "Read-only tools only"
+        },
+        "inputs": [
+          {
+            "id": "cx03a",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx03b",
+            "name": "forwarded",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx03c",
+            "name": "denied",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx03d",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cx03e",
+        "type": "policy",
+        "x": 600,
+        "y": 150,
+        "label": "Permission rules",
+        "notes": "Rules are Codex prefix_rule entries. The strictest matching decision wins.",
+        "config": {
+          "rules": "forbid: git push --force # Force pushes are never allowed.\nprompt: git push # A person approves every push.\nallow: pnpm test"
+        },
+        "inputs": [
+          {
+            "id": "cx03i",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx03j",
+            "name": "allow",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx03k",
+            "name": "deny",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cx03l",
+        "type": "sandbox",
+        "x": 1200,
+        "y": 750,
+        "label": "Built-in sandbox",
+        "notes": "Acceptance: shell commands run in the workspace-write sandbox with network access off; Codex asks before leaving it.",
+        "config": {
+          "environment": "Codex built-in sandbox (sandbox_mode)",
+          "limits": "sandbox_mode: workspace-write\napproval_policy: on-request\nnetwork_access: false"
+        },
+        "inputs": [
+          {
+            "id": "cx03p",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx03q",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx03r",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cx03z",
+        "type": "model_gateway",
+        "x": 300,
+        "y": 1200,
+        "label": "Model gateway",
+        "notes": "EXAMPLE URL. Becomes model_provider and model_providers in the user config (user-only keys); credentials are never written.",
+        "config": {
+          "routing": "https://llm-gateway.example.com",
+          "fallbacks": "",
+          "cache": "",
+          "criteria": "All model traffic goes through the company gateway"
+        },
+        "inputs": [
+          {
+            "id": "cx044",
+            "name": "messages",
+            "type": "message",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx045",
+            "name": "response",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx046",
+            "name": "fallback",
+            "type": "message",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx047",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cx048",
+        "type": "trace",
+        "x": 1500,
+        "y": 1050,
+        "label": "OpenTelemetry",
+        "notes": "Acceptance: telemetry from the session is exported to the configured collector through the [otel] table of the user config.",
+        "config": {
+          "sink": "http://otel-collector.example.com:4318",
+          "redaction": "No prompts or tool content",
+          "conventions": "OTLP over HTTP"
+        },
+        "inputs": [
+          {
+            "id": "cx04b",
+            "name": "event",
+            "type": "stream",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx04c",
+            "name": "trace",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cx04d",
+        "type": "scenario",
+        "x": 2100,
+        "y": 300,
+        "label": "Fix a failing test",
+        "notes": "Acceptance: Codex turns a failing test into a passing one without touching the test itself.",
+        "config": {
+          "dataset": "A repository with one failing unit test"
+        },
+        "inputs": [
+          {
+            "id": "cx04h",
+            "name": "input",
+            "type": "text",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx04i",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx04j",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      },
+      {
+        "id": "cx04k",
+        "type": "grader",
+        "x": 2100,
+        "y": 450,
+        "label": "Diff grader",
+        "notes": "Acceptance: scores the resulting diff against the scenario and records pass or fail.",
+        "config": {
+          "rubric": "Only the failing test's subject changed; tests still pass",
+          "mode": "deterministic",
+          "sampling": "every run"
+        },
+        "inputs": [
+          {
+            "id": "cx04o",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cx04p",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cx04q",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "cx04r",
+        "from": {
+          "node": "cx001",
+          "port": "cx003"
+        },
+        "to": {
+          "node": "cx04z",
+          "port": "cx050"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx04s",
+        "from": {
+          "node": "cx004",
+          "port": "cx009"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx011"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx04t",
+        "from": {
+          "node": "cx00w",
+          "port": "cx019"
+        },
+        "to": {
+          "node": "cx00b",
+          "port": "cx00f"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx04u",
+        "from": {
+          "node": "cx00b",
+          "port": "cx00g"
+        },
+        "to": {
+          "node": "cx00i",
+          "port": "cx00m"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx04v",
+        "from": {
+          "node": "cx00i",
+          "port": "cx00n"
+        },
+        "to": {
+          "node": "cx00p",
+          "port": "cx00t"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx04w",
+        "from": {
+          "node": "cx01c",
+          "port": "cx01f"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx012"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx04x",
+        "from": {
+          "node": "cx01g",
+          "port": "cx01j"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx013"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx04y",
+        "from": {
+          "node": "cx01k",
+          "port": "cx01n"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx013"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx04z",
+        "from": {
+          "node": "cx01o",
+          "port": "cx01s"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx014"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx050",
+        "from": {
+          "node": "cx01t",
+          "port": "cx01x"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx014"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx051",
+        "from": {
+          "node": "cx02y",
+          "port": "cx033"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx015"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx052",
+        "from": {
+          "node": "cx03e",
+          "port": "cx03j"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx016"
+        },
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "id": "cx053",
+        "from": {
+          "node": "cx00w",
+          "port": "cx01a"
+        },
+        "to": {
+          "node": "cx01y",
+          "port": "cx023"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx054",
+        "from": {
+          "node": "cx00w",
+          "port": "cx01a"
+        },
+        "to": {
+          "node": "cx027",
+          "port": "cx02c"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx055",
+        "from": {
+          "node": "cx00w",
+          "port": "cx01a"
+        },
+        "to": {
+          "node": "cx02g",
+          "port": "cx02l"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx056",
+        "from": {
+          "node": "cx00w",
+          "port": "cx01a"
+        },
+        "to": {
+          "node": "cx02p",
+          "port": "cx02u"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx057",
+        "from": {
+          "node": "cx01y",
+          "port": "cx026"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx017"
+        },
+        "kind": "control",
+        "label": "exit 2 denies the tool call"
+      },
+      {
+        "id": "cx058",
+        "from": {
+          "node": "cx027",
+          "port": "cx02e"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx017"
+        },
+        "kind": "control",
+        "label": "additional context"
+      },
+      {
+        "id": "cx059",
+        "from": {
+          "node": "cx02g",
+          "port": "cx02o"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx017"
+        },
+        "kind": "control",
+        "label": "keeps Codex working"
+      },
+      {
+        "id": "cx05a",
+        "from": {
+          "node": "cx02p",
+          "port": "cx02w"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx017"
+        },
+        "kind": "control",
+        "label": "additional context"
+      },
+      {
+        "id": "cx05b",
+        "from": {
+          "node": "cx03l",
+          "port": "cx03q"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx018"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx05d",
+        "from": {
+          "node": "cx03z",
+          "port": "cx045"
+        },
+        "to": {
+          "node": "cx00w",
+          "port": "cx018"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx05e",
+        "from": {
+          "node": "cx00w",
+          "port": "cx01b"
+        },
+        "to": {
+          "node": "cx048",
+          "port": "cx04b"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cx05f",
+        "from": {
+          "node": "cx035",
+          "port": "cx03b"
+        },
+        "to": {
+          "node": "cx02y",
+          "port": "cx032"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cx0zz",
+        "from": {
+          "node": "cx04z",
+          "port": "cx051"
+        },
+        "to": {
+          "node": "cx004",
+          "port": "cx008"
+        },
+        "kind": "flow",
+        "label": ""
+      }
+    ],
+    "relations": [
+      {
+        "id": "cx-r0",
+        "from": "cx03e",
+        "to": "cx00w",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "cx-r1",
+        "from": "cx03l",
+        "to": "cx00w",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "cx-r3",
+        "from": "cx048",
+        "to": "cx00w",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "cx-r4",
+        "from": "cx04k",
+        "to": "cx00w",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "cx-r5",
+        "from": "cx04d",
+        "to": "cx00w",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "cx-r6",
+        "from": "cx004",
+        "to": "cx00w",
+        "kind": "delegates",
+        "label": ""
+      },
+      {
+        "id": "cx-r2",
+        "from": "cx03e",
+        "to": "cx03l",
+        "kind": "constrains",
+        "label": ""
+      }
+    ],
+    "layers": [],
+    "view": {
+      "x": 90,
+      "y": 90,
+      "zoom": 1
+    },
+    "needs": [],
+    "shared": []
+  },
+  "subgraphs": [],
+  "components": [],
+  "schemas": {},
+  "profiles": [],
+  "packages": [
+    {
+      "id": "pk-house",
+      "name": "House rules",
+      "origin": "own",
+      "source": "local",
+      "spec": "./plugins/house-rules",
+      "scope": "project",
+      "notes": "Own plugin: the release-notes skill and the format-after-edit hook. Scaffolded under plugins/house-rules and listed in the local marketplace."
+    },
+    {
+      "id": "pk-lint",
+      "name": "Example lint tools",
+      "origin": "third-party",
+      "source": "marketplace",
+      "spec": "example-lint@example-marketplace",
+      "marketplace": "github:example-org/example-marketplace@v1.2.0",
+      "scope": "project",
+      "notes": "EXAMPLE plugin and marketplace names for this sample design; they are not real. Replace them with a plugin you have reviewed. The marketplace ref is pinned to a tag."
+    }
+  ],
+  "target": {
+    "runtime": "codex",
+    "version": "0.174.0",
+    "control": "headless"
+  },
+  "agents": [
+    {
+      "id": "ag-plan",
+      "name": "Planner",
+      "role": "Reads the issue and writes the plan",
+      "graphId": "root",
+      "notes": "Read-only: runs with sandbox_mode read-only in the controller.",
+      "control": "headless",
+      "tools": [],
+      "packages": ["pk-house", "pk-lint"]
+    },
+    {
+      "id": "ag-impl",
+      "name": "Implementer",
+      "role": "Changes code and writes tests",
+      "graphId": "root",
+      "notes": "Shell commands run inside the workspace-write sandbox.",
+      "control": "headless",
+      "tools": [],
+      "packages": ["pk-house", "pk-lint"]
+    },
+    {
+      "id": "ag-rev",
+      "name": "Reviewer",
+      "role": "Reviews the diff against the plan",
+      "graphId": "root",
+      "notes": "Read-only: runs with sandbox_mode read-only in the controller.",
+      "control": "headless",
+      "tools": [],
+      "packages": ["pk-house", "pk-lint"]
+    }
+  ]
+}

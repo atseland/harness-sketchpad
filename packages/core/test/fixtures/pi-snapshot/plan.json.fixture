@@ -1,0 +1,607 @@
+{
+  "planVersion": 1,
+  "summary": {
+    "projectId": "pi-project-example",
+    "name": "Pi project harness",
+    "runtime": "pi",
+    "version": "2989ae1 (main)",
+    "control": "sdk",
+    "designFingerprint": "hg87vjvdcm",
+    "validation": {
+      "mode": "Implementation",
+      "status": "valid",
+      "errors": 0,
+      "warnings": 0,
+      "issues": []
+    },
+    "counts": {
+      "graphs": 1,
+      "blocks": 28,
+      "packages": 6,
+      "agents": 3
+    }
+  },
+  "agents": [
+    {
+      "id": "pi05a",
+      "name": "Planner",
+      "role": "Reads the issue and writes the plan",
+      "graphId": "root",
+      "graph": "Pi project harness",
+      "control": "sdk",
+      "model": "anthropic/claude-sonnet-5-5",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls",
+        "task_ledger"
+      ],
+      "packages": [
+        "ledger",
+        "guard"
+      ],
+      "allPackages": false,
+      "notes": "Read-only."
+    },
+    {
+      "id": "pi05b",
+      "name": "Implementer",
+      "role": "Changes code and writes tests",
+      "graphId": "root",
+      "graph": "Pi project harness",
+      "control": "sdk",
+      "model": "anthropic/claude-sonnet-5-5",
+      "tools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "grep",
+        "find",
+        "ls",
+        "task_ledger",
+        "web_search"
+      ],
+      "packages": [
+        "Example web search",
+        "Example lint tools",
+        "Example night theme",
+        "guard",
+        "checkpoint",
+        "ledger"
+      ],
+      "allPackages": true,
+      "notes": "All project packages; bash runs inside the container sandbox."
+    },
+    {
+      "id": "pi05c",
+      "name": "Reviewer",
+      "role": "Reviews the diff",
+      "graphId": "root",
+      "graph": "Pi project harness",
+      "control": "sdk",
+      "model": "anthropic/claude-opus-5-5",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls",
+        "task_ledger"
+      ],
+      "packages": [
+        "ledger",
+        "guard"
+      ],
+      "allPackages": false,
+      "notes": "Read-only; uses the code-review skill."
+    }
+  ],
+  "install": {
+    "commands": [
+      "pi install npm:@example/pi-web-search@1.4.0 -l",
+      "pi install git:github.com/example/pi-lint@v2.1.0 -l",
+      "pi install npm:@example/pi-theme-night@0.3.1"
+    ],
+    "packages": [
+      {
+        "packageId": "pi002",
+        "name": "Example web search",
+        "origin": "third-party",
+        "source": "npm",
+        "spec": "npm:@example/pi-web-search@1.4.0",
+        "version": "1.4.0",
+        "license": "MIT",
+        "repo": null,
+        "scope": "project",
+        "pinned": true,
+        "command": "pi install npm:@example/pi-web-search@1.4.0 -l",
+        "settingsEntry": "npm:@example/pi-web-search@1.4.0",
+        "provides": [
+          {
+            "nodeId": "pi035",
+            "label": "Web search",
+            "type": "tool"
+          }
+        ],
+        "notes": "EXAMPLE package name for this sample design; it is not a real package. Replace it with a package you have reviewed."
+      },
+      {
+        "packageId": "pi003",
+        "name": "Example lint tools",
+        "origin": "third-party",
+        "source": "git",
+        "spec": "git:github.com/example/pi-lint@v2.1.0",
+        "version": null,
+        "license": null,
+        "repo": null,
+        "scope": "project",
+        "pinned": true,
+        "command": "pi install git:github.com/example/pi-lint@v2.1.0 -l",
+        "settingsEntry": {
+          "source": "git:github.com/example/pi-lint@v2.1.0",
+          "extensions": [
+            "extensions/*.ts",
+            "!extensions/legacy.ts"
+          ]
+        },
+        "provides": [],
+        "notes": "EXAMPLE package; not real. Shows a git source pinned to a tag and a resource filter."
+      },
+      {
+        "packageId": "pi004",
+        "name": "Example night theme",
+        "origin": "third-party",
+        "source": "npm",
+        "spec": "npm:@example/pi-theme-night@0.3.1",
+        "version": "0.3.1",
+        "license": null,
+        "repo": null,
+        "scope": "global",
+        "pinned": true,
+        "command": "pi install npm:@example/pi-theme-night@0.3.1",
+        "settingsEntry": {
+          "source": "npm:@example/pi-theme-night@0.3.1",
+          "themes": [
+            "themes/night.json"
+          ]
+        },
+        "provides": [],
+        "notes": "EXAMPLE package; not real. Global scope: installed for the user, not the project."
+      }
+    ],
+    "projectSettings": {
+      "packages": [
+        "npm:@example/pi-web-search@1.4.0",
+        {
+          "source": "git:github.com/example/pi-lint@v2.1.0",
+          "extensions": [
+            "extensions/*.ts",
+            "!extensions/legacy.ts"
+          ]
+        }
+      ]
+    },
+    "globalSettingsPackages": [
+      {
+        "source": "npm:@example/pi-theme-night@0.3.1",
+        "themes": [
+          "themes/night.json"
+        ]
+      }
+    ]
+  },
+  "build": [
+    {
+      "id": "pi005",
+      "name": "guard",
+      "slug": "guard",
+      "implicit": false,
+      "spec": "./extensions/guard",
+      "dir": ".pi/extensions/guard",
+      "manifest": false,
+      "settingsEntry": null,
+      "handlers": [
+        {
+          "nodeId": "pi027",
+          "label": "Permission gate",
+          "event": "tool_call",
+          "knownEvent": true,
+          "effect": "block",
+          "returns": "{ block: true, reason?, terminate? }; event.input is mutable",
+          "behavior": "Block destructive shell commands (rm -rf, sudo, force push) and ask for confirmation in interactive mode. Return { block: true, reason } otherwise.",
+          "order": "Runs first; a block ends the tool call"
+        },
+        {
+          "nodeId": "pi02c",
+          "label": "Protected paths",
+          "event": "tool_call",
+          "knownEvent": true,
+          "effect": "block",
+          "returns": "{ block: true, reason?, terminate? }; event.input is mutable",
+          "behavior": "Block write and edit calls whose path matches .env, .git/ or node_modules/.",
+          "order": "After the permission gate"
+        }
+      ],
+      "tools": [],
+      "commands": [],
+      "providers": [],
+      "mcpServers": [],
+      "skills": [],
+      "prompts": [],
+      "acceptance": [
+        "Permission gate: Acceptance: rm -rf and sudo never reach the shell; the reason is shown to the model.",
+        "Permission gate ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi.",
+        "Protected paths: Acceptance: writes to protected paths are blocked with a clear reason.",
+        "Protected paths ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi."
+      ],
+      "notes": "Permission gate and protected paths."
+    },
+    {
+      "id": "pi006",
+      "name": "checkpoint",
+      "slug": "checkpoint",
+      "implicit": false,
+      "spec": "./extensions/checkpoint",
+      "dir": ".pi/extensions/checkpoint",
+      "manifest": false,
+      "settingsEntry": null,
+      "handlers": [
+        {
+          "nodeId": "pi02h",
+          "label": "Checkpoint on turn end",
+          "event": "turn_end",
+          "knownEvent": true,
+          "effect": "modify",
+          "returns": "{ entries?, continue? }",
+          "behavior": "Commit the working tree to a checkpoint ref after every turn that changed files.",
+          "order": "After all other turn_end handlers"
+        },
+        {
+          "nodeId": "pi02m",
+          "label": "Checkpoint on agent end",
+          "event": "agent_end",
+          "knownEvent": true,
+          "effect": "observe",
+          "returns": "nothing",
+          "behavior": "Record the final checkpoint and write its ref to the ledger.",
+          "order": "Last"
+        }
+      ],
+      "tools": [],
+      "commands": [],
+      "providers": [],
+      "mcpServers": [],
+      "skills": [],
+      "prompts": [],
+      "acceptance": [
+        "Checkpoint on turn end: Acceptance: a checkpoint exists for each turn that changed files; the branch history stays clean.",
+        "Checkpoint on turn end ← Invariant / Assertion “Checkpoint invariant”: Every turn that changed files has a checkpoint ref before the next turn starts. Checked by the checkpoint hook tests.",
+        "Checkpoint on agent end: Observation only."
+      ],
+      "notes": "Git checkpoints at turn and agent boundaries."
+    },
+    {
+      "id": "pi007",
+      "name": "ledger",
+      "slug": "ledger",
+      "implicit": false,
+      "spec": "./extensions/ledger",
+      "dir": ".pi/extensions/ledger",
+      "manifest": false,
+      "settingsEntry": null,
+      "handlers": [],
+      "tools": [
+        {
+          "nodeId": "pi02r",
+          "label": "Task ledger",
+          "name": "task_ledger",
+          "description": "Read and append entries in the run's task ledger (plan, decisions, verdicts).",
+          "parameters": "{ action: 'list' | 'add', text?: string }",
+          "shell": false
+        }
+      ],
+      "commands": [
+        {
+          "nodeId": "pi031",
+          "label": "/ledger",
+          "name": "ledger",
+          "description": "Show the task ledger for this run",
+          "behavior": "Print the ledger entries as a list."
+        }
+      ],
+      "providers": [],
+      "mcpServers": [],
+      "skills": [],
+      "prompts": [],
+      "acceptance": [
+        "Task ledger: Acceptance: entries are append-only and survive a session restart.",
+        "Task ledger ← Policy / Permissions “Destructive actions policy”: Destructive shell commands and writes to protected paths are denied, not just discouraged. Enforced by the guard hooks; they are the only enforcement point inside Pi.",
+        "Task ledger ← Invariant / Assertion “Ledger is append-only”: Ledger entries are never edited or deleted during a run. Checked by the ledger tool tests.",
+        "/ledger: User-facing view of the ledger."
+      ],
+      "notes": "Task ledger tool and command."
+    }
+  ],
+  "skills": [
+    {
+      "nodeId": "pi03f",
+      "label": "Code review",
+      "name": "code-review",
+      "description": "Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge.",
+      "path": ".pi/skills/code-review",
+      "activation": "When reviewing a diff",
+      "packageId": null,
+      "dir": ".pi/skills/code-review",
+      "problem": null,
+      "notes": "Checklist the reviewer follows."
+    },
+    {
+      "nodeId": "pi03k",
+      "label": "Release notes",
+      "name": "release-notes",
+      "description": "Write release notes from merged changes. Use when preparing a release.",
+      "path": ".pi/skills/release-notes",
+      "activation": "When preparing a release",
+      "packageId": null,
+      "dir": ".pi/skills/release-notes",
+      "problem": null,
+      "notes": "Turns the ledger and commit log into notes."
+    }
+  ],
+  "contextFiles": [
+    {
+      "path": ".pi/APPEND_SYSTEM.md",
+      "kind": "system-prompt",
+      "sources": [
+        {
+          "nodeId": "pi03u",
+          "label": "Operating rules",
+          "text": "Work in small steps. Save the plan, each decision and the verdict with the task_ledger tool. Never skip tests."
+        }
+      ]
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "context-file",
+      "sources": [
+        {
+          "nodeId": "pi03p",
+          "label": "Project instructions",
+          "text": "# Project\n\nUse the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked."
+        }
+      ]
+    }
+  ],
+  "controller": {
+    "modes": [
+      "sdk"
+    ],
+    "stages": [
+      {
+        "nodeId": "pi008",
+        "label": "Task from tracker",
+        "type": "trigger",
+        "graph": "Pi project harness",
+        "notes": "Starts one run per ready issue. Runs in the controller, not in Pi.",
+        "config": {
+          "source": "Issue labelled ready-for-agent"
+        }
+      },
+      {
+        "nodeId": "pi00c",
+        "label": "Plan, implement, review",
+        "type": "workflow",
+        "graph": "Pi project harness",
+        "notes": "Orchestrates the three agents in order. Each step is one Pi session driven by the SDK. A failed review sends the diff back to the implementer at most twice.",
+        "config": {
+          "steps": "1. planner writes a plan\n2. implementer changes code\n3. reviewer checks the diff\n4. gate: tests pass\n5. human approval\n6. merge"
+        }
+      },
+      {
+        "nodeId": "pi00g",
+        "label": "Tests pass",
+        "type": "gate",
+        "graph": "Pi project harness",
+        "notes": "Deterministic check after review; a failure returns to the implementer.",
+        "config": {
+          "criteria": "The project's test command exits 0 in the sandbox; no test is skipped or deleted by the run."
+        }
+      },
+      {
+        "nodeId": "pi00k",
+        "label": "Human approval before merge",
+        "type": "approval",
+        "graph": "Pi project harness",
+        "notes": "Nothing merges without approval; the approver sees the ledger.",
+        "config": {
+          "condition": "A person approves the diff and the ledger summary."
+        }
+      },
+      {
+        "nodeId": "pi00o",
+        "label": "Merge to main",
+        "type": "vcs",
+        "graph": "Pi project harness",
+        "notes": "Fast-forward merge of the run branch after approval.",
+        "config": {
+          "repository": "the project repository",
+          "isolation": "one worktree per run",
+          "policy": "Merge only after the gate and approval."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "Task from tracker",
+        "to": "Plan, implement, review",
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": "Plan, implement, review",
+        "to": "Tests pass",
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": "Tests pass",
+        "to": "Human approval before merge",
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": "Human approval before merge",
+        "to": "Merge to main",
+        "kind": "flow",
+        "label": ""
+      }
+    ],
+    "guidance": [
+      "sdk: run each agent in-process with `createAgentSession()` from @earendil-works/pi-coding-agent; `session.prompt()` resolves when the run finishes; dispose the session afterwards."
+    ]
+  },
+  "infrastructure": [
+    {
+      "nodeId": "pi03z",
+      "label": "Container sandbox",
+      "type": "sandbox",
+      "graph": "Pi project harness",
+      "sandbox": true,
+      "config": {
+        "environment": "Rootless container with the repository mounted read-write and nothing else",
+        "limits": "2 CPU, 4 GB memory, 20 minute wall clock; no host network"
+      },
+      "notes": "Pi has no built-in sandbox; every run's session runs inside this container."
+    },
+    {
+      "nodeId": "pi043",
+      "label": "Egress proxy",
+      "type": "egress_proxy",
+      "graph": "Pi project harness",
+      "sandbox": false,
+      "config": {
+        "allowlist": "package registry, the git remote, the MCP gateway",
+        "credentials": "Injected by the proxy; never in the container",
+        "enforcement": "Deny by default"
+      },
+      "notes": "All outbound traffic from the sandbox passes through the proxy."
+    },
+    {
+      "nodeId": "pi047",
+      "label": "MCP gateway",
+      "type": "mcp_gateway",
+      "graph": "Pi project harness",
+      "sandbox": false,
+      "config": {
+        "servers": "docs, issue tracker",
+        "auth": "Per-run token from the credential broker",
+        "policy": "Read-only tools only"
+      },
+      "notes": "Single entry for MCP servers; Pi talks to the gateway only."
+    },
+    {
+      "nodeId": "pi04c",
+      "label": "Credential broker",
+      "type": "credential_broker",
+      "graph": "Pi project harness",
+      "sandbox": false,
+      "config": {
+        "issuer": "Short-lived tokens per run",
+        "exchange": "Controller exchanges its identity for a run token",
+        "lifetime": "30 minutes"
+      },
+      "notes": "No long-lived secrets reach Pi or the sandbox."
+    }
+  ],
+  "evals": [
+    {
+      "nodeId": "pi04m",
+      "label": "Fix a failing test",
+      "type": "scenario",
+      "graph": "Pi project harness",
+      "notes": "Expected: the test passes and no other file changes."
+    },
+    {
+      "nodeId": "pi04q",
+      "label": "Diff grader",
+      "type": "grader",
+      "graph": "Pi project harness",
+      "notes": "Scores the scenario run."
+    }
+  ],
+  "buildOrder": [
+    {
+      "step": 1,
+      "phase": "infrastructure",
+      "title": "Provide infrastructure",
+      "actions": [
+        "Container sandbox (sandbox)",
+        "Egress proxy (egress_proxy)",
+        "MCP gateway (mcp_gateway)",
+        "Credential broker (credential_broker)"
+      ]
+    },
+    {
+      "step": 2,
+      "phase": "install",
+      "title": "Install third-party packages",
+      "actions": [
+        "pi install npm:@example/pi-web-search@1.4.0 -l",
+        "pi install git:github.com/example/pi-lint@v2.1.0 -l",
+        "pi install npm:@example/pi-theme-night@0.3.1"
+      ]
+    },
+    {
+      "step": 3,
+      "phase": "own-packages",
+      "title": "Build own packages in dependency order",
+      "actions": [
+        "guard → .pi/extensions/guard",
+        "checkpoint → .pi/extensions/checkpoint",
+        "ledger → .pi/extensions/ledger"
+      ]
+    },
+    {
+      "step": 4,
+      "phase": "skills-context",
+      "title": "Write skills and context files",
+      "actions": [
+        "code-review → .pi/skills/code-review/SKILL.md",
+        "release-notes → .pi/skills/release-notes/SKILL.md",
+        ".pi/APPEND_SYSTEM.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "step": 5,
+      "phase": "controller",
+      "title": "Build the controller",
+      "actions": [
+        "Task from tracker (trigger)",
+        "Plan, implement, review (workflow)",
+        "Tests pass (gate)",
+        "Human approval before merge (approval)",
+        "Merge to main (vcs)"
+      ]
+    },
+    {
+      "step": 6,
+      "phase": "evals",
+      "title": "Write evaluations",
+      "actions": [
+        "Fix a failing test (scenario)",
+        "Diff grader (grader)"
+      ]
+    },
+    {
+      "step": 7,
+      "phase": "conform",
+      "title": "Check the project against the design",
+      "actions": [
+        "harness conform <design file> --dir <project directory>"
+      ]
+    }
+  ],
+  "openQuestions": []
+}

@@ -1,0 +1,1450 @@
+{
+  "format": "harness-sketchpad",
+  "version": 6,
+  "projectId": "claude-code-project-example",
+  "root": {
+    "id": "root",
+    "name": "Claude Code project harness",
+    "nodes": [
+      {
+        "id": "cc001",
+        "type": "trigger",
+        "x": 0,
+        "y": 0,
+        "label": "Task from tracker",
+        "notes": "Starts one run per ready issue. Runs in the controller, not in Claude Code.",
+        "config": {
+          "source": "Issue labelled ready-for-agent"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc003",
+            "name": "event",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc04z",
+        "type": "budget",
+        "x": 0,
+        "y": 200,
+        "label": "Run limits",
+        "notes": "Acceptance: a run stops with a budget error once the cost cap is reached, subagents included. Applied by the controller through the Agent SDK option maxBudgetUsd.",
+        "config": {
+          "tokens": "",
+          "cost": "maxBudgetUsd, set per run in the Agent SDK query options",
+          "timeout": ""
+        },
+        "inputs": [
+          {
+            "id": "cc050",
+            "name": "input",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc051",
+            "name": "within limit",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc052",
+            "name": "exceeded",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc004",
+        "type": "workflow",
+        "x": 300,
+        "y": 0,
+        "label": "Plan, implement, review",
+        "notes": "Acceptance: one run ends in a reviewed change; Claude Code receives the task and nothing else decides how it works inside.",
+        "config": {
+          "steps": "1. Claude Code plans, implements and reviews (planner, implementer, reviewer agents)\n2. gate: tests pass\n3. human approval\n4. merge"
+        },
+        "inputs": [
+          {
+            "id": "cc008",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc009",
+            "name": "success",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc00a",
+            "name": "failure",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc00b",
+        "type": "gate",
+        "x": 1500,
+        "y": 0,
+        "label": "Tests pass",
+        "notes": "Acceptance: the test command exits 0 before the run goes on to approval.",
+        "config": {
+          "criteria": "The project's test command exits 0; no test is skipped or deleted by the run."
+        },
+        "inputs": [
+          {
+            "id": "cc00f",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc00g",
+            "name": "pass",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc00h",
+            "name": "fail",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc00i",
+        "type": "approval",
+        "x": 1800,
+        "y": 0,
+        "label": "Human approval before merge",
+        "notes": "Acceptance: nothing merges until a person approves the diff.",
+        "config": {
+          "condition": "A person approves the diff."
+        },
+        "inputs": [
+          {
+            "id": "cc00m",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc00n",
+            "name": "approve",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc00o",
+            "name": "reject",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc00p",
+        "type": "vcs",
+        "x": 2100,
+        "y": 0,
+        "label": "Merge to main",
+        "notes": "Acceptance: the merge uses the approved commit; nothing is merged without approval.",
+        "config": {
+          "repository": "the project repository",
+          "isolation": "one worktree per run",
+          "policy": "Merge only after the gate and approval."
+        },
+        "inputs": [
+          {
+            "id": "cc00t",
+            "name": "input",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc00u",
+            "name": "commit",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc00v",
+            "name": "conflict",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "cc00w",
+        "type": "claude_code",
+        "x": 900,
+        "y": 400,
+        "label": "Claude Code",
+        "notes": "Closed source: no internals are modelled. Everything around it uses the documented extension points.",
+        "config": {
+          "version": "2.1.337"
+        },
+        "inputs": [
+          {
+            "id": "cc011",
+            "name": "task",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          },
+          {
+            "id": "cc012",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc013",
+            "name": "skills",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc014",
+            "name": "subagents",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc015",
+            "name": "mcp tools",
+            "type": "reference",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc016",
+            "name": "permissions",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc017",
+            "name": "hooks",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc018",
+            "name": "settings",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc019",
+            "name": "result",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc01a",
+            "name": "hook events",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc01b",
+            "name": "telemetry",
+            "type": "stream",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc01c",
+        "type": "instructions",
+        "x": 300,
+        "y": 300,
+        "label": "Project memory",
+        "notes": "Acceptance: CLAUDE.md holds the build and test commands and the code rules Claude must follow.",
+        "config": {
+          "file": "CLAUDE.md",
+          "files": "# Project\n\nRun the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked.",
+          "loaded": "At session start"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc01f",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc01g",
+        "type": "skill",
+        "x": 300,
+        "y": 450,
+        "label": "Code review",
+        "notes": "Acceptance: the skill gives a checklist-based review of a diff when invoked.",
+        "config": {
+          "name": "code-review",
+          "description": "Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge.",
+          "path": ".claude/skills/code-review",
+          "activation": "When reviewing a diff"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc01j",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc01k",
+        "type": "skill",
+        "x": 300,
+        "y": 600,
+        "label": "Release notes",
+        "notes": "Ships in the own plugin.",
+        "config": {
+          "name": "release-notes",
+          "description": "Write release notes from merged changes. Use when preparing a release.",
+          "path": "plugins/house-rules/skills/release-notes",
+          "activation": "When preparing a release"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc01n",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent",
+        "packageId": "pk-house"
+      },
+      {
+        "id": "cc01o",
+        "type": "worker",
+        "x": 300,
+        "y": 750,
+        "label": "Code reviewer",
+        "notes": "Read-only subagent.",
+        "config": {
+          "role": "Reviews a diff for correctness, security and missing tests. Use proactively after code changes.",
+          "scope": "Read",
+          "model": "sonnet"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc01s",
+            "name": "result",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc01t",
+        "type": "worker",
+        "x": 300,
+        "y": 900,
+        "label": "Researcher",
+        "notes": "Acceptance: reports what the docs say about an API, with sources, and does not edit files.",
+        "config": {
+          "role": "Researches how a library or API behaves and reports what the docs say. Use when a task depends on an unfamiliar API.",
+          "scope": "Read, WebFetch",
+          "model": "haiku"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "cc01x",
+            "name": "result",
+            "type": "artifact",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc01y",
+        "type": "hook",
+        "x": 1500,
+        "y": 300,
+        "label": "Guard destructive Bash",
+        "notes": "Acceptance: rm -rf, sudo and force pushes never reach the shell; the reason is shown to Claude.",
+        "config": {
+          "phase": "PreToolUse",
+          "behavior": "Block rm -rf, sudo and force pushes: exit 2 with a reason on stderr.",
+          "order": "Runs before the permission rules are asked",
+          "matcher": "Bash",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cc023",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc024",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc025",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc026",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc027",
+        "type": "hook",
+        "x": 1500,
+        "y": 450,
+        "label": "Format after edit",
+        "notes": "Ships in the own plugin.",
+        "config": {
+          "phase": "PostToolUse",
+          "behavior": "Run the formatter on the edited file and feed any problem back to Claude as additional context.",
+          "order": "",
+          "matcher": "Edit|Write",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cc02c",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc02d",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02e",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02f",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent",
+        "packageId": "pk-house"
+      },
+      {
+        "id": "cc02g",
+        "type": "hook",
+        "x": 1500,
+        "y": 600,
+        "label": "Tests before stop",
+        "notes": "Acceptance: Claude cannot finish a turn while the tests fail; the failures are fed back.",
+        "config": {
+          "phase": "Stop",
+          "behavior": "Run the test command; exit 2 with the failures on stderr so Claude keeps working.",
+          "order": "",
+          "matcher": "",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cc02l",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc02m",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02n",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02o",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc02p",
+        "type": "hook",
+        "x": 1500,
+        "y": 750,
+        "label": "Load project context",
+        "notes": "Acceptance: a new or resumed session starts with the open issue summary in context.",
+        "config": {
+          "phase": "SessionStart",
+          "behavior": "Print the open issue summary as additional context for the session.",
+          "order": "",
+          "matcher": "startup|resume",
+          "handler": "command",
+          "target": ""
+        },
+        "inputs": [
+          {
+            "id": "cc02u",
+            "name": "input",
+            "type": "event",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc02v",
+            "name": "continue",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02w",
+            "name": "modify",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc02x",
+            "name": "block",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc02y",
+        "type": "mcp",
+        "x": 300,
+        "y": 1050,
+        "label": "Docs server",
+        "notes": "EXAMPLE URL; not a real server.",
+        "config": {
+          "server": "https://mcp.example.com/docs",
+          "capabilities": "Search and read the project documentation"
+        },
+        "inputs": [
+          {
+            "id": "cc032",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc033",
+            "name": "response",
+            "type": "reference",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc034",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc035",
+        "type": "mcp_gateway",
+        "x": 0,
+        "y": 1050,
+        "label": "MCP gateway",
+        "notes": "Acceptance: only listed MCP tools are forwarded; denied calls return an error and are not run.",
+        "config": {
+          "servers": "docs",
+          "auth": "Per-run token from the credential broker",
+          "policy": "Read-only tools only"
+        },
+        "inputs": [
+          {
+            "id": "cc03a",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc03b",
+            "name": "forwarded",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc03c",
+            "name": "denied",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc03d",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cc03e",
+        "type": "policy",
+        "x": 600,
+        "y": 150,
+        "label": "Permission rules",
+        "notes": "Evaluated deny, then ask, then allow.",
+        "config": {
+          "rules": "deny:Read(./.env)\ndeny:Read(./secrets/**)\nask:Bash(git push *)\nallow:Bash(pnpm test *)"
+        },
+        "inputs": [
+          {
+            "id": "cc03i",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc03j",
+            "name": "allow",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc03k",
+            "name": "deny",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "cc03l",
+        "type": "sandbox",
+        "x": 1200,
+        "y": 750,
+        "label": "Built-in sandbox",
+        "notes": "Acceptance: shell commands run with the sandbox enabled and limited filesystem and network access.",
+        "config": {
+          "environment": "Claude Code built-in sandbox (sandbox.enabled)",
+          "limits": "Shell commands only; network limited to the allowlist"
+        },
+        "inputs": [
+          {
+            "id": "cc03p",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc03q",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc03r",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cc03s",
+        "type": "egress_proxy",
+        "x": 1200,
+        "y": 900,
+        "label": "Network allowlist",
+        "notes": "Acceptance: only the listed hosts are reachable from sandboxed commands.",
+        "config": {
+          "allowlist": "api.github.com, registry.npmjs.org",
+          "credentials": "Injected by the gateway; never in the repository",
+          "enforcement": "Deny by default"
+        },
+        "inputs": [
+          {
+            "id": "cc03w",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc03x",
+            "name": "allowed",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc03y",
+            "name": "blocked",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cc03z",
+        "type": "model_gateway",
+        "x": 300,
+        "y": 1200,
+        "label": "Model gateway",
+        "notes": "EXAMPLE URL. Becomes ANTHROPIC_BASE_URL in settings env; credentials are never written.",
+        "config": {
+          "routing": "https://llm-gateway.example.com",
+          "fallbacks": "",
+          "cache": "",
+          "criteria": "All model traffic goes through the company gateway"
+        },
+        "inputs": [
+          {
+            "id": "cc044",
+            "name": "messages",
+            "type": "message",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc045",
+            "name": "response",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc046",
+            "name": "fallback",
+            "type": "message",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc047",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cc048",
+        "type": "trace",
+        "x": 1500,
+        "y": 1050,
+        "label": "OpenTelemetry",
+        "notes": "Acceptance: telemetry from the session is exported to the configured collector through OTel environment variables set by the controller.",
+        "config": {
+          "sink": "http://otel-collector.example.com:4318",
+          "redaction": "No prompts or tool content",
+          "conventions": "OTLP over http/protobuf"
+        },
+        "inputs": [
+          {
+            "id": "cc04b",
+            "name": "event",
+            "type": "stream",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc04c",
+            "name": "trace",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "cc04d",
+        "type": "scenario",
+        "x": 2100,
+        "y": 300,
+        "label": "Fix a failing test",
+        "notes": "Acceptance: Claude Code turns a failing test into a passing one without touching the test itself.",
+        "config": {
+          "dataset": "A repository with one failing unit test"
+        },
+        "inputs": [
+          {
+            "id": "cc04h",
+            "name": "input",
+            "type": "text",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc04i",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc04j",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      },
+      {
+        "id": "cc04k",
+        "type": "grader",
+        "x": 2100,
+        "y": 450,
+        "label": "Diff grader",
+        "notes": "Acceptance: scores the resulting diff against the scenario and records pass or fail.",
+        "config": {
+          "rubric": "Only the failing test's subject changed; tests still pass",
+          "mode": "deterministic",
+          "sampling": "every run"
+        },
+        "inputs": [
+          {
+            "id": "cc04o",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cc04p",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "cc04q",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "cc04r",
+        "from": {
+          "node": "cc001",
+          "port": "cc003"
+        },
+        "to": {
+          "node": "cc04z",
+          "port": "cc050"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc04s",
+        "from": {
+          "node": "cc004",
+          "port": "cc009"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc011"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc04t",
+        "from": {
+          "node": "cc00w",
+          "port": "cc019"
+        },
+        "to": {
+          "node": "cc00b",
+          "port": "cc00f"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc04u",
+        "from": {
+          "node": "cc00b",
+          "port": "cc00g"
+        },
+        "to": {
+          "node": "cc00i",
+          "port": "cc00m"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc04v",
+        "from": {
+          "node": "cc00i",
+          "port": "cc00n"
+        },
+        "to": {
+          "node": "cc00p",
+          "port": "cc00t"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc04w",
+        "from": {
+          "node": "cc01c",
+          "port": "cc01f"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc012"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc04x",
+        "from": {
+          "node": "cc01g",
+          "port": "cc01j"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc013"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc04y",
+        "from": {
+          "node": "cc01k",
+          "port": "cc01n"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc013"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc04z",
+        "from": {
+          "node": "cc01o",
+          "port": "cc01s"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc014"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc050",
+        "from": {
+          "node": "cc01t",
+          "port": "cc01x"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc014"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc051",
+        "from": {
+          "node": "cc02y",
+          "port": "cc033"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc015"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc052",
+        "from": {
+          "node": "cc03e",
+          "port": "cc03j"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc016"
+        },
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "id": "cc053",
+        "from": {
+          "node": "cc00w",
+          "port": "cc01a"
+        },
+        "to": {
+          "node": "cc01y",
+          "port": "cc023"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc054",
+        "from": {
+          "node": "cc00w",
+          "port": "cc01a"
+        },
+        "to": {
+          "node": "cc027",
+          "port": "cc02c"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc055",
+        "from": {
+          "node": "cc00w",
+          "port": "cc01a"
+        },
+        "to": {
+          "node": "cc02g",
+          "port": "cc02l"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc056",
+        "from": {
+          "node": "cc00w",
+          "port": "cc01a"
+        },
+        "to": {
+          "node": "cc02p",
+          "port": "cc02u"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc057",
+        "from": {
+          "node": "cc01y",
+          "port": "cc026"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc017"
+        },
+        "kind": "control",
+        "label": "exit 2 denies the tool call"
+      },
+      {
+        "id": "cc058",
+        "from": {
+          "node": "cc027",
+          "port": "cc02e"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc017"
+        },
+        "kind": "control",
+        "label": "additional context"
+      },
+      {
+        "id": "cc059",
+        "from": {
+          "node": "cc02g",
+          "port": "cc02o"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc017"
+        },
+        "kind": "control",
+        "label": "keeps Claude working"
+      },
+      {
+        "id": "cc05a",
+        "from": {
+          "node": "cc02p",
+          "port": "cc02w"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc017"
+        },
+        "kind": "control",
+        "label": "additional context"
+      },
+      {
+        "id": "cc05b",
+        "from": {
+          "node": "cc03l",
+          "port": "cc03q"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc018"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc05c",
+        "from": {
+          "node": "cc03s",
+          "port": "cc03x"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc018"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc05d",
+        "from": {
+          "node": "cc03z",
+          "port": "cc045"
+        },
+        "to": {
+          "node": "cc00w",
+          "port": "cc018"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc05e",
+        "from": {
+          "node": "cc00w",
+          "port": "cc01b"
+        },
+        "to": {
+          "node": "cc048",
+          "port": "cc04b"
+        },
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "id": "cc05f",
+        "from": {
+          "node": "cc035",
+          "port": "cc03b"
+        },
+        "to": {
+          "node": "cc02y",
+          "port": "cc032"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "cc0zz",
+        "from": {
+          "node": "cc04z",
+          "port": "cc051"
+        },
+        "to": {
+          "node": "cc004",
+          "port": "cc008"
+        },
+        "kind": "flow",
+        "label": ""
+      }
+    ],
+    "relations": [
+      {
+        "id": "cc-r0",
+        "from": "cc03e",
+        "to": "cc00w",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "cc-r1",
+        "from": "cc03l",
+        "to": "cc00w",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "cc-r2",
+        "from": "cc03s",
+        "to": "cc03l",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "cc-r3",
+        "from": "cc048",
+        "to": "cc00w",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "cc-r4",
+        "from": "cc04k",
+        "to": "cc00w",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "cc-r5",
+        "from": "cc04d",
+        "to": "cc00w",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "cc-r6",
+        "from": "cc004",
+        "to": "cc00w",
+        "kind": "delegates",
+        "label": ""
+      }
+    ],
+    "layers": [],
+    "view": {
+      "x": 90,
+      "y": 90,
+      "zoom": 1
+    },
+    "needs": [],
+    "shared": []
+  },
+  "subgraphs": [],
+  "components": [],
+  "schemas": {},
+  "profiles": [],
+  "packages": [
+    {
+      "id": "pk-house",
+      "name": "House rules",
+      "origin": "own",
+      "source": "local",
+      "spec": "./plugins/house-rules",
+      "scope": "project",
+      "notes": "Own plugin: the release-notes skill and the format-after-edit hook. Scaffolded under plugins/house-rules and listed in the local marketplace."
+    },
+    {
+      "id": "pk-lint",
+      "name": "Example lint tools",
+      "origin": "third-party",
+      "source": "marketplace",
+      "spec": "example-lint@example-marketplace",
+      "marketplace": "github:example-org/example-marketplace@v1.2.0",
+      "scope": "project",
+      "notes": "EXAMPLE plugin and marketplace names for this sample design; they are not real. Replace them with a plugin you have reviewed. The marketplace ref is pinned to a tag."
+    }
+  ],
+  "target": {
+    "runtime": "claude-code",
+    "version": "2.1.337",
+    "control": "sdk"
+  },
+  "agents": [
+    {
+      "id": "ag-plan",
+      "name": "Planner",
+      "role": "Reads the issue and writes the plan",
+      "graphId": "root",
+      "notes": "Read-only.",
+      "control": "sdk",
+      "model": "opus",
+      "tools": ["Read"],
+      "packages": ["pk-house", "pk-lint"]
+    },
+    {
+      "id": "ag-impl",
+      "name": "Implementer",
+      "role": "Changes code and writes tests",
+      "graphId": "root",
+      "notes": "Bash runs inside the built-in sandbox.",
+      "control": "sdk",
+      "model": "sonnet",
+      "tools": ["Read", "Edit", "Write", "Bash"],
+      "packages": ["pk-house", "pk-lint"]
+    },
+    {
+      "id": "ag-rev",
+      "name": "Reviewer",
+      "role": "Reviews the diff against the plan",
+      "graphId": "root",
+      "notes": "Read-only.",
+      "control": "sdk",
+      "model": "sonnet",
+      "tools": ["Read"],
+      "packages": ["pk-house", "pk-lint"]
+    }
+  ]
+}

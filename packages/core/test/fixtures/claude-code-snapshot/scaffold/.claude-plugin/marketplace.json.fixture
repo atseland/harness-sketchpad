@@ -1,0 +1,12 @@
+{
+  "name": "local-plugins",
+  "owner": {
+    "name": "Claude Code project harness"
+  },
+  "plugins": [
+    {
+      "name": "house-rules",
+      "source": "./plugins/house-rules"
+    }
+  ]
+}

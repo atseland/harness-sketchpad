@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "docs-server": {
+      "type": "http",
+      "url": "https://mcp.example.com/docs"
+    }
+  }
+}

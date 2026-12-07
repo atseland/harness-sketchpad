@@ -1,0 +1,2183 @@
+[
+  {
+    "name": "Minimal agent loop",
+    "description": "The core agent loop with model, context, tools and termination.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 150,
+        "label": "User request"
+      },
+      {
+        "type": "context",
+        "x": 280,
+        "y": 0,
+        "label": "Context builder"
+      },
+      {
+        "type": "prompt",
+        "x": 0,
+        "y": -50,
+        "label": "Instructions"
+      },
+      {
+        "type": "agent",
+        "x": 280,
+        "y": 200,
+        "label": "Agent loop"
+      },
+      {
+        "type": "model",
+        "x": 570,
+        "y": 0,
+        "label": "Reasoning model"
+      },
+      {
+        "type": "tool",
+        "x": 570,
+        "y": 220,
+        "label": "Tool executor"
+      },
+      {
+        "type": "output",
+        "x": 850,
+        "y": 200,
+        "label": "Final response"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 3,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 1,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 3,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "control",
+        "label": "Inference"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 1,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Deterministic orchestration",
+    "description": "Route tasks to workflows or agents, delegate, validate and escalate.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 190
+      },
+      {
+        "type": "router",
+        "x": 270,
+        "y": 190
+      },
+      {
+        "type": "workflow",
+        "x": 540,
+        "y": 0,
+        "label": "Deterministic routine"
+      },
+      {
+        "type": "orchestrator",
+        "x": 540,
+        "y": 220,
+        "label": "Task orchestration"
+      },
+      {
+        "type": "agent",
+        "x": 540,
+        "y": 440,
+        "label": "Deep agent"
+      },
+      {
+        "type": "planner",
+        "x": 820,
+        "y": 160,
+        "label": "Lead model",
+        "config": {
+          "strategy": "Decompose into bounded tasks"
+        }
+      },
+      {
+        "type": "worker",
+        "x": 1100,
+        "y": 160,
+        "label": "Worker model"
+      },
+      {
+        "type": "gate",
+        "x": 1380,
+        "y": 160,
+        "label": "Acceptance gate"
+      },
+      {
+        "type": "critic",
+        "x": 1380,
+        "y": 400,
+        "label": "Escalation reviewer"
+      },
+      {
+        "type": "output",
+        "x": 1660,
+        "y": 160,
+        "label": "Verified result"
+      },
+      {
+        "type": "state",
+        "x": 820,
+        "y": 430,
+        "label": "Durable state"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 1,
+        "to": 3,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 2,
+        "to": 4,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 6,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 7,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 1,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 10,
+        "kind": "control",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Context engineering",
+    "description": "Explicit context assembly, retrieval, memory and compaction.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 180
+      },
+      {
+        "type": "prompt",
+        "x": 0,
+        "y": -50,
+        "label": "System instructions"
+      },
+      {
+        "type": "skill",
+        "x": 0,
+        "y": 350,
+        "label": "Active skills"
+      },
+      {
+        "type": "retrieval",
+        "x": 280,
+        "y": -50,
+        "label": "Relevant knowledge"
+      },
+      {
+        "type": "memory",
+        "x": 280,
+        "y": 350,
+        "label": "Persistent memory"
+      },
+      {
+        "type": "context",
+        "x": 560,
+        "y": 180,
+        "label": "Context assembly"
+      },
+      {
+        "type": "compaction",
+        "x": 840,
+        "y": 180,
+        "label": "Context hygiene"
+      },
+      {
+        "type": "model",
+        "x": 1120,
+        "y": 180,
+        "label": "LLM"
+      },
+      {
+        "type": "state",
+        "x": 1120,
+        "y": 420,
+        "label": "Session state"
+      },
+      {
+        "type": "output",
+        "x": 1400,
+        "y": 180
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 8,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 5,
+        "kind": "feedback",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Durable agent with human-in-the-loop",
+    "description": "Persist run state, pause for approval, resume safely, and quarantine terminal failures.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 160
+      },
+      {
+        "type": "run_manager",
+        "x": 280,
+        "y": 160
+      },
+      {
+        "type": "agent",
+        "x": 560,
+        "y": 160
+      },
+      {
+        "type": "checkpoint",
+        "x": 560,
+        "y": -90
+      },
+      {
+        "type": "approval",
+        "x": 840,
+        "y": 160
+      },
+      {
+        "type": "wait",
+        "x": 1120,
+        "y": -90
+      },
+      {
+        "type": "idempotency",
+        "x": 1120,
+        "y": 160
+      },
+      {
+        "type": "tool_dispatch",
+        "x": 1400,
+        "y": 160
+      },
+      {
+        "type": "error_handler",
+        "x": 1400,
+        "y": 420
+      },
+      {
+        "type": "dead_letter",
+        "x": 1680,
+        "y": 420
+      },
+      {
+        "type": "output",
+        "x": 1680,
+        "y": 160
+      },
+      {
+        "type": "state",
+        "x": 280,
+        "y": -90
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 3,
+        "kind": "control",
+        "label": "Before side effect"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 1,
+        "to": 11,
+        "kind": "control",
+        "label": "Record rejection"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "control",
+        "label": "Suspend if pending"
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 4,
+        "kind": "feedback",
+        "label": "Resume approval"
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 1,
+        "to": 10,
+        "kind": "data",
+        "label": "Reuse existing result"
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 2,
+        "kind": "feedback",
+        "label": "Tool result"
+      },
+      {
+        "from": 7,
+        "port": 2,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 2,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 1,
+        "to": 10,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 2,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 11,
+        "kind": "data",
+        "label": "Persist snapshot"
+      },
+      {
+        "from": 11,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": "Restore state"
+      }
+    ]
+  },
+  {
+    "name": "Policy-driven model and tool execution",
+    "description": "Explicit context boundary, model fallback, schema validation and secure tool invocation.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 150
+      },
+      {
+        "type": "guardrail",
+        "x": 280,
+        "y": 150,
+        "label": "Input trust boundary"
+      },
+      {
+        "type": "context_isolation",
+        "x": 560,
+        "y": -100
+      },
+      {
+        "type": "context_filter",
+        "x": 840,
+        "y": -100
+      },
+      {
+        "type": "context",
+        "x": 1120,
+        "y": -100
+      },
+      {
+        "type": "agent",
+        "x": 560,
+        "y": 150
+      },
+      {
+        "type": "model_gateway",
+        "x": 840,
+        "y": 150
+      },
+      {
+        "type": "structured_output",
+        "x": 1120,
+        "y": 150
+      },
+      {
+        "type": "schema",
+        "x": 1400,
+        "y": 150
+      },
+      {
+        "type": "policy",
+        "x": 1680,
+        "y": 150
+      },
+      {
+        "type": "tool_registry",
+        "x": 840,
+        "y": 420
+      },
+      {
+        "type": "tool_dispatch",
+        "x": 1960,
+        "y": 150
+      },
+      {
+        "type": "secret",
+        "x": 1680,
+        "y": -100
+      },
+      {
+        "type": "rate_limit",
+        "x": 1960,
+        "y": -100
+      },
+      {
+        "type": "error_handler",
+        "x": 1400,
+        "y": 420
+      },
+      {
+        "type": "output",
+        "x": 2240,
+        "y": 150
+      },
+      {
+        "type": "audit",
+        "x": 2240,
+        "y": 420
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 6,
+        "kind": "control",
+        "label": "Inference"
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 1,
+        "to": 6,
+        "kind": "feedback",
+        "label": "Retry fallback"
+      },
+      {
+        "from": 6,
+        "port": 2,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 11,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 9,
+        "port": 1,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": "Available tools"
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 11,
+        "kind": "data",
+        "label": "Tool definitions"
+      },
+      {
+        "from": 12,
+        "port": 0,
+        "to": 11,
+        "kind": "control",
+        "label": "Scoped credential"
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 12,
+        "kind": "control",
+        "label": "Authorize credentials"
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 13,
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "from": 13,
+        "port": 0,
+        "to": 11,
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "from": 13,
+        "port": 1,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 13,
+        "port": 2,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 11,
+        "port": 0,
+        "to": 5,
+        "kind": "feedback",
+        "label": "Tool result"
+      },
+      {
+        "from": 11,
+        "port": 2,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 1,
+        "to": 15,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 2,
+        "to": 14,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 11,
+        "port": 0,
+        "to": 16,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 9,
+        "port": 1,
+        "to": 16,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 14,
+        "port": 0,
+        "to": 5,
+        "kind": "feedback",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Long-running coding agent",
+    "description": "An initializer sets up a feature list, progress log and git; each later session resets context, builds one feature, verifies it in a browser and commits.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 200,
+        "label": "Feature request"
+      },
+      {
+        "type": "agent",
+        "x": 280,
+        "y": 60,
+        "label": "Initializer agent",
+        "config": {
+          "termination": "Feature list, init script and first commit exist",
+          "iterations": "20"
+        }
+      },
+      {
+        "type": "task_list",
+        "x": 560,
+        "y": 0,
+        "label": "Feature list",
+        "config": {
+          "format": "feature_list.json",
+          "mutable": "passes",
+          "source": "Initializer agent"
+        }
+      },
+      {
+        "type": "vcs",
+        "x": 560,
+        "y": 330,
+        "label": "Git repository",
+        "config": {
+          "isolation": "One branch per session",
+          "policy": "Commit after each verified feature"
+        }
+      },
+      {
+        "type": "artifact",
+        "x": 560,
+        "y": 520,
+        "label": "Progress log",
+        "config": {
+          "storage": "progress.txt in the repository"
+        }
+      },
+      {
+        "type": "context_reset",
+        "x": 840,
+        "y": 200,
+        "label": "Session start",
+        "config": {
+          "handoff": "Progress log, git log, next failing feature",
+          "when": "Every session"
+        }
+      },
+      {
+        "type": "instructions",
+        "x": 840,
+        "y": -60,
+        "label": "AGENTS.md",
+        "config": {
+          "files": "AGENTS.md at the repository root",
+          "loaded": "Every session"
+        }
+      },
+      {
+        "type": "agent",
+        "x": 1120,
+        "y": 200,
+        "label": "Coding agent",
+        "config": {
+          "termination": "One feature verified and committed",
+          "iterations": "200"
+        }
+      },
+      {
+        "type": "sandbox",
+        "x": 1400,
+        "y": 380,
+        "label": "Dev sandbox",
+        "config": {
+          "environment": "Container with init.sh"
+        }
+      },
+      {
+        "type": "browser",
+        "x": 1400,
+        "y": 60,
+        "label": "Browser checks",
+        "config": {
+          "driver": "Playwright"
+        }
+      },
+      {
+        "type": "output",
+        "x": 1680,
+        "y": 200,
+        "label": "Finished application"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 1,
+        "to": 2,
+        "kind": "flow",
+        "label": "creates"
+      },
+      {
+        "from": 1,
+        "port": 1,
+        "to": 3,
+        "kind": "flow",
+        "label": "first commit"
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": "git log"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": "progress"
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 7,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": "verify"
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 7,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 2,
+        "kind": "flow",
+        "label": "mark passing"
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 3,
+        "kind": "flow",
+        "label": "commit"
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 4,
+        "kind": "flow",
+        "label": "update log"
+      },
+      {
+        "from": 2,
+        "port": 1,
+        "to": 10,
+        "kind": "flow",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Planner, generator and evaluator",
+    "description": "A planner expands a short prompt into a spec, a generator builds it, and a separate skeptical evaluator tests the running app against explicit criteria.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 160,
+        "label": "Short prompt"
+      },
+      {
+        "type": "planner",
+        "x": 280,
+        "y": 160,
+        "label": "Planner",
+        "config": {
+          "strategy": "Expand the prompt into a product spec"
+        }
+      },
+      {
+        "type": "artifact",
+        "x": 560,
+        "y": 0,
+        "label": "Product spec"
+      },
+      {
+        "type": "worker",
+        "x": 840,
+        "y": 160,
+        "label": "Generator",
+        "config": {
+          "role": "Build the next feature from the spec"
+        }
+      },
+      {
+        "type": "sandbox",
+        "x": 1120,
+        "y": 380,
+        "label": "App runtime"
+      },
+      {
+        "type": "browser",
+        "x": 1400,
+        "y": 380,
+        "label": "Browser (Playwright)",
+        "config": {
+          "driver": "Playwright MCP"
+        }
+      },
+      {
+        "type": "grader",
+        "x": 1400,
+        "y": -40,
+        "label": "Grading criteria",
+        "config": {
+          "rubric": "Design quality, originality, craft, functionality",
+          "mode": "Offline"
+        }
+      },
+      {
+        "type": "critic",
+        "x": 1680,
+        "y": 160,
+        "label": "Skeptical evaluator",
+        "config": {
+          "rubric": "Tuned to be skeptical; scores against the criteria"
+        }
+      },
+      {
+        "type": "context_reset",
+        "x": 1120,
+        "y": 0,
+        "label": "Context reset + handoff",
+        "config": {
+          "handoff": "Spec, evaluator feedback, current state"
+        }
+      },
+      {
+        "type": "output",
+        "x": 1960,
+        "y": 160,
+        "label": "Shipped app"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": "spec"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "flow",
+        "label": "run"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": "serve"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": "criteria"
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 8,
+        "kind": "flow",
+        "label": "feedback"
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Self-improving harness (Harness²-style)",
+    "description": "Propose–probe–compose on each task, plus a reflector that keeps adopted harnesses and evidence-backed lessons in a library. Edits are recorded outside the agent's reach.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 200,
+        "label": "Task"
+      },
+      {
+        "type": "profile",
+        "x": 0,
+        "y": 0,
+        "label": "Current harness",
+        "config": {
+          "configuration": "System prompt, guardrails, memory, tool guidance, subagents, skills, scripts, plugins"
+        }
+      },
+      {
+        "type": "agent",
+        "x": 280,
+        "y": 200,
+        "label": "Executor (reference run)",
+        "config": {
+          "termination": "Deliverable produced or turn limit",
+          "iterations": "200"
+        }
+      },
+      {
+        "type": "harness_library",
+        "x": 280,
+        "y": 460,
+        "label": "Harness library"
+      },
+      {
+        "type": "harness_editor",
+        "x": 560,
+        "y": 60,
+        "label": "Invariant editor",
+        "config": {
+          "targets": "Planning, tool use, context, delegation"
+        }
+      },
+      {
+        "type": "harness_editor",
+        "x": 560,
+        "y": 320,
+        "label": "Domain editor"
+      },
+      {
+        "type": "probe",
+        "x": 840,
+        "y": 200,
+        "label": "Probe runs",
+        "config": {
+          "matched": "Same task, model and environment"
+        }
+      },
+      {
+        "type": "sandbox",
+        "x": 840,
+        "y": 460,
+        "label": "Fresh container per rollout"
+      },
+      {
+        "type": "agent",
+        "x": 1120,
+        "y": 200,
+        "label": "Composer",
+        "config": {
+          "termination": "Composed harness or keep current",
+          "iterations": "20"
+        }
+      },
+      {
+        "type": "change_record",
+        "x": 1120,
+        "y": 460,
+        "label": "Harness change record"
+      },
+      {
+        "type": "critic",
+        "x": 1400,
+        "y": 200,
+        "label": "Selector",
+        "config": {
+          "rubric": "Pick one deliverable without seeing its harness"
+        }
+      },
+      {
+        "type": "agent",
+        "x": 1680,
+        "y": 380,
+        "label": "Experience reflector",
+        "config": {
+          "termination": "Lessons supported by execution contrasts",
+          "iterations": "20"
+        }
+      },
+      {
+        "type": "output",
+        "x": 1680,
+        "y": 120,
+        "label": "Deliverable"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 2,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "data",
+        "label": "harness"
+      },
+      {
+        "from": 2,
+        "port": 1,
+        "to": 4,
+        "kind": "flow",
+        "label": "reference"
+      },
+      {
+        "from": 2,
+        "port": 1,
+        "to": 5,
+        "kind": "flow",
+        "label": "reference"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "data",
+        "label": "library"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": "library"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "control",
+        "label": "rollout"
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 6,
+        "kind": "data",
+        "label": "trajectory"
+      },
+      {
+        "from": 6,
+        "port": 1,
+        "to": 8,
+        "kind": "data",
+        "label": "evidence"
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 9,
+        "kind": "data",
+        "label": "material changes"
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 10,
+        "kind": "flow",
+        "label": "composed harnesses"
+      },
+      {
+        "from": 10,
+        "port": 1,
+        "to": 8,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 12,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 11,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 11,
+        "port": 1,
+        "to": 3,
+        "kind": "flow",
+        "label": "harness + EXPERIENCE.md"
+      }
+    ]
+  },
+  {
+    "name": "Secure execution platform",
+    "description": "Tool calls pass allow / ask / deny rules, run in pooled microVMs with snapshots, and reach the network only through an egress proxy that injects short-lived credentials.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 200,
+        "label": "Task"
+      },
+      {
+        "type": "agent",
+        "x": 280,
+        "y": 200,
+        "label": "Agent loop",
+        "config": {
+          "termination": "Task done or budget exceeded",
+          "iterations": "50"
+        }
+      },
+      {
+        "type": "policy",
+        "x": 560,
+        "y": 0,
+        "label": "Permission rules",
+        "config": {
+          "rules": "allow / ask / deny per tool and path"
+        }
+      },
+      {
+        "type": "approval",
+        "x": 840,
+        "y": -60,
+        "label": "Ask the user"
+      },
+      {
+        "type": "tool_dispatch",
+        "x": 840,
+        "y": 200,
+        "label": "Tool dispatch"
+      },
+      {
+        "type": "provision",
+        "x": 1120,
+        "y": 460,
+        "label": "Sandbox pool",
+        "config": {
+          "strategy": "Warm pool of microVMs"
+        }
+      },
+      {
+        "type": "sandbox",
+        "x": 1120,
+        "y": 200,
+        "label": "MicroVM sandbox",
+        "config": {
+          "environment": "Firecracker microVM",
+          "limits": "No direct internet route"
+        }
+      },
+      {
+        "type": "snapshot",
+        "x": 1400,
+        "y": 460,
+        "label": "Snapshot / resume",
+        "config": {
+          "captured": "Filesystem and process state"
+        }
+      },
+      {
+        "type": "egress_proxy",
+        "x": 1400,
+        "y": 120,
+        "label": "Egress proxy",
+        "config": {
+          "allowlist": "Package registries, approved APIs",
+          "enforcement": "Outside the guest VM"
+        }
+      },
+      {
+        "type": "credential_broker",
+        "x": 1400,
+        "y": -80,
+        "label": "Credential broker",
+        "config": {
+          "lifetime": "Minutes, one audience per request"
+        }
+      },
+      {
+        "type": "api",
+        "x": 1680,
+        "y": 120,
+        "label": "External APIs"
+      },
+      {
+        "type": "audit",
+        "x": 1680,
+        "y": 360,
+        "label": "Audit log"
+      },
+      {
+        "type": "output",
+        "x": 560,
+        "y": 400,
+        "label": "Result"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "flow",
+        "label": "authorize"
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 4,
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 1,
+        "to": 3,
+        "kind": "flow",
+        "label": "ask"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "control",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 1,
+        "to": 1,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 4,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": "lease VM"
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 4,
+        "kind": "data",
+        "label": "execution result"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 1,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "flow",
+        "label": "checkpoint"
+      },
+      {
+        "from": 7,
+        "port": 1,
+        "to": 6,
+        "kind": "flow",
+        "label": "resume"
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 8,
+        "kind": "flow",
+        "label": "outbound request"
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 8,
+        "kind": "data",
+        "label": "inject credentials"
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 10,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 10,
+        "port": 0,
+        "to": 6,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 6,
+        "kind": "feedback",
+        "label": "denied"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 11,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 11,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 1,
+        "to": 12,
+        "kind": "flow",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Enterprise agent gateway",
+    "description": "Identity flows through token exchange; agents and MCP servers are reached only through gateways that resolve them from a registry, and every hop is traced.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 200,
+        "label": "Request"
+      },
+      {
+        "type": "identity",
+        "x": 280,
+        "y": 200,
+        "label": "User identity",
+        "config": {
+          "scope": "Signed-in user"
+        }
+      },
+      {
+        "type": "credential_broker",
+        "x": 560,
+        "y": -40,
+        "label": "Token exchange",
+        "config": {
+          "exchange": "Delegated, narrowed per hop"
+        }
+      },
+      {
+        "type": "agent",
+        "x": 560,
+        "y": 200,
+        "label": "Orchestrating agent",
+        "config": {
+          "termination": "Answer delivered or escalated",
+          "iterations": "30"
+        }
+      },
+      {
+        "type": "registry",
+        "x": 840,
+        "y": -60,
+        "label": "Agent & MCP registry"
+      },
+      {
+        "type": "agent_gateway",
+        "x": 1120,
+        "y": 40,
+        "label": "Agent gateway (A2A)"
+      },
+      {
+        "type": "mcp_gateway",
+        "x": 1120,
+        "y": 360,
+        "label": "MCP gateway"
+      },
+      {
+        "type": "model_gateway",
+        "x": 840,
+        "y": 520,
+        "label": "Model gateway"
+      },
+      {
+        "type": "external_agent",
+        "x": 1400,
+        "y": 40,
+        "label": "Partner agent"
+      },
+      {
+        "type": "mcp",
+        "x": 1400,
+        "y": 360,
+        "label": "MCP servers"
+      },
+      {
+        "type": "trace",
+        "x": 1400,
+        "y": 600,
+        "label": "OpenTelemetry traces",
+        "config": {
+          "conventions": "OpenTelemetry GenAI: invoke_agent, execute_tool, chat"
+        }
+      },
+      {
+        "type": "output",
+        "x": 840,
+        "y": 240,
+        "label": "Response"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 3,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 0,
+        "to": 2,
+        "kind": "data",
+        "label": "subject token"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 5,
+        "kind": "flow",
+        "label": "delegate"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 6,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 6,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 6,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 3,
+        "kind": "feedback",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 9,
+        "port": 0,
+        "to": 3,
+        "kind": "feedback",
+        "label": "tool results"
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 7,
+        "kind": "control",
+        "label": "Inference"
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 10,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 10,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 10,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 1,
+        "to": 11,
+        "kind": "flow",
+        "label": ""
+      }
+    ]
+  },
+  {
+    "name": "Eval flywheel",
+    "description": "Sampled production traces are judged online, reviewed by people, and turned into regression cases that gate the next harness release.",
+    "nodes": [
+      {
+        "type": "trigger",
+        "x": 0,
+        "y": 160,
+        "label": "Production traffic"
+      },
+      {
+        "type": "agent",
+        "x": 280,
+        "y": 160,
+        "label": "Agent in production",
+        "config": {
+          "termination": "Task done",
+          "iterations": "30"
+        }
+      },
+      {
+        "type": "trace",
+        "x": 560,
+        "y": 160,
+        "label": "Production traces",
+        "config": {
+          "conventions": "OpenTelemetry GenAI"
+        }
+      },
+      {
+        "type": "grader",
+        "x": 840,
+        "y": 160,
+        "label": "Online judge",
+        "config": {
+          "mode": "Online",
+          "sampling": "10% of traces",
+          "rubric": "Task success, safety, tone"
+        }
+      },
+      {
+        "type": "review_queue",
+        "x": 1120,
+        "y": 160,
+        "label": "Human review",
+        "config": {
+          "calibration": "Judge agrees with reviewers ≥ 80%"
+        }
+      },
+      {
+        "type": "dataset",
+        "x": 1400,
+        "y": 160,
+        "label": "Regression dataset",
+        "config": {
+          "source": "Failing production traces"
+        }
+      },
+      {
+        "type": "profile",
+        "x": 1400,
+        "y": 420,
+        "label": "Candidate harness"
+      },
+      {
+        "type": "experiment",
+        "x": 1680,
+        "y": 280,
+        "label": "Offline experiment"
+      },
+      {
+        "type": "gate",
+        "x": 1960,
+        "y": 280,
+        "label": "Release gate",
+        "config": {
+          "criteria": "No regressions on the dataset"
+        }
+      },
+      {
+        "type": "output",
+        "x": 2240,
+        "y": 280,
+        "label": "Release"
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "port": 0,
+        "to": 1,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 1,
+        "port": 1,
+        "to": 2,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 2,
+        "port": 0,
+        "to": 3,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 3,
+        "port": 0,
+        "to": 4,
+        "kind": "flow",
+        "label": "flagged"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 3,
+        "kind": "feedback",
+        "label": "calibrate"
+      },
+      {
+        "from": 4,
+        "port": 0,
+        "to": 5,
+        "kind": "data",
+        "label": "new cases"
+      },
+      {
+        "from": 5,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 6,
+        "port": 0,
+        "to": 7,
+        "kind": "data",
+        "label": ""
+      },
+      {
+        "from": 7,
+        "port": 0,
+        "to": 8,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 0,
+        "to": 9,
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "from": 8,
+        "port": 1,
+        "to": 6,
+        "kind": "feedback",
+        "label": "iterate"
+      }
+    ]
+  },
+  {
+    "name": "Blank canvas",
+    "description": "Start from scratch.",
+    "nodes": [],
+    "edges": []
+  }
+]

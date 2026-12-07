@@ -1,0 +1,548 @@
+{
+  "key": "freehand",
+  "name": "Freehand",
+  "subtitle": "One loop · bash only · model-owned context · meters",
+  "mark": "FH",
+  "repo": "https://github.com/microsoft/FreeHand",
+  "revision": "1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d",
+  "reviewed": "2026-12-07",
+  "summary": "Minimal harness from Microsoft Research (arXiv 2612.02442): a ~200-word prompt, one bash tool whose timeout the model chooses, the conversation as a file the model may edit, and a status line after every turn. Presets such as fixed timeouts and threshold compaction are left out so the model decides. No sandbox in the product.",
+  "semantics": "Logical design map; links are conceptual responsibilities, not exact execution order or public API schemas. Nodes marked 'file seen, not read' point to code whose role is inferred from its name and the docs.",
+  "sources": [
+    "https://github.com/microsoft/FreeHand",
+    "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/README.md",
+    "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/src/freehand/prompt.md",
+    "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/docs/config.md",
+    "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/CONTRIBUTING.md",
+    "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/LICENSE",
+    "https://arxiv.org/abs/2612.02442"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task",
+        "type": "any",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "any",
+        "required": false
+      },
+      {
+        "name": "events",
+        "type": "stream",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "error",
+        "required": false
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "key": "host",
+      "type": "api",
+      "label": "freehand CLI (interactive or -p headless)",
+      "col": 1,
+      "row": 1,
+      "notes": "Entry point. `freehand -p \"...\"` runs headless: activity on stderr, final summary on stdout.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/README.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "any"
+        }
+      ],
+      "config": {}
+    },
+    {
+      "key": "config",
+      "type": "profile",
+      "label": "~/.freehand/config.json",
+      "col": 0,
+      "row": 0,
+      "notes": "User-level settings only; a repository cannot change them. Caps and defaults the model may override: max_turns (1000 headless, unlimited interactive), max_cost_usd, bash_timeout_s default 120 s.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/docs/config.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "settings",
+          "type": "json"
+        }
+      ],
+      "config": {
+        "configuration": "max_turns, max_cost_usd, bash_timeout_s=120, provider, compaction (off)"
+      }
+    },
+    {
+      "key": "prompt",
+      "type": "prompt",
+      "label": "System prompt (~200 words)",
+      "col": 1,
+      "row": 0,
+      "notes": "Says the model runs in a minimal loop, that nothing else is decided for it, that it owns its context, and that a reply without a tool call ends the task. No task-specific rules.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/src/freehand/prompt.md",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        }
+      ],
+      "config": {
+        "file": "src/freehand/prompt.md"
+      }
+    },
+    {
+      "key": "transcript",
+      "type": "context",
+      "label": "transcript.json (model-editable)",
+      "col": 2,
+      "row": 0,
+      "notes": "The framework writes the conversation to transcript.json after every turn. The model may edit it with bash; if the file changed, the model's version is what is sent next. The paper reports invalid edits revert to the previous version with an error.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/src/freehand/prompt.md",
+      "inputs": [
+        {
+          "name": "instructions",
+          "type": "context"
+        },
+        {
+          "name": "turn",
+          "type": "message"
+        },
+        {
+          "name": "status",
+          "type": "message"
+        },
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "config": {
+        "sources": "system prompt, turns, status line"
+      }
+    },
+    {
+      "key": "meter",
+      "type": "metrics",
+      "label": "Status line (meter)",
+      "col": 3,
+      "row": 0,
+      "notes": "Appended after every turn: turn number, context size, tokens and cost, elapsed time. It is how the model decides when to compact, how long to wait and when to stop. Implemented in src/freehand/meter.py (file seen, not read).",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/src/freehand/prompt.md",
+      "inputs": [
+        {
+          "name": "usage",
+          "type": "json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "message"
+        }
+      ],
+      "config": {
+        "signals": "turn, context size, tokens, cost, elapsed time",
+        "sink": "conversation (shown to the model)"
+      }
+    },
+    {
+      "key": "loop",
+      "type": "agent",
+      "label": "Agent loop",
+      "col": 2,
+      "row": 1,
+      "notes": "One loop: send the conversation, run the tools the model calls, repeat. Implemented in src/freehand/runtime/agent.py (file seen, not read).",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/src/freehand/prompt.md",
+      "inputs": [
+        {
+          "name": "task",
+          "type": "any"
+        },
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "messages",
+          "type": "message"
+        },
+        {
+          "name": "response",
+          "type": "message"
+        },
+        {
+          "name": "tool result",
+          "type": "tool_result"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inference",
+          "type": "message"
+        },
+        {
+          "name": "tool call",
+          "type": "tool_call"
+        },
+        {
+          "name": "turn",
+          "type": "message"
+        },
+        {
+          "name": "usage",
+          "type": "json"
+        },
+        {
+          "name": "done",
+          "type": "any"
+        },
+        {
+          "name": "events",
+          "type": "stream"
+        },
+        {
+          "name": "error",
+          "type": "error"
+        }
+      ],
+      "config": {
+        "termination": "A reply without a tool call ends the task; max_turns and max_cost_usd cap the run.",
+        "iterations": "max_turns: 1000 headless, unlimited interactive"
+      }
+    },
+    {
+      "key": "providers",
+      "type": "model_gateway",
+      "label": "Providers",
+      "col": 3,
+      "row": 1,
+      "notes": "openai-responses (default), anthropic and openai-chat, plus gateways. Request retries 4, stream retries 5.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/docs/config.md",
+      "inputs": [
+        {
+          "name": "messages",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "message"
+        }
+      ],
+      "config": {
+        "routing": "one configured provider",
+        "fallbacks": "retries: request 4, stream 5"
+      }
+    },
+    {
+      "key": "bash",
+      "type": "tool",
+      "label": "bash(command, timeout_s?)",
+      "col": 2,
+      "row": 2,
+      "notes": "The only tool. The model sets the timeout per command; bash_timeout_s (120 s) is the default when it does not. A description field is required on each call. Commands run with the user's permissions and nothing asks first.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/README.md",
+      "inputs": [
+        {
+          "name": "call",
+          "type": "tool_call"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tool_result"
+        },
+        {
+          "name": "action",
+          "type": "json"
+        }
+      ],
+      "config": {
+        "name": "bash",
+        "parameters": "command, timeout_s (optional), description"
+      }
+    },
+    {
+      "key": "workspace",
+      "type": "workspace",
+      "label": "Working directory",
+      "col": 3,
+      "row": 2,
+      "notes": "Files and processes the model works on, including transcript.json.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/README.md",
+      "inputs": [
+        {
+          "name": "action",
+          "type": "json"
+        }
+      ],
+      "outputs": [],
+      "config": {
+        "boundary": "none in the product: the user's own permissions"
+      }
+    },
+    {
+      "key": "compaction",
+      "type": "compaction",
+      "label": "Threshold compaction (off by default)",
+      "col": 4,
+      "row": 0,
+      "notes": "Optional setting, off by default. When on: reserve_tokens 16384, keep_recent_tokens 20000. The paper uses 90% auto-compaction only as an ablation arm. Implemented in src/freehand/runtime/compaction.py (file seen, not read).",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/docs/config.md",
+      "inputs": [
+        {
+          "name": "history",
+          "type": "message"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compacted",
+          "type": "message"
+        }
+      ],
+      "config": {
+        "threshold": "off by default; reserve_tokens 16384, keep_recent_tokens 20000"
+      }
+    },
+    {
+      "key": "sessions",
+      "type": "trace",
+      "label": "Session log (sessions/)",
+      "col": 4,
+      "row": 2,
+      "notes": "Per-session folder with the model-call journal and archived compactions (log/outputs/compaction-*.json). `freehand sessions export <id>` exports a session.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/docs/config.md",
+      "inputs": [
+        {
+          "name": "events",
+          "type": "stream"
+        }
+      ],
+      "outputs": [],
+      "config": {
+        "sink": "~/.freehand/sessions/"
+      }
+    },
+    {
+      "key": "container",
+      "type": "sandbox",
+      "label": "Container or VM (outside Freehand)",
+      "col": 1,
+      "row": 2,
+      "notes": "Not part of Freehand: the README states it has no sandbox. The paper's runs used Docker or QEMU/KVM through the benchmark runners, and argues safety belongs in OS-level sandboxing and permissions, not prompts.",
+      "source": "https://github.com/microsoft/FreeHand/blob/1ac2ba45d915e765b5ad701dcc50dddd1ba31b7d/README.md",
+      "inputs": [],
+      "outputs": [],
+      "config": {
+        "environment": "Docker or QEMU/KVM (benchmark runs)"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "fromPort": "task",
+      "to": "host",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "host",
+      "fromPort": "prompt",
+      "to": "loop",
+      "toPort": "task",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "config",
+      "fromPort": "settings",
+      "to": "loop",
+      "toPort": "config",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "prompt",
+      "fromPort": "instructions",
+      "to": "transcript",
+      "toPort": "instructions",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "transcript",
+      "fromPort": "messages",
+      "to": "loop",
+      "toPort": "messages",
+      "kind": "data",
+      "label": "read back every turn"
+    },
+    {
+      "from": "loop",
+      "fromPort": "turn",
+      "to": "transcript",
+      "toPort": "turn",
+      "kind": "data",
+      "label": "written after every turn"
+    },
+    {
+      "from": "loop",
+      "fromPort": "usage",
+      "to": "meter",
+      "toPort": "usage",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "meter",
+      "fromPort": "status",
+      "to": "transcript",
+      "toPort": "status",
+      "kind": "data",
+      "label": "status line"
+    },
+    {
+      "from": "transcript",
+      "fromPort": "history",
+      "to": "compaction",
+      "toPort": "history",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "compaction",
+      "fromPort": "compacted",
+      "to": "transcript",
+      "toPort": "compacted",
+      "kind": "data",
+      "label": "only when enabled"
+    },
+    {
+      "from": "loop",
+      "fromPort": "inference",
+      "to": "providers",
+      "toPort": "messages",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "providers",
+      "fromPort": "response",
+      "to": "loop",
+      "toPort": "response",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "tool call",
+      "to": "bash",
+      "toPort": "call",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "bash",
+      "fromPort": "result",
+      "to": "loop",
+      "toPort": "tool result",
+      "kind": "feedback",
+      "label": ""
+    },
+    {
+      "from": "bash",
+      "fromPort": "action",
+      "to": "workspace",
+      "toPort": "action",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "events",
+      "to": "sessions",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "done",
+      "to": "out",
+      "toPort": "result",
+      "kind": "flow",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "events",
+      "to": "out",
+      "toPort": "events",
+      "kind": "data",
+      "label": ""
+    },
+    {
+      "from": "loop",
+      "fromPort": "error",
+      "to": "out",
+      "toPort": "error",
+      "kind": "flow",
+      "label": ""
+    }
+  ],
+  "layers": [
+    {
+      "name": "Model-owned context",
+      "color": "#79b7c0",
+      "members": ["prompt", "transcript", "meter", "compaction"]
+    },
+    {
+      "name": "Execution",
+      "color": "#e5af72",
+      "members": ["bash", "workspace", "container"]
+    }
+  ],
+  "relations": [
+    {
+      "from": "meter",
+      "to": "compaction",
+      "kind": "replaces",
+      "label": "model compacts transcript.json itself, reading the context meter"
+    },
+    {
+      "from": "container",
+      "to": "bash",
+      "kind": "constrains",
+      "label": "benchmark runs only"
+    }
+  ]
+}

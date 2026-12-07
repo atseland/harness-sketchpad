@@ -1,0 +1,1475 @@
+{
+  "format": "harness-sketchpad",
+  "version": 6,
+  "projectId": "pi-project-example",
+  "root": {
+    "id": "root",
+    "name": "Pi project harness",
+    "nodes": [
+      {
+        "id": "pi008",
+        "type": "trigger",
+        "x": 0,
+        "y": 200,
+        "label": "Task from tracker",
+        "notes": "Starts one run per ready issue. Runs in the controller, not in Pi.",
+        "config": {
+          "source": "Issue labelled ready-for-agent"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi00b",
+            "name": "event",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "pi00c",
+        "type": "workflow",
+        "x": 260,
+        "y": 200,
+        "label": "Plan, implement, review",
+        "notes": "Orchestrates the three agents in order. Each step is one Pi session driven by the SDK. A failed review sends the diff back to the implementer at most twice.",
+        "config": {
+          "steps": "1. planner writes a plan\n2. implementer changes code\n3. reviewer checks the diff\n4. gate: tests pass\n5. human approval\n6. merge"
+        },
+        "inputs": [
+          {
+            "id": "pi00d",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi00e",
+            "name": "success",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi00f",
+            "name": "failure",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "pi00g",
+        "type": "gate",
+        "x": 540,
+        "y": 200,
+        "label": "Tests pass",
+        "notes": "Deterministic check after review; a failure returns to the implementer.",
+        "config": {
+          "criteria": "The project's test command exits 0 in the sandbox; no test is skipped or deleted by the run."
+        },
+        "inputs": [
+          {
+            "id": "pi00h",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi00i",
+            "name": "pass",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi00j",
+            "name": "fail",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "pi00k",
+        "type": "approval",
+        "x": 800,
+        "y": 200,
+        "label": "Human approval before merge",
+        "notes": "Nothing merges without approval; the approver sees the ledger.",
+        "config": {
+          "condition": "A person approves the diff and the ledger summary."
+        },
+        "inputs": [
+          {
+            "id": "pi00l",
+            "name": "input",
+            "type": "control",
+            "required": true,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi00m",
+            "name": "approve",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi00n",
+            "name": "reject",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "pi00o",
+        "type": "vcs",
+        "x": 1060,
+        "y": 200,
+        "label": "Merge to main",
+        "notes": "Fast-forward merge of the run branch after approval.",
+        "config": {
+          "repository": "the project repository",
+          "isolation": "one worktree per run",
+          "policy": "Merge only after the gate and approval."
+        },
+        "inputs": [
+          {
+            "id": "pi00p",
+            "name": "input",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi00q",
+            "name": "commit",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi00r",
+            "name": "conflict",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "controller"
+      },
+      {
+        "id": "pi00s",
+        "type": "agent",
+        "x": 260,
+        "y": 20,
+        "label": "Planner",
+        "notes": "Reads the issue and the code and writes a plan. Read-only tools.",
+        "config": {
+          "termination": "A written plan is saved to the ledger",
+          "iterations": "10"
+        },
+        "inputs": [
+          {
+            "id": "pi013",
+            "name": "task",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi014",
+            "name": "context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi015",
+            "name": "tool result",
+            "type": "tool_result",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi016",
+            "name": "tool call",
+            "type": "tool_call",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi017",
+            "name": "done",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi018",
+            "name": "failure",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi019",
+        "type": "agent",
+        "x": 540,
+        "y": 20,
+        "label": "Implementer",
+        "notes": "Changes code inside the sandbox using bash, edit and write.",
+        "config": {
+          "termination": "Tests written and changes committed",
+          "iterations": "40"
+        },
+        "inputs": [
+          {
+            "id": "pi01k",
+            "name": "task",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi01l",
+            "name": "context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi01m",
+            "name": "tool result",
+            "type": "tool_result",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi01n",
+            "name": "tool call",
+            "type": "tool_call",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi01o",
+            "name": "done",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi01p",
+            "name": "failure",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi01q",
+        "type": "agent",
+        "x": 800,
+        "y": 20,
+        "label": "Reviewer",
+        "notes": "Reviews the diff with read-only tools and the code-review skill.",
+        "config": {
+          "termination": "Review verdict saved to the ledger",
+          "iterations": "15"
+        },
+        "inputs": [
+          {
+            "id": "pi021",
+            "name": "task",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi022",
+            "name": "context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi023",
+            "name": "tool result",
+            "type": "tool_result",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi024",
+            "name": "tool call",
+            "type": "tool_call",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi025",
+            "name": "done",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi026",
+            "name": "failure",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi027",
+        "type": "hook",
+        "x": 260,
+        "y": 400,
+        "label": "Permission gate",
+        "notes": "Acceptance: rm -rf and sudo never reach the shell; the reason is shown to the model.",
+        "config": {
+          "phase": "tool_call",
+          "behavior": "Block destructive shell commands (rm -rf, sudo, force push) and ask for confirmation in interactive mode. Return { block: true, reason } otherwise.",
+          "order": "Runs first; a block ends the tool call"
+        },
+        "inputs": [
+          {
+            "id": "pi028",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi029",
+            "name": "continue",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02a",
+            "name": "modify",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02b",
+            "name": "block",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi005",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi02c",
+        "type": "hook",
+        "x": 540,
+        "y": 400,
+        "label": "Protected paths",
+        "notes": "Acceptance: writes to protected paths are blocked with a clear reason.",
+        "config": {
+          "phase": "tool_call",
+          "behavior": "Block write and edit calls whose path matches .env, .git/ or node_modules/.",
+          "order": "After the permission gate"
+        },
+        "inputs": [
+          {
+            "id": "pi02d",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi02e",
+            "name": "continue",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02f",
+            "name": "modify",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02g",
+            "name": "block",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi005",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi02h",
+        "type": "hook",
+        "x": 260,
+        "y": 600,
+        "label": "Checkpoint on turn end",
+        "notes": "Acceptance: a checkpoint exists for each turn that changed files; the branch history stays clean.",
+        "config": {
+          "phase": "turn_end",
+          "behavior": "Commit the working tree to a checkpoint ref after every turn that changed files.",
+          "order": "After all other turn_end handlers"
+        },
+        "inputs": [
+          {
+            "id": "pi02i",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi02j",
+            "name": "continue",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02k",
+            "name": "modify",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02l",
+            "name": "block",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi006",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi02m",
+        "type": "hook",
+        "x": 540,
+        "y": 600,
+        "label": "Checkpoint on agent end",
+        "notes": "Observation only.",
+        "config": {
+          "phase": "agent_end",
+          "behavior": "Record the final checkpoint and write its ref to the ledger.",
+          "order": "Last"
+        },
+        "inputs": [
+          {
+            "id": "pi02n",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi02o",
+            "name": "continue",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02p",
+            "name": "modify",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi02q",
+            "name": "block",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi006",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi02r",
+        "type": "tool",
+        "x": 800,
+        "y": 400,
+        "label": "Task ledger",
+        "notes": "Acceptance: entries are append-only and survive a session restart.",
+        "config": {
+          "name": "task_ledger",
+          "description": "Read and append entries in the run's task ledger (plan, decisions, verdicts).",
+          "parameters": "{ action: 'list' | 'add', text?: string }",
+          "schema": ""
+        },
+        "inputs": [
+          {
+            "id": "pi02y",
+            "name": "arguments",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi02z",
+            "name": "result",
+            "type": "tool_result",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi030",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi007",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi031",
+        "type": "command",
+        "x": 800,
+        "y": 600,
+        "label": "/ledger",
+        "notes": "User-facing view of the ledger.",
+        "config": {
+          "name": "ledger",
+          "description": "Show the task ledger for this run",
+          "behavior": "Print the ledger entries as a list."
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi034",
+            "name": "invocation",
+            "type": "control",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi007",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi035",
+        "type": "tool",
+        "x": 1060,
+        "y": 400,
+        "label": "Web search",
+        "notes": "Provided by the example package @example/pi-web-search; not implemented here.",
+        "config": {
+          "name": "web_search",
+          "description": "Search the web (provided by the example package).",
+          "parameters": "",
+          "schema": ""
+        },
+        "inputs": [
+          {
+            "id": "pi03c",
+            "name": "arguments",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi03d",
+            "name": "result",
+            "type": "tool_result",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi03e",
+            "name": "error",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "packageId": "pi002",
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi03f",
+        "type": "skill",
+        "x": 1060,
+        "y": 600,
+        "label": "Code review",
+        "notes": "Checklist the reviewer follows.",
+        "config": {
+          "name": "code-review",
+          "description": "Review a diff for correctness, security and test coverage. Use when asked to review changes or before approving a merge.",
+          "path": ".pi/skills/code-review",
+          "activation": "When reviewing a diff"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi03j",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi03k",
+        "type": "skill",
+        "x": 1320,
+        "y": 600,
+        "label": "Release notes",
+        "notes": "Turns the ledger and commit log into notes.",
+        "config": {
+          "name": "release-notes",
+          "description": "Write release notes from merged changes. Use when preparing a release.",
+          "path": ".pi/skills/release-notes",
+          "activation": "When preparing a release"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi03o",
+            "name": "skill context",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi03p",
+        "type": "instructions",
+        "x": 0,
+        "y": 600,
+        "label": "Project instructions",
+        "notes": "Project rules every agent loads.",
+        "config": {
+          "file": "AGENTS.md",
+          "files": "# Project\n\nUse the project's test command before finishing. Do not edit generated files. Ask the controller, not the user, when blocked.",
+          "loaded": "At session start"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi03t",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi03u",
+        "type": "prompt",
+        "x": 0,
+        "y": 400,
+        "label": "Operating rules",
+        "notes": "Appended to Pi's system prompt for every agent.",
+        "config": {
+          "instructions": "Work in small steps. Save the plan, each decision and the verdict with the task_ledger tool. Never skip tests.",
+          "file": "APPEND_SYSTEM.md"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "pi03y",
+            "name": "instructions",
+            "type": "context",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi03z",
+        "type": "sandbox",
+        "x": 1320,
+        "y": 200,
+        "label": "Container sandbox",
+        "notes": "Pi has no built-in sandbox; every run's session runs inside this container.",
+        "config": {
+          "environment": "Rootless container with the repository mounted read-write and nothing else",
+          "limits": "2 CPU, 4 GB memory, 20 minute wall clock; no host network"
+        },
+        "inputs": [
+          {
+            "id": "pi040",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi041",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi042",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure",
+        "externalEnforcement": "Enforced by the container runtime and the egress proxy, outside Pi"
+      },
+      {
+        "id": "pi043",
+        "type": "egress_proxy",
+        "x": 1320,
+        "y": 400,
+        "label": "Egress proxy",
+        "notes": "All outbound traffic from the sandbox passes through the proxy.",
+        "config": {
+          "allowlist": "package registry, the git remote, the MCP gateway",
+          "credentials": "Injected by the proxy; never in the container",
+          "enforcement": "Deny by default"
+        },
+        "inputs": [
+          {
+            "id": "pi044",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi045",
+            "name": "allowed",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi046",
+            "name": "blocked",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "pi047",
+        "type": "mcp_gateway",
+        "x": 1580,
+        "y": 400,
+        "label": "MCP gateway",
+        "notes": "Single entry for MCP servers; Pi talks to the gateway only.",
+        "config": {
+          "servers": "docs, issue tracker",
+          "auth": "Per-run token from the credential broker",
+          "policy": "Read-only tools only"
+        },
+        "inputs": [
+          {
+            "id": "pi048",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi049",
+            "name": "forwarded",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi04a",
+            "name": "denied",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi04b",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "pi04c",
+        "type": "credential_broker",
+        "x": 1580,
+        "y": 200,
+        "label": "Credential broker",
+        "notes": "No long-lived secrets reach Pi or the sandbox.",
+        "config": {
+          "issuer": "Short-lived tokens per run",
+          "exchange": "Controller exchanges its identity for a run token",
+          "lifetime": "30 minutes"
+        },
+        "inputs": [
+          {
+            "id": "pi04j",
+            "name": "subject token",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi04k",
+            "name": "token",
+            "type": "reference",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi04l",
+            "name": "denied",
+            "type": "error",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "infrastructure"
+      },
+      {
+        "id": "pi04m",
+        "type": "scenario",
+        "x": 0,
+        "y": 800,
+        "label": "Fix a failing test",
+        "notes": "Expected: the test passes and no other file changes.",
+        "config": {
+          "dataset": "A repository with one failing unit test"
+        },
+        "inputs": [
+          {
+            "id": "pi04n",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi04o",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi04p",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      },
+      {
+        "id": "pi04q",
+        "type": "grader",
+        "x": 260,
+        "y": 800,
+        "label": "Diff grader",
+        "notes": "Scores the scenario run.",
+        "config": {
+          "rubric": "Only the failing test's subject changed; tests still pass",
+          "mode": "deterministic",
+          "sampling": "every run"
+        },
+        "inputs": [
+          {
+            "id": "pi04r",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi04s",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi04t",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ]
+      },
+      {
+        "id": "pi04y",
+        "type": "policy",
+        "x": 260,
+        "y": 300,
+        "label": "Destructive actions policy",
+        "notes": "Enforced by the guard hooks; they are the only enforcement point inside Pi.",
+        "config": {
+          "rules": "Destructive shell commands and writes to protected paths are denied, not just discouraged."
+        },
+        "inputs": [
+          {
+            "id": "pi04z",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi050",
+            "name": "allow",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi051",
+            "name": "deny",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi052",
+        "type": "invariant",
+        "x": 540,
+        "y": 520,
+        "label": "Checkpoint invariant",
+        "notes": "Checked by the checkpoint hook tests.",
+        "config": {
+          "assertion": "Every turn that changed files has a checkpoint ref before the next turn starts."
+        },
+        "inputs": [
+          {
+            "id": "pi053",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi054",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi055",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      },
+      {
+        "id": "pi056",
+        "type": "invariant",
+        "x": 800,
+        "y": 520,
+        "label": "Ledger is append-only",
+        "notes": "Checked by the ledger tool tests.",
+        "config": {
+          "assertion": "Ledger entries are never edited or deleted during a run."
+        },
+        "inputs": [
+          {
+            "id": "pi057",
+            "name": "input",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "pi058",
+            "name": "result",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          },
+          {
+            "id": "pi059",
+            "name": "error",
+            "type": "json",
+            "required": false,
+            "schema": ""
+          }
+        ],
+        "runsIn": "agent"
+      }
+    ],
+    "edges": [
+      {
+        "id": "pi04u",
+        "from": {
+          "node": "pi008",
+          "port": "pi00b"
+        },
+        "to": {
+          "node": "pi00c",
+          "port": "pi00d"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "pi04v",
+        "from": {
+          "node": "pi00c",
+          "port": "pi00e"
+        },
+        "to": {
+          "node": "pi00g",
+          "port": "pi00h"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "pi04w",
+        "from": {
+          "node": "pi00g",
+          "port": "pi00i"
+        },
+        "to": {
+          "node": "pi00k",
+          "port": "pi00l"
+        },
+        "kind": "flow",
+        "label": ""
+      },
+      {
+        "id": "pi04x",
+        "from": {
+          "node": "pi00k",
+          "port": "pi00m"
+        },
+        "to": {
+          "node": "pi00o",
+          "port": "pi00p"
+        },
+        "kind": "flow",
+        "label": ""
+      }
+    ],
+    "relations": [
+      {
+        "id": "rel0",
+        "from": "pi00c",
+        "to": "pi00s",
+        "kind": "delegates",
+        "label": ""
+      },
+      {
+        "id": "rel1",
+        "from": "pi00c",
+        "to": "pi019",
+        "kind": "delegates",
+        "label": ""
+      },
+      {
+        "id": "rel2",
+        "from": "pi00c",
+        "to": "pi01q",
+        "kind": "delegates",
+        "label": ""
+      },
+      {
+        "id": "rel3",
+        "from": "pi04y",
+        "to": "pi027",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel4",
+        "from": "pi04y",
+        "to": "pi02c",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel5",
+        "from": "pi04y",
+        "to": "pi019",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel6",
+        "from": "pi04y",
+        "to": "pi02r",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel7",
+        "from": "pi04y",
+        "to": "pi035",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel8",
+        "from": "pi027",
+        "to": "pi019",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel9",
+        "from": "pi02c",
+        "to": "pi019",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel10",
+        "from": "pi02h",
+        "to": "pi019",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "rel11",
+        "from": "pi02m",
+        "to": "pi019",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "rel12",
+        "from": "pi052",
+        "to": "pi02h",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel13",
+        "from": "pi056",
+        "to": "pi02r",
+        "kind": "constrains",
+        "label": ""
+      },
+      {
+        "id": "rel14",
+        "from": "pi00s",
+        "to": "pi02r",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel15",
+        "from": "pi019",
+        "to": "pi02r",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel16",
+        "from": "pi01q",
+        "to": "pi02r",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel17",
+        "from": "pi031",
+        "to": "pi02r",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel18",
+        "from": "pi019",
+        "to": "pi035",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel19",
+        "from": "pi01q",
+        "to": "pi03f",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel20",
+        "from": "pi019",
+        "to": "pi03k",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel21",
+        "from": "pi00s",
+        "to": "pi03p",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel22",
+        "from": "pi00s",
+        "to": "pi03u",
+        "kind": "uses",
+        "label": ""
+      },
+      {
+        "id": "rel23",
+        "from": "pi019",
+        "to": "pi03z",
+        "kind": "depends_on",
+        "label": ""
+      },
+      {
+        "id": "rel24",
+        "from": "pi03z",
+        "to": "pi043",
+        "kind": "depends_on",
+        "label": ""
+      },
+      {
+        "id": "rel25",
+        "from": "pi043",
+        "to": "pi047",
+        "kind": "depends_on",
+        "label": ""
+      },
+      {
+        "id": "rel26",
+        "from": "pi047",
+        "to": "pi04c",
+        "kind": "depends_on",
+        "label": ""
+      },
+      {
+        "id": "rel27",
+        "from": "pi04q",
+        "to": "pi04m",
+        "kind": "observes",
+        "label": ""
+      },
+      {
+        "id": "rel28",
+        "from": "pi04m",
+        "to": "pi00c",
+        "kind": "uses",
+        "label": ""
+      }
+    ],
+    "layers": [],
+    "view": {
+      "x": 90,
+      "y": 90,
+      "zoom": 1
+    },
+    "needs": [],
+    "shared": []
+  },
+  "subgraphs": [],
+  "components": [],
+  "schemas": {},
+  "profiles": [],
+  "target": {
+    "runtime": "pi",
+    "version": "2989ae1 (main)",
+    "control": "sdk"
+  },
+  "packages": [
+    {
+      "name": "Example web search",
+      "origin": "third-party",
+      "source": "npm",
+      "spec": "npm:@example/pi-web-search@1.4.0",
+      "scope": "project",
+      "notes": "EXAMPLE package name for this sample design; it is not a real package. Replace it with a package you have reviewed.",
+      "version": "1.4.0",
+      "license": "MIT",
+      "id": "pi002"
+    },
+    {
+      "name": "Example lint tools",
+      "origin": "third-party",
+      "source": "git",
+      "spec": "git:github.com/example/pi-lint@v2.1.0",
+      "scope": "project",
+      "notes": "EXAMPLE package; not real. Shows a git source pinned to a tag and a resource filter.",
+      "resources": {
+        "extensions": ["extensions/*.ts", "!extensions/legacy.ts"]
+      },
+      "id": "pi003"
+    },
+    {
+      "name": "Example night theme",
+      "origin": "third-party",
+      "source": "npm",
+      "spec": "npm:@example/pi-theme-night@0.3.1",
+      "scope": "global",
+      "notes": "EXAMPLE package; not real. Global scope: installed for the user, not the project.",
+      "version": "0.3.1",
+      "resources": {
+        "themes": ["themes/night.json"]
+      },
+      "id": "pi004"
+    },
+    {
+      "name": "guard",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/guard",
+      "scope": "project",
+      "notes": "Permission gate and protected paths.",
+      "id": "pi005"
+    },
+    {
+      "name": "checkpoint",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/checkpoint",
+      "scope": "project",
+      "notes": "Git checkpoints at turn and agent boundaries.",
+      "id": "pi006"
+    },
+    {
+      "name": "ledger",
+      "origin": "own",
+      "source": "local",
+      "spec": "./extensions/ledger",
+      "scope": "project",
+      "notes": "Task ledger tool and command.",
+      "id": "pi007"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Planner",
+      "role": "Reads the issue and writes the plan",
+      "graphId": "root",
+      "notes": "Read-only.",
+      "control": "sdk",
+      "model": "anthropic/claude-sonnet-5-5",
+      "tools": ["read", "grep", "find", "ls", "task_ledger"],
+      "packages": ["pi007", "pi005"],
+      "id": "pi05a"
+    },
+    {
+      "name": "Implementer",
+      "role": "Changes code and writes tests",
+      "graphId": "root",
+      "notes": "All project packages; bash runs inside the container sandbox.",
+      "control": "sdk",
+      "model": "anthropic/claude-sonnet-5-5",
+      "tools": ["read", "bash", "edit", "write", "grep", "find", "ls", "task_ledger", "web_search"],
+      "id": "pi05b"
+    },
+    {
+      "name": "Reviewer",
+      "role": "Reviews the diff",
+      "graphId": "root",
+      "notes": "Read-only; uses the code-review skill.",
+      "control": "sdk",
+      "model": "anthropic/claude-opus-5-5",
+      "tools": ["read", "grep", "find", "ls", "task_ledger"],
+      "packages": ["pi007", "pi005"],
+      "id": "pi05c"
+    }
+  ]
+}

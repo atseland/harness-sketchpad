@@ -1,0 +1,1862 @@
+{
+  "runtime": "codex",
+  "revision": "rust-v0.174.0",
+  "sources": {
+    "code": [
+      "https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/core/config.schema.json",
+      "https://github.com/openai/codex/tree/rust-v0.174.0/codex-rs/hooks/schema/generated",
+      "https://github.com/openai/codex/tree/rust-v0.174.0/codex-rs/hooks/src/engine",
+      "https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/config/src/loader/mod.rs",
+      "https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/core-plugins/src/manifest.rs"
+    ],
+    "docsNote": "Doc pages are the live 'latest' pages on learn.chatgpt.com and developers.openai.com; they are NOT pinned to the tag. Code claims are pinned; docs claims are checked against code where a code file is cited.",
+    "docs": [
+      "https://learn.chatgpt.com/docs/agent-approvals-security.md",
+      "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md",
+      "https://learn.chatgpt.com/docs/agent-configuration/rules.md",
+      "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+      "https://learn.chatgpt.com/docs/app-server.md",
+      "https://learn.chatgpt.com/docs/build-plugins.md",
+      "https://learn.chatgpt.com/docs/build-skills.md",
+      "https://learn.chatgpt.com/docs/codex-sdk.md",
+      "https://learn.chatgpt.com/docs/config-file/config-advanced.md",
+      "https://learn.chatgpt.com/docs/config-file/config-basic.md",
+      "https://learn.chatgpt.com/docs/config-file/config-reference.md",
+      "https://learn.chatgpt.com/docs/config-file/config-sample.md",
+      "https://learn.chatgpt.com/docs/config-file/environment-variables.md",
+      "https://learn.chatgpt.com/docs/developer-commands.md",
+      "https://learn.chatgpt.com/docs/enterprise/managed-configuration.md",
+      "https://learn.chatgpt.com/docs/enterprise/plugin-management.md",
+      "https://learn.chatgpt.com/docs/enterprise/skills.md",
+      "https://learn.chatgpt.com/docs/extend/mcp.md",
+      "https://learn.chatgpt.com/docs/hooks.md",
+      "https://learn.chatgpt.com/docs/mcp-server.md",
+      "https://learn.chatgpt.com/docs/non-interactive-mode.md",
+      "https://learn.chatgpt.com/docs/permissions.md",
+      "https://learn.chatgpt.com/docs/plugins.md",
+      "https://learn.chatgpt.com/docs/sandboxing.md",
+      "https://learn.chatgpt.com/docs/skills-and-plugins.md",
+      "https://developers.openai.com/plugins/build/plugins.md"
+    ],
+    "localBinary": "codex-cli 0.174.0 (same version as the tag)"
+  },
+  "configSchema": {
+    "dialect": "http://json-schema.org/draft-07/schema#",
+    "topLevelAdditionalProperties": false,
+    "topLevelKeyCount": 106,
+    "strictness": "Closed (additionalProperties:false) at top level and in most nested tables (features, sandbox_workspace_write, mcp_servers.<id>, otel, plugins.<id>, marketplaces.<name>, skills). NOT closed: hook event names under [hooks] (a misspelt event passes) and hook handler objects (unknown keys pass). The binary without --strict-config silently ignores unknown keys, and silently drops unknown hook event names.",
+    "formats": ["double", "int32", "int64", "uint", "uint16", "uint32", "uint64", "uint8"],
+    "source": ["[kode: codex-rs/core/config.schema.json@rust-v0.174.0]", "[lokal: ajv spike, see reference-verified.md Spike]"]
+  },
+  "configLayers": {
+    "files": {
+      "user": "$CODEX_HOME/config.toml (default ~/.codex)",
+      "project": ".codex/config.toml (trusted projects, root to cwd, closest wins)",
+      "system": "/etc/codex/config.toml (Unix)",
+      "profile": "$CODEX_HOME/<name>.config.toml via --profile",
+      "override": "-c key=value"
+    },
+    "precedenceHighToLow": [
+      "CLI flags and -c",
+      "project .codex/config.toml",
+      "profile file",
+      "user config.toml",
+      "cloud-managed defaults",
+      "system config.toml",
+      "built-in defaults"
+    ],
+    "source": ["[docs: https://learn.chatgpt.com/docs/config-file/config-basic.md#configuration-precedence]"]
+  },
+  "hookEvents": [
+    {
+      "name": "Interrupt",
+      "matcher": null,
+      "effect": "observe",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": false,
+      "how": "Main thread only (not subagents). 1 s default timeout, max 3 s. Output can only carry systemMessage; it cannot prevent the interruption.",
+      "inputFields": ["cwd", "hook_event_name", "model", "permission_mode", "session_id", "transcript_path", "turn_id"],
+      "outputFields": ["systemMessage"],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/interrupt.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/interrupt.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#interrupt]"
+      ]
+    },
+    {
+      "name": "PermissionRequest",
+      "matcher": "tool name (exact, | list or regex; apply_patch also matches Edit and Write; spawn_agent also matches Agent)",
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "prevent-action",
+      "canModify": false,
+      "canAddContext": false,
+      "how": "hookSpecificOutput.decision.behavior allow|deny (+message). Any deny wins, else any allow skips the prompt, else normal approval. updatedInput, updatedPermissions and interrupt:true are reserved and fail closed. Only runs when an approval prompt would be shown.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "session_id",
+        "tool_input",
+        "tool_name",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [
+        "continue",
+        "hookSpecificOutput",
+        "hookSpecificOutput.decision",
+        "hookSpecificOutput.decision.behavior",
+        "hookSpecificOutput.decision.interrupt",
+        "hookSpecificOutput.decision.message",
+        "hookSpecificOutput.decision.updatedInput",
+        "hookSpecificOutput.decision.updatedPermissions",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/permission-request.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/permission-request.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#permissionrequest]"
+      ]
+    },
+    {
+      "name": "PostCompact",
+      "matcher": "compaction trigger: manual|auto",
+      "effect": "observe",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": false,
+      "how": "Observation only; continue:false stops after compacting (does not undo it).",
+      "inputFields": ["agent_id", "agent_type", "cwd", "hook_event_name", "model", "session_id", "transcript_path", "trigger", "turn_id"],
+      "outputFields": ["continue", "stopReason", "suppressOutput", "systemMessage"],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/post-compact.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/post-compact.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#postcompact]"
+      ]
+    },
+    {
+      "name": "PostModelRequest",
+      "matcher": null,
+      "effect": "observe",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": false,
+      "how": "Runs after each model request attempt (status completed|failed|cancelled, error, token_usage, response_id). Diagnostic only. No output schema exists.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "attempt_number",
+        "cwd",
+        "error",
+        "hook_event_name",
+        "kind",
+        "model",
+        "request_id",
+        "response_id",
+        "session_id",
+        "status",
+        "thread_id",
+        "token_usage",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/model-request.command.input.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#postmodelrequest]"
+      ]
+    },
+    {
+      "name": "PostToolUse",
+      "matcher": "tool name (exact, | list or regex; apply_patch also matches Edit and Write; spawn_agent also matches Agent)",
+      "effect": "feedback",
+      "canBlock": false,
+      "blockEffect": "feedback-after-action",
+      "canModify": false,
+      "canAddContext": true,
+      "how": "Runs after the tool ran. decision:block + reason (or exit 2) replaces the tool result with the feedback and continues the model; it cannot undo the action. continue:false replaces the result with feedback/stop text. updatedMCPToolOutput exists in the schema but the parser rejects it (unsupported). additionalContext adds developer context.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "session_id",
+        "tool_input",
+        "tool_name",
+        "tool_response",
+        "tool_use_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [
+        "continue",
+        "decision",
+        "hookSpecificOutput",
+        "hookSpecificOutput.additionalContext",
+        "hookSpecificOutput.updatedMCPToolOutput",
+        "reason",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/post-tool-use.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/post-tool-use.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#posttooluse]"
+      ]
+    },
+    {
+      "name": "PreCompact",
+      "matcher": "compaction trigger: manual|auto",
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "stop-before-compaction",
+      "canModify": false,
+      "canAddContext": false,
+      "how": "continue:false stops before compacting. No context or decision fields.",
+      "inputFields": ["agent_id", "agent_type", "cwd", "hook_event_name", "model", "session_id", "transcript_path", "trigger", "turn_id"],
+      "outputFields": ["continue", "stopReason", "suppressOutput", "systemMessage"],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/pre-compact.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/pre-compact.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#precompact]"
+      ]
+    },
+    {
+      "name": "PreModelRequest",
+      "matcher": null,
+      "effect": "observe",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": false,
+      "how": "Runs before each model request attempt. Diagnostic only: cannot change context or block. No output schema exists.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "attempt_number",
+        "cwd",
+        "hook_event_name",
+        "kind",
+        "model",
+        "request_id",
+        "session_id",
+        "thread_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/model-request.command.input.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#premodelrequest]"
+      ]
+    },
+    {
+      "name": "PreToolUse",
+      "matcher": "tool name (exact, | list or regex; apply_patch also matches Edit and Write; spawn_agent also matches Agent)",
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "prevent-action",
+      "canModify": true,
+      "canAddContext": true,
+      "how": "hookSpecificOutput.permissionDecision deny + permissionDecisionReason blocks; legacy decision:block + reason and exit 2 also block. permissionDecision allow + updatedInput rewrites the call (updatedInput without allow is an error; Bash/apply_patch need a string command field). permissionDecision ask, decision approve, continue:false, stopReason, suppressOutput are parsed but unsupported: the hook run is marked failed and the tool call continues.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "session_id",
+        "tool_input",
+        "tool_name",
+        "tool_use_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [
+        "continue",
+        "decision",
+        "hookSpecificOutput",
+        "hookSpecificOutput.additionalContext",
+        "hookSpecificOutput.permissionDecision",
+        "hookSpecificOutput.permissionDecisionReason",
+        "hookSpecificOutput.updatedInput",
+        "reason",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/pre-tool-use.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/pre-tool-use.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#pretooluse]"
+      ]
+    },
+    {
+      "name": "SessionEnd",
+      "matcher": "end reason (currently only: other)",
+      "effect": "observe",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": false,
+      "how": "Advisory, always synchronous, 1 s default timeout (max 3 s). No output schema exists; output cannot steer Codex. MCP tool handlers are skipped for this event.",
+      "inputFields": ["cwd", "hook_event_name", "reason", "session_id", "transcript_path"],
+      "outputFields": [],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/session-end.command.input.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#sessionend]"
+      ]
+    },
+    {
+      "name": "SessionStart",
+      "matcher": "start source: startup|resume|clear|compact|fork",
+      "effect": "context",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": true,
+      "how": "Plain stdout is added as developer context. JSON hookSpecificOutput.additionalContext adds context. continue:false only ends the turn after a compact-source start; it does not block session start.",
+      "inputFields": ["cwd", "hook_event_name", "model", "permission_mode", "session_id", "source", "transcript_path"],
+      "outputFields": [
+        "continue",
+        "hookSpecificOutput",
+        "hookSpecificOutput.additionalContext",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/session-start.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/session-start.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#sessionstart]"
+      ]
+    },
+    {
+      "name": "Stop",
+      "matcher": null,
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "continue-turn",
+      "canModify": false,
+      "canAddContext": false,
+      "how": "decision:block + reason (or exit 2) keeps Codex going: reason becomes a new continuation prompt. Expects JSON on stdout at exit 0. continue:false wins over block decisions. matcher is ignored.",
+      "inputFields": [
+        "cwd",
+        "hook_event_name",
+        "last_assistant_message",
+        "model",
+        "permission_mode",
+        "session_id",
+        "stop_hook_active",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": ["continue", "decision", "reason", "stopReason", "suppressOutput", "systemMessage"],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/stop.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/stop.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#stop]"
+      ]
+    },
+    {
+      "name": "SubagentStart",
+      "matcher": "subagent type (agent_type)",
+      "effect": "context",
+      "canBlock": false,
+      "blockEffect": null,
+      "canModify": false,
+      "canAddContext": true,
+      "how": "additionalContext (and plain stdout) is added as developer context for the subagent. continue:false is parsed but does not stop the subagent.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "session_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [
+        "continue",
+        "hookSpecificOutput",
+        "hookSpecificOutput.additionalContext",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/subagent-start.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/subagent-start.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#subagentstart]"
+      ]
+    },
+    {
+      "name": "SubagentStop",
+      "matcher": "subagent type (agent_type)",
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "continue-turn",
+      "canModify": false,
+      "canAddContext": false,
+      "how": "decision:block + reason (or exit 2 with stderr) makes the subagent continue with reason as a new prompt. Expects JSON on stdout at exit 0 (plain text is invalid). continue:false wins over block decisions.",
+      "inputFields": [
+        "agent_id",
+        "agent_transcript_path",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "last_assistant_message",
+        "model",
+        "permission_mode",
+        "session_id",
+        "stop_hook_active",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": ["continue", "decision", "reason", "stopReason", "suppressOutput", "systemMessage"],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/subagent-stop.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/subagent-stop.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#subagentstop]"
+      ]
+    },
+    {
+      "name": "UserPromptSubmit",
+      "matcher": null,
+      "effect": "block",
+      "canBlock": true,
+      "blockEffect": "prevent-action",
+      "canModify": false,
+      "canAddContext": true,
+      "how": "decision:block + reason (or exit 2) blocks the prompt. additionalContext or plain stdout adds developer context. matcher is ignored.",
+      "inputFields": [
+        "agent_id",
+        "agent_type",
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "prompt",
+        "session_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "outputFields": [
+        "continue",
+        "decision",
+        "hookSpecificOutput",
+        "hookSpecificOutput.additionalContext",
+        "reason",
+        "stopReason",
+        "suppressOutput",
+        "systemMessage"
+      ],
+      "source": [
+        "[kode: codex-rs/hooks/schema/generated/user-prompt-submit.command.input.schema.json@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/schema/generated/user-prompt-submit.command.output.schema.json@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#userpromptsubmit]"
+      ]
+    }
+  ],
+  "hookHandlerTypes": [
+    {
+      "type": "command",
+      "runs": true,
+      "fields": ["type", "command", "commandWindows", "timeout", "async", "statusMessage", "onFailure", "additionalContextLimit"],
+      "note": "async=true runs in the background (informational output only; never for SessionEnd). timeout in seconds, default 600; SessionEnd/Interrupt default 1 and max 3.",
+      "source": [
+        "[kode: codex-rs/core/config.schema.json#HookHandlerConfig@rust-v0.174.0]",
+        "[kode: codex-rs/hooks/src/engine/discovery.rs@rust-v0.174.0]"
+      ]
+    },
+    {
+      "type": "mcp_tool",
+      "runs": true,
+      "fields": ["type", "server", "tool", "input", "timeout", "statusMessage", "onFailure", "additionalContextLimit"],
+      "note": "Calls a tool on an already-connected MCP server; input templates use ${field.nested}. Not run for SessionEnd (warned and skipped). Errors, missing servers and unavailable tools do not block.",
+      "source": [
+        "[kode: codex-rs/hooks/src/engine/discovery.rs@rust-v0.174.0]",
+        "[docs: https://learn.chatgpt.com/docs/hooks.md#mcp-tool-hooks]"
+      ]
+    },
+    {
+      "type": "prompt",
+      "runs": false,
+      "fields": ["type"],
+      "note": "Accepted by the config schema but skipped at load: 'prompt hooks are not supported yet'.",
+      "source": ["[kode: codex-rs/hooks/src/engine/discovery.rs@rust-v0.174.0]"]
+    },
+    {
+      "type": "agent",
+      "runs": false,
+      "fields": ["type"],
+      "note": "Accepted by the config schema but skipped at load: 'agent hooks are not supported yet'.",
+      "source": ["[kode: codex-rs/hooks/src/engine/discovery.rs@rust-v0.174.0]"]
+    }
+  ],
+  "hookConfig": {
+    "locations": [
+      "/etc/codex/hooks.json",
+      "$CODEX_HOME/hooks.json",
+      "<repo>/.codex/hooks.json (trusted project)",
+      "[hooks] tables in any config.toml layer",
+      "requirements.toml [hooks] (managed)",
+      "plugin hooks/hooks.json"
+    ],
+    "shape": {
+      "hooks.json": "{ description?, hooks: { <Event>: [ { matcher?, hooks: [ handler ] } ] } }",
+      "toml": "[[hooks.<Event>]] matcher = \"...\" + [[hooks.<Event>.hooks]] type = \"command\" ..."
+    },
+    "matcher": "empty, '*' or omitted = all; only [A-Za-z0-9_|] = exact list; otherwise a Rust regex. An invalid regex skips the group with a warning.",
+    "trust": "Non-managed hooks run only after the user reviews and trusts the exact hook hash (/hooks) or --dangerously-bypass-hook-trust; a scaffold cannot pre-trust them. Managed (system/MDM/cloud/requirements) hooks are trusted by policy.",
+    "disable": "[features] hooks = false (codex_hooks is a deprecated alias); requirements.toml can force it.",
+    "bothFormats": "A layer with both hooks.json and inline [hooks] loads both and warns.",
+    "source": [
+      "[docs: https://learn.chatgpt.com/docs/hooks.md#where-codex-looks-for-hooks]",
+      "[kode: codex-rs/hooks/src/engine/matcher.rs@rust-v0.174.0]",
+      "[kode: codex-rs/hooks/src/engine/discovery.rs@rust-v0.174.0]"
+    ]
+  },
+  "configKeys": [
+    {
+      "key": "agents",
+      "type": "AgentsToml",
+      "description": "Agent-related settings (thread limits, etc.)."
+    },
+    {
+      "key": "allow_login_shell",
+      "type": "boolean",
+      "description": "Whether the model may request a login shell for shell-based tools."
+    },
+    {
+      "key": "allow_symlinked_codex_home",
+      "type": "boolean",
+      "description": "Allow macOS sandbox writable roots at or beneath CODEX_HOME to traverse symlinks."
+    },
+    {
+      "key": "analytics",
+      "type": "AnalyticsConfigToml",
+      "description": "When `enabled` is `false`, disables OpenAI analytics across Codex product surfaces on this machine."
+    },
+    {
+      "key": "approval_policy",
+      "type": "AskForApproval",
+      "description": "Default approval policy for executing commands."
+    },
+    {
+      "key": "approvals_reviewer",
+      "type": "ApprovalsReviewer",
+      "description": "Configures who approval requests are routed to for review once they have been escalated."
+    },
+    {
+      "key": "apps",
+      "type": "AppsConfigToml",
+      "description": "Settings for app-specific controls."
+    },
+    {
+      "key": "apps_mcp_product_sku",
+      "type": "string",
+      "description": "Optional product SKU forwarded on host-owned Codex Apps MCP requests."
+    },
+    {
+      "key": "audio",
+      "type": "RealtimeAudioToml",
+      "description": "Machine-local realtime audio device preferences used by realtime voice."
+    },
+    {
+      "key": "auto_review",
+      "type": "AutoReviewToml",
+      "description": "Optional policy instructions for the guardian auto-reviewer."
+    },
+    {
+      "key": "background_terminal_max_timeout",
+      "type": "integer",
+      "description": "Maximum poll window for background terminal output (`write_stdin`), in milliseconds."
+    },
+    {
+      "key": "browser_use",
+      "type": "BrowserUseConfigToml",
+      "description": ""
+    },
+    {
+      "key": "chatgpt_base_url",
+      "type": "string",
+      "description": "Base URL for requests to ChatGPT (as opposed to the OpenAI API)."
+    },
+    {
+      "key": "check_for_update_on_startup",
+      "type": "boolean",
+      "description": "When `true`, checks for Codex updates on startup and surfaces update prompts."
+    },
+    {
+      "key": "cli_auth_credentials_store",
+      "type": "AuthCredentialsStoreMode",
+      "description": "Preferred backend for storing CLI auth credentials."
+    },
+    {
+      "key": "cloud",
+      "type": "CloudToml",
+      "description": "Cloud-owned feature settings."
+    },
+    {
+      "key": "code_mode",
+      "type": "CodeModeToml",
+      "description": "Code Mode session settings."
+    },
+    {
+      "key": "compact_prompt",
+      "type": "string",
+      "description": "Compact prompt used for history compaction."
+    },
+    {
+      "key": "computer_use",
+      "type": "ComputerUseConfigToml",
+      "description": ""
+    },
+    {
+      "key": "daybreak",
+      "type": "boolean",
+      "description": "Default Daybreak preference for new threads and non-interactive turns."
+    },
+    {
+      "key": "default_permissions",
+      "type": "string",
+      "description": "Default permissions profile to apply."
+    },
+    {
+      "key": "desktop",
+      "type": "object",
+      "description": "Opaque desktop settings stored alongside the rest of config.toml."
+    },
+    {
+      "key": "developer_instructions",
+      "type": "string",
+      "description": "Developer instructions inserted as a `developer` role message."
+    },
+    {
+      "key": "disable_paste_burst",
+      "type": "boolean",
+      "description": "Legacy fallback for `tui.disable_paste_burst`."
+    },
+    {
+      "key": "experimental_compact_prompt_file",
+      "type": "AbsolutePathBuf",
+      "description": ""
+    },
+    {
+      "key": "experimental_realtime_start_instructions",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_realtime_webrtc_call_base_url",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_realtime_ws_backend_prompt",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_realtime_ws_base_url",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_realtime_ws_model",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_realtime_ws_startup_context",
+      "type": "string",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_thread_store",
+      "type": "ThreadStoreToml",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "experimental_use_unified_exec_tool",
+      "type": "boolean",
+      "description": ""
+    },
+    {
+      "key": "features",
+      "type": "object",
+      "description": "Centralized feature flags (new)."
+    },
+    {
+      "key": "feedback",
+      "type": "FeedbackConfigToml",
+      "description": "When `false`, disables feedback collection across Codex product surfaces."
+    },
+    {
+      "key": "file_opener",
+      "type": "UriBasedFileOpener",
+      "description": "Optional URI-based file opener."
+    },
+    {
+      "key": "forced_chatgpt_workspace_id",
+      "type": "ForcedChatgptWorkspaceIds",
+      "description": "When set, restricts ChatGPT login to one or more workspace identifiers."
+    },
+    {
+      "key": "forced_login_method",
+      "type": "ForcedLoginMethod",
+      "description": "When set, restricts the login mechanism users may use."
+    },
+    {
+      "key": "ghost_snapshot",
+      "type": "GhostSnapshotToml",
+      "description": "Compatibility-only settings retained so legacy `ghost_snapshot` config still loads."
+    },
+    {
+      "key": "goals",
+      "type": "GoalsToml",
+      "description": "Goal-related settings."
+    },
+    {
+      "key": "hide_agent_reasoning",
+      "type": "boolean",
+      "description": "When set to `true`, `AgentReasoning` events will be hidden from the UI/output."
+    },
+    {
+      "key": "history",
+      "type": "History",
+      "description": "Settings that govern if and what will be written to `~/.codex/history.jsonl`."
+    },
+    {
+      "key": "hooks",
+      "type": "HooksToml",
+      "description": "Lifecycle hooks configured inline in TOML plus user-level overrides."
+    },
+    {
+      "key": "include_apps_instructions",
+      "type": "boolean",
+      "description": "Whether to inject the `<apps_instructions>` developer block."
+    },
+    {
+      "key": "include_collaboration_mode_instructions",
+      "type": "boolean",
+      "description": "Whether to inject the `<collaboration_mode>` developer block."
+    },
+    {
+      "key": "include_environment_context",
+      "type": "boolean",
+      "description": "Whether to inject the `<environment_context>` user block."
+    },
+    {
+      "key": "include_environment_context_time",
+      "type": "boolean",
+      "description": "Whether environment context includes the current date and timezone."
+    },
+    {
+      "key": "include_permissions_instructions",
+      "type": "boolean",
+      "description": "Whether to inject the `<permissions instructions>` developer block."
+    },
+    {
+      "key": "instructions",
+      "type": "string",
+      "description": "System instructions."
+    },
+    {
+      "key": "log_dir",
+      "type": "AbsolutePathBuf",
+      "description": "Directory for log files."
+    },
+    {
+      "key": "marketplaces",
+      "type": "map<MarketplaceConfig>",
+      "description": "User-level marketplace entries keyed by marketplace name."
+    },
+    {
+      "key": "mcp_enterprise_managed_auth",
+      "type": "McpEnterpriseManagedAuthConfig",
+      "description": "Trusted enterprise IdP shared by EMA-enabled MCP servers and plugins."
+    },
+    {
+      "key": "mcp_oauth_callback_port",
+      "type": "integer",
+      "description": "Optional fixed port for the local HTTP callback server used during MCP OAuth login."
+    },
+    {
+      "key": "mcp_oauth_callback_url",
+      "type": "string",
+      "description": "Optional redirect URI to use during MCP OAuth login."
+    },
+    {
+      "key": "mcp_oauth_credentials_store",
+      "type": "OAuthCredentialsStoreMode",
+      "description": "Preferred backend for storing MCP OAuth credentials."
+    },
+    {
+      "key": "mcp_optional_startup_grace_ms",
+      "type": "integer",
+      "description": "Milliseconds to wait for optional MCP servers while building the initial tool catalog."
+    },
+    {
+      "key": "mcp_servers",
+      "type": "map<RawMcpServerConfig>",
+      "description": "Definition for MCP servers that Codex can reach out to for tool calls."
+    },
+    {
+      "key": "memories",
+      "type": "MemoriesToml",
+      "description": "Memories subsystem settings."
+    },
+    {
+      "key": "model",
+      "type": "string",
+      "description": "Optional override of model selection."
+    },
+    {
+      "key": "model_auto_compact_token_limit",
+      "type": "integer",
+      "description": "Token usage threshold triggering auto-compaction of conversation history."
+    },
+    {
+      "key": "model_auto_compact_token_limit_scope",
+      "type": "AutoCompactTokenLimitScope",
+      "description": "Controls whether the auto-compaction limit applies to the full context or only to tokens after the carried prefix in the current compaction window."
+    },
+    {
+      "key": "model_catalog_json",
+      "type": "AbsolutePathBuf",
+      "description": "Optional path to a JSON model catalog (applied on startup only)."
+    },
+    {
+      "key": "model_context_window",
+      "type": "integer",
+      "description": "Size of the context window for the model, in tokens."
+    },
+    {
+      "key": "model_instructions_file",
+      "type": "AbsolutePathBuf",
+      "description": "Optional path to a file containing model instructions that will override the built-in instructions for the selected model."
+    },
+    {
+      "key": "model_post_turn_compact_threshold_percent",
+      "type": "integer",
+      "description": "Percentage of the usable context window that triggers compaction after a final response."
+    },
+    {
+      "key": "model_provider",
+      "type": "string",
+      "description": "Provider to use from the model_providers map."
+    },
+    {
+      "key": "model_providers",
+      "type": "map<ModelProviderInfo>",
+      "description": "User-defined provider entries that extend the built-in list."
+    },
+    {
+      "key": "model_reasoning_effort",
+      "type": "ReasoningEffort",
+      "description": ""
+    },
+    {
+      "key": "model_reasoning_summary",
+      "type": "ReasoningSummary",
+      "description": ""
+    },
+    {
+      "key": "model_verbosity",
+      "type": "Verbosity",
+      "description": "Optional verbosity control for GPT-5 models (Responses API `text.verbosity`)."
+    },
+    {
+      "key": "notice",
+      "type": "Notice",
+      "description": "Collection of in-product notices (different from notifications) See [`crate::types::Notice`] for more details"
+    },
+    {
+      "key": "notify",
+      "type": "array<string>",
+      "description": "Optional external command to spawn for end-user notifications."
+    },
+    {
+      "key": "openai_base_url",
+      "type": "string",
+      "description": "Base URL override for the built-in `openai` model provider."
+    },
+    {
+      "key": "orchestrator",
+      "type": "OrchestratorToml",
+      "description": "Orchestrator-owned feature settings."
+    },
+    {
+      "key": "oss_provider",
+      "type": "string",
+      "description": "Preferred OSS provider for local models, e.g."
+    },
+    {
+      "key": "otel",
+      "type": "OtelConfigToml",
+      "description": "OTEL configuration."
+    },
+    {
+      "key": "permissions",
+      "type": "PermissionsToml",
+      "description": "Named permissions profiles."
+    },
+    {
+      "key": "personality",
+      "type": "Personality",
+      "description": "Deprecated: `friendly` and `pragmatic` no longer select a style."
+    },
+    {
+      "key": "plan_mode_reasoning_effort",
+      "type": "ReasoningEffort",
+      "description": ""
+    },
+    {
+      "key": "plugins",
+      "type": "PluginsConfigToml",
+      "description": "Default and per-plugin settings keyed by exact `<plugin>@<marketplace>` IDs."
+    },
+    {
+      "key": "profile",
+      "type": "string",
+      "description": "Profile to use from the `profiles` map."
+    },
+    {
+      "key": "profiles",
+      "type": "map<ConfigProfile>",
+      "description": "Named profiles to facilitate switching between different configurations."
+    },
+    {
+      "key": "project_doc_fallback_filenames",
+      "type": "array<string>",
+      "description": "Ordered list of fallback filenames to look for when AGENTS.md is missing."
+    },
+    {
+      "key": "project_doc_max_bytes",
+      "type": "integer",
+      "description": "Maximum total bytes of project instruction content across all selected environments."
+    },
+    {
+      "key": "project_root_markers",
+      "type": "array<string>",
+      "description": "Markers used to detect the project root when searching parent directories for `.codex` folders."
+    },
+    {
+      "key": "projects",
+      "type": "map<ProjectConfig>",
+      "description": ""
+    },
+    {
+      "key": "realtime",
+      "type": "RealtimeToml",
+      "description": "Experimental / do not use."
+    },
+    {
+      "key": "responses",
+      "type": "ResponsesToml",
+      "description": "Controls how Codex processes model responses."
+    },
+    {
+      "key": "responses_api_metadata",
+      "type": "map<string>",
+      "description": "Bounded, product-owned metadata attached to every Responses API request."
+    },
+    {
+      "key": "review_model",
+      "type": "string",
+      "description": "Review model override used by the `/review` feature."
+    },
+    {
+      "key": "rollout_trace",
+      "type": "RolloutTraceToml",
+      "description": "Capture limits for local rollout traces when recording is enabled."
+    },
+    {
+      "key": "sandbox_mode",
+      "type": "SandboxMode",
+      "description": "Sandbox mode to use."
+    },
+    {
+      "key": "sandbox_workspace_write",
+      "type": "SandboxWorkspaceWrite",
+      "description": "Sandbox configuration to apply if `sandbox` is `WorkspaceWrite`."
+    },
+    {
+      "key": "service_tier",
+      "type": "string",
+      "description": "Optional explicit service tier request id for new turns (for example `default`, `priority`, or `flex`; legacy `fast` also works)."
+    },
+    {
+      "key": "shell_environment_policy",
+      "type": "ShellEnvironmentPolicyToml",
+      "description": ""
+    },
+    {
+      "key": "show_raw_agent_reasoning",
+      "type": "boolean",
+      "description": "When set to `true`, `AgentReasoningRawContentEvent` events will be shown in the UI/output."
+    },
+    {
+      "key": "skills",
+      "type": "SkillsConfig",
+      "description": "User-level skill config entries keyed by SKILL.md path."
+    },
+    {
+      "key": "sqlite_home",
+      "type": "AbsolutePathBuf",
+      "description": "Directory where Codex stores the SQLite state DB."
+    },
+    {
+      "key": "suppress_unstable_features_warning",
+      "type": "boolean",
+      "description": "Suppress warnings about unstable (under development) features."
+    },
+    {
+      "key": "thread_unload_delay_secs",
+      "type": "integer",
+      "description": "Seconds a thread must have no subscribers and no activity before app-server unloads it."
+    },
+    {
+      "key": "tool_output_token_limit",
+      "type": "integer",
+      "description": "Token budget applied when storing tool/function outputs in the context manager."
+    },
+    {
+      "key": "tool_suggest",
+      "type": "ToolSuggestConfig",
+      "description": "Additional discoverable tools that can be suggested for installation."
+    },
+    {
+      "key": "tools",
+      "type": "ToolsToml",
+      "description": "Nested tools section for feature toggles"
+    },
+    {
+      "key": "tui",
+      "type": "Tui",
+      "description": "Collection of settings that are specific to the TUI."
+    },
+    {
+      "key": "web_search",
+      "type": "WebSearchMode",
+      "description": "Controls the web search tool mode: disabled, cached, indexed, or live."
+    },
+    {
+      "key": "windows",
+      "type": "WindowsToml",
+      "description": "Windows-specific configuration."
+    }
+  ],
+  "projectHonouredKeys": {
+    "rule": "Every top-level key in configKeys except userOnlyKeys, in trusted projects only.",
+    "keys": [
+      "agents",
+      "allow_login_shell",
+      "allow_symlinked_codex_home",
+      "analytics",
+      "approval_policy",
+      "approvals_reviewer",
+      "apps",
+      "audio",
+      "auto_review",
+      "background_terminal_max_timeout",
+      "browser_use",
+      "check_for_update_on_startup",
+      "cli_auth_credentials_store",
+      "cloud",
+      "code_mode",
+      "compact_prompt",
+      "computer_use",
+      "daybreak",
+      "default_permissions",
+      "desktop",
+      "developer_instructions",
+      "disable_paste_burst",
+      "experimental_compact_prompt_file",
+      "experimental_realtime_start_instructions",
+      "experimental_realtime_ws_backend_prompt",
+      "experimental_realtime_ws_model",
+      "experimental_realtime_ws_startup_context",
+      "experimental_thread_store",
+      "experimental_use_unified_exec_tool",
+      "features",
+      "feedback",
+      "file_opener",
+      "forced_chatgpt_workspace_id",
+      "forced_login_method",
+      "ghost_snapshot",
+      "goals",
+      "hide_agent_reasoning",
+      "history",
+      "hooks",
+      "include_apps_instructions",
+      "include_collaboration_mode_instructions",
+      "include_environment_context",
+      "include_environment_context_time",
+      "include_permissions_instructions",
+      "instructions",
+      "log_dir",
+      "marketplaces",
+      "mcp_enterprise_managed_auth",
+      "mcp_oauth_callback_port",
+      "mcp_oauth_callback_url",
+      "mcp_oauth_credentials_store",
+      "mcp_optional_startup_grace_ms",
+      "mcp_servers",
+      "memories",
+      "model",
+      "model_auto_compact_token_limit",
+      "model_auto_compact_token_limit_scope",
+      "model_catalog_json",
+      "model_context_window",
+      "model_instructions_file",
+      "model_post_turn_compact_threshold_percent",
+      "model_reasoning_effort",
+      "model_reasoning_summary",
+      "model_verbosity",
+      "notice",
+      "orchestrator",
+      "oss_provider",
+      "permissions",
+      "personality",
+      "plan_mode_reasoning_effort",
+      "plugins",
+      "project_doc_fallback_filenames",
+      "project_doc_max_bytes",
+      "project_root_markers",
+      "projects",
+      "realtime",
+      "responses",
+      "review_model",
+      "rollout_trace",
+      "sandbox_mode",
+      "sandbox_workspace_write",
+      "service_tier",
+      "shell_environment_policy",
+      "show_raw_agent_reasoning",
+      "skills",
+      "sqlite_home",
+      "suppress_unstable_features_warning",
+      "thread_unload_delay_secs",
+      "tool_output_token_limit",
+      "tool_suggest",
+      "tools",
+      "tui",
+      "web_search",
+      "windows"
+    ],
+    "partiallyFiltered": [
+      "features.shell_snapshot (when a credential broker is enabled)",
+      "features.respect_system_proxy",
+      "features.system_proxy_fallback",
+      "features.credential_masking",
+      "features.guardianv3.{max_instruction_tokens,shadow_board_limit_mib,shadow_enabled}",
+      "features.guardianv3.housekeeper.routing_instructions",
+      "features.guardianv3.reviewer.retrieval_instructions",
+      "features.multi_agent_v2.message_board_remote",
+      "features.network_proxy.{credential_broker,credentials}",
+      "shell_environment_policy.experimental_use_profile (credential broker enabled)",
+      "shell_environment_policy.set.{ZDOTDIR,BASH_ENV,provider env keys} (credential broker enabled)",
+      "tui.keymap.chat.{previous_permission_mode,next_permission_mode}"
+    ],
+    "trust": {
+      "rule": "Project .codex/ layers (config.toml, hooks.json, rules/) load only when the project is trusted (projects.\"<path>\".trust_level = \"trusted\" in user config); untrusted projects skip them.",
+      "source": [
+        "[docs: https://learn.chatgpt.com/docs/config-file/config-advanced.md#project-config-files-codexconfigtoml]",
+        "[lokal: codex mcp list / codex debug prompt-input with a trusted vs untrusted CODEX_HOME, see reference-verified.md Spike]"
+      ]
+    },
+    "source": ["[kode: codex-rs/config/src/loader/mod.rs@rust-v0.174.0]"]
+  },
+  "userOnlyKeys": {
+    "keys": [
+      "apps_mcp_product_sku",
+      "chatgpt_base_url",
+      "experimental_realtime_webrtc_call_base_url",
+      "experimental_realtime_ws_base_url",
+      "model_provider",
+      "model_providers",
+      "notify",
+      "openai_base_url",
+      "otel",
+      "profile",
+      "profiles",
+      "responses_api_metadata"
+    ],
+    "docsList": [
+      "openai_base_url",
+      "chatgpt_base_url",
+      "apps_mcp_product_sku",
+      "model_provider",
+      "model_providers",
+      "notify",
+      "profile",
+      "profiles",
+      "experimental_realtime_ws_base_url",
+      "otel"
+    ],
+    "docsMissing": ["experimental_realtime_webrtc_call_base_url", "responses_api_metadata"],
+    "note": "Removed from project-local config with a startup warning (sanitize_project_config); still honoured from user, system, managed and runtime layers.",
+    "source": [
+      "[kode: codex-rs/config/src/loader/mod.rs@rust-v0.174.0]",
+      "[docs: https://learn.chatgpt.com/docs/config-file/config-advanced.md#project-config-files-codexconfigtoml]"
+    ]
+  },
+  "approvalPolicies": {
+    "values": ["on-request", "never", "granular"],
+    "granular": ["mcp_elicitations", "request_permissions", "rules", "sandbox_approval", "skill_approval"],
+    "removed": ["untrusted", "on-failure"],
+    "note": "approval_policy = \"untrusted\" is rejected by the schema and by the binary ('no longer supported; remove this setting'). 'untrusted' stays valid only inside requirements.toml allowed_approval_policies.",
+    "reviewers": ["user", "auto_review", "guardian_subagent"],
+    "source": [
+      "[kode: codex-rs/core/config.schema.json#AskForApproval@rust-v0.174.0]",
+      "[docs: https://learn.chatgpt.com/docs/config-file/config-reference.md#configtoml]"
+    ]
+  },
+  "sandboxModes": {
+    "modes": ["read-only", "workspace-write", "danger-full-access"],
+    "workspaceWriteKeys": ["exclude_slash_tmp", "exclude_tmpdir_env_var", "network_access", "writable_roots"],
+    "permissionProfiles": {
+      "builtin": [":read-only", ":workspace", ":danger-full-access"],
+      "customKeys": ["credentials", "description", "extends", "filesystem", "network", "workspace_roots"],
+      "keys": ["default_permissions", "permissions.<name>"]
+    },
+    "webSearchModes": ["disabled", "cached", "indexed", "live"],
+    "source": [
+      "[kode: codex-rs/core/config.schema.json#SandboxMode@rust-v0.174.0]",
+      "[docs: https://learn.chatgpt.com/docs/permissions.md]"
+    ]
+  },
+  "rules": {
+    "locations": [
+      "$CODEX_HOME/rules/*.rules (user)",
+      "<repo>/.codex/rules/*.rules (trusted project only)",
+      "rules/ next to any active config layer (system, team config)"
+    ],
+    "language": "Starlark",
+    "function": "prefix_rule",
+    "fields": {
+      "pattern": "required, non-empty list; each element is a literal string or a list of alternatives (union at that position)",
+      "decision": "allow (default) | prompt | forbidden; the strictest matching decision wins (forbidden > prompt > allow)",
+      "justification": "optional non-empty string",
+      "match": "optional list of example commands that MUST match some rule (checked at load; a non-matching example is a load error)",
+      "not_match": "optional list of examples that must not match"
+    },
+    "shellWrappers": "bash/zsh/sh -c/-lc scripts made only of plain words joined by && || ; | are split and each command is evaluated; anything with redirection, substitution, variables, wildcards or control flow is evaluated as one [shell,-lc,script] invocation",
+    "check": "codex execpolicy check --pretty --rules <file> -- <command...>  (offline; exit 1 with a parse error for a bad file)",
+    "requirementsRules": "requirements.toml [rules].prefix_rules: decision is required and may only restrict (prompt|forbidden)",
+    "source": [
+      "[docs: https://learn.chatgpt.com/docs/agent-configuration/rules.md]",
+      "[docs: https://learn.chatgpt.com/docs/enterprise/managed-configuration.md#enforce-command-rules-from-requirements]",
+      "[lokal: codex execpolicy check, see Spike]"
+    ]
+  },
+  "skill": {
+    "locations": [
+      {
+        "scope": "REPO",
+        "path": "$CWD/.agents/skills, every parent up to $REPO_ROOT/.agents/skills"
+      },
+      {
+        "scope": "USER",
+        "path": "$HOME/.agents/skills"
+      },
+      {
+        "scope": "ADMIN",
+        "path": "/etc/codex/skills"
+      },
+      {
+        "scope": "SYSTEM",
+        "path": "bundled (skill-creator, skill-installer)"
+      },
+      {
+        "scope": "PLUGIN",
+        "path": "<plugin>/skills/<name>/SKILL.md"
+      }
+    ],
+    "file": "<dir>/SKILL.md with YAML frontmatter",
+    "frontmatter": {
+      "required": ["name", "description"],
+      "note": "Only name and description are documented as frontmatter; extra metadata goes in agents/openai.yaml."
+    },
+    "optionalMetadataFile": "agents/openai.yaml: interface{display_name,short_description,icon_small,icon_large,brand_color,default_prompt}, policy.allow_implicit_invocation (default true), dependencies.tools[]",
+    "dirs": ["scripts/", "references/", "assets/", "agents/"],
+    "sameNameRule": "Skills with the same name are not merged; both appear.",
+    "disable": "[[skills.config]] entries with exactly one selector (path or name) and enabled=false; skills.bundled.enabled=false; skills.include_instructions=false",
+    "source": [
+      "[docs: https://learn.chatgpt.com/docs/build-skills.md#where-codex-loads-local-skills]",
+      "[docs: https://learn.chatgpt.com/docs/build-skills.md#optional-metadata]",
+      "[kode: codex-rs/core/config.schema.json#SkillsConfig@rust-v0.174.0]"
+    ]
+  },
+  "agent": {
+    "locations": [
+      "~/.codex/agents/*.toml (user)",
+      "<repo>/.codex/agents/*.toml (project)",
+      "[agents.<name>] in config.toml with config_file pointing to a role file"
+    ],
+    "requiredFields": ["name", "description", "developer_instructions"],
+    "optionalFields": [
+      "model",
+      "model_reasoning_effort",
+      "model_reasoning_summary",
+      "model_verbosity",
+      "features.{shell_tool,apps,plugins,memories,request_permissions_tool}",
+      "skills.config",
+      "skills.bundled.enabled",
+      "skills.include_instructions"
+    ],
+    "ignoredInAgentFile": ["sandbox_mode", "approval_policy", "model_provider", "mcp_servers"],
+    "ignoredNote": "Documented as not overriding the parent session. [uverifisert in code: the agent-file loader is not part of the pinned files; checked only in docs and with key names of a local agent file]",
+    "builtin": ["default", "worker", "explorer"],
+    "configRoleKeys": ["config_file", "description", "nickname_candidates"],
+    "globalKeys": [
+      "default_subagent_model",
+      "default_subagent_reasoning_effort",
+      "enabled",
+      "interrupt_message",
+      "max_concurrent_threads_per_session",
+      "max_depth"
+    ],
+    "schemaFile": null,
+    "source": [
+      "[docs: https://learn.chatgpt.com/docs/agent-configuration/subagents.md#custom-agents]",
+      "[kode: codex-rs/core/config.schema.json#AgentRoleToml@rust-v0.174.0]"
+    ]
+  },
+  "plugin": {
+    "manifest": {
+      "portable": "plugin.json at plugin root with $schema https://agent-plugins.org/schemas/1.0.0/plugin.schema.json; OpenAI-specific settings under extensions.com.openai; components found by convention (skills/, mcp.json)",
+      "legacyCodex": ".codex-plugin/plugin.json (supported compatibility fallback); a .claude-plugin/plugin.json is also read by the loader",
+      "legacyFields": ["name", "version", "description", "keywords", "skills", "mcpServers", "apps", "hooks", "interface", "extensions"],
+      "interfaceFields": [
+        "displayName",
+        "shortDescription",
+        "longDescription",
+        "developerName",
+        "category",
+        "capabilities",
+        "websiteURL",
+        "privacyPolicyURL",
+        "termsOfServiceURL",
+        "defaultPrompt",
+        "brandColor",
+        "composerIcon",
+        "logo",
+        "logoDark",
+        "screenshots"
+      ],
+      "pathRule": "paths start with ./ and stay inside the plugin root",
+      "hooks": "hooks/hooks.json by default; a manifest 'hooks' entry (path, path array, inline object) replaces the default. Env: PLUGIN_ROOT, PLUGIN_DATA (+ CLAUDE_PLUGIN_ROOT/DATA). Bundled hooks need trust review like any non-managed hook.",
+      "source": [
+        "[kode: codex-rs/core-plugins/src/manifest.rs@rust-v0.174.0]",
+        "[docs: https://developers.openai.com/plugins/build/plugins.md#plugin-structure]"
+      ]
+    },
+    "marketplace": {
+      "files": [
+        ".agents/plugins/marketplace.json (repo)",
+        "~/.agents/plugins/marketplace.json (personal)",
+        ".claude-plugin/marketplace.json (legacy-compatible)"
+      ],
+      "entryFields": [
+        "name",
+        "source",
+        "policy.installation (AVAILABLE|INSTALLED_BY_DEFAULT|NOT_AVAILABLE)",
+        "policy.authentication (ON_INSTALL|...)",
+        "category"
+      ],
+      "sourceForms": [
+        {
+          "source": "local",
+          "fields": ["path"],
+          "pinned": false
+        },
+        {
+          "source": "url",
+          "fields": ["url", "ref", "sha"],
+          "pinned": "ref or sha"
+        },
+        {
+          "source": "git-subdir",
+          "fields": ["url", "path", "ref", "sha"],
+          "pinned": "ref or sha"
+        },
+        {
+          "source": "npm",
+          "fields": ["package", "version", "registry"],
+          "pinned": "version (exact, range or dist-tag)"
+        }
+      ],
+      "source": ["[docs: https://developers.openai.com/plugins/build/plugins.md#marketplace-metadata]"]
+    },
+    "cli": {
+      "install": "codex plugin add <PLUGIN@MARKETPLACE> | codex plugin add <PLUGIN> --marketplace <MARKETPLACE> [--json]",
+      "list": "codex plugin list [--marketplace <M>] [--available] [--json]",
+      "remove": "codex plugin remove <PLUGIN@MARKETPLACE> [--json]",
+      "marketplaces": [
+        "codex plugin marketplace add <SOURCE> [--ref <REF>] [--sparse <PATH>]... [--json]   (SOURCE: local path, owner/repo[@ref], HTTPS Git URL, SSH Git URL)",
+        "codex plugin marketplace list",
+        "codex plugin marketplace upgrade [NAME] [--json]",
+        "codex plugin marketplace remove NAME"
+      ],
+      "noInstallSubcommand": "There is no 'codex plugin install'; the subcommand is 'add'.",
+      "source": [
+        "[lokal: codex plugin --help and each subcommand --help, codex-cli 0.174.0]",
+        "[kode: codex-rs/cli/src/plugin_cmd.rs@rust-v0.174.0]"
+      ]
+    },
+    "config": {
+      "enable": "[plugins.\"<plugin>@<marketplace>\"] enabled = true|false (user, trusted project, system or cloud config)",
+      "marketplaces": "[marketplaces.<name>] source_type, source, ref, sparse_paths, auto_update, last_revision, last_updated",
+      "pluginKeys": ["apps", "auto_provision", "enabled", "mcp_servers", "release_id", "remote_plugin_id"],
+      "marketplaceKeys": ["auto_update", "last_revision", "last_updated", "ref", "source", "source_type", "sparse_paths"],
+      "source": [
+        "[kode: codex-rs/core/config.schema.json#PluginConfig@rust-v0.174.0]",
+        "[kode: codex-rs/core/config.schema.json#MarketplaceConfig@rust-v0.174.0]"
+      ]
+    },
+    "install": "Installed copy lives at $CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/ (version 'local' for local sources, manifest version otherwise).",
+    "pinning": {
+      "marketplaceGit": "--ref <REF> on marketplace add, or owner/repo@ref; stored as marketplaces.<name>.ref. 'marketplace upgrade' refreshes Git snapshots (last_revision records the activated revision).",
+      "entry": "git url/git-subdir entries accept ref or sha; npm entries accept version.",
+      "installCommand": "codex plugin add takes no version or sha argument; the pin lives in the marketplace.",
+      "shaViaRefFlag": "[uverifisert] whether --ref accepts a raw commit sha (clone_source takes ref_name; only branches/tags are documented)"
+    },
+    "hookTrust": "Plugin hooks are non-managed: skipped until the user reviews and trusts the current hook hash in /hooks; a changed bundled script requires a new review."
+  },
+  "mcp": {
+    "table": "[mcp_servers.<id>]",
+    "keys": [
+      "args",
+      "auth",
+      "bearer_token_env_var",
+      "command",
+      "cwd",
+      "default_tools_approval_mode",
+      "disabled_tools",
+      "enabled",
+      "enabled_tools",
+      "env",
+      "env_http_headers",
+      "env_vars",
+      "environment_id",
+      "http_headers",
+      "http_headers_helper",
+      "http_headers_helper_env_vars",
+      "name",
+      "oauth",
+      "oauth_resource",
+      "omit_tools_from",
+      "required",
+      "scopes",
+      "startup_readiness",
+      "startup_timeout_ms",
+      "startup_timeout_sec",
+      "supports_parallel_tool_calls",
+      "tool_input_schema_max_bytes",
+      "tool_timeout_sec",
+      "tools",
+      "url"
+    ],
+    "strict": true,
+    "transports": {
+      "stdio": ["command", "args", "env", "env_vars", "cwd"],
+      "streamable_http": ["url", "bearer_token_env_var", "http_headers", "env_http_headers"]
+    },
+    "toolKeys": ["approval_mode", "output_token_limit"],
+    "source": [
+      "[kode: codex-rs/core/config.schema.json#RawMcpServerConfig@rust-v0.174.0]",
+      "[docs: https://learn.chatgpt.com/docs/extend/mcp.md#streamable-http-servers]"
+    ],
+    "removed": "codex mcp-server and the codex-mcp-server binary are removed; use app-server. [docs: https://learn.chatgpt.com/docs/mcp-server.md]"
+  },
+  "managed": {
+    "requirementsKeys": [
+      "config_server",
+      "config_server.base_url",
+      "config_server.oauth",
+      "config_server.oauth.authorization_url",
+      "config_server.oauth.token_url",
+      "config_server.oauth.client_id",
+      "config_server.oauth.scopes",
+      "config_server.oauth.resource",
+      "config_server.oauth.redirect_port",
+      "sqlite_home",
+      "unsafe_enforce_sqlite_journal_mode",
+      "log_dir",
+      "model_catalog_json",
+      "check_for_update_on_startup",
+      "allow_login_shell",
+      "allowed_login_methods",
+      "allowed_chatgpt_workspaces",
+      "cli_auth_credentials_store",
+      "chatgpt_base_url",
+      "feedback",
+      "feedback.enabled",
+      "allowed_approval_policies",
+      "allowed_approvals_reviewers",
+      "guardian_policy_config",
+      "additional_developer_instructions",
+      "auto_review",
+      "auto_review.required_on_models",
+      "auto_review.ignore_rules",
+      "allowed_permission_profiles",
+      "allowed_permission_profiles.<name>",
+      "default_permissions",
+      "enforce_residency",
+      "model_provider",
+      "model_providers",
+      "model_providers.<id>",
+      "models",
+      "models.new_thread",
+      "models.new_thread.model",
+      "models.new_thread.model_reasoning_effort",
+      "models.new_thread.service_tier",
+      "permissions",
+      "permissions.<name>",
+      "allowed_sandbox_modes",
+      "windows",
+      "windows.allowed_sandbox_implementations",
+      "windows.allow_mxc",
+      "windows.require_mxc",
+      "remote_sandbox_config",
+      "remote_sandbox_config[].hostname_patterns",
+      "remote_sandbox_config[].allowed_sandbox_modes",
+      "allowed_web_search_modes",
+      "allow_managed_hooks_only",
+      "allow_appshots",
+      "allow_remote_control",
+      "allow_browser_and_computer_use",
+      "features.plugin_sharing",
+      "features",
+      "features.<name>",
+      "features.apps",
+      "features.api_key_cyber_access_programs",
+      "features.in_app_updates",
+      "features.in_app_browser",
+      "features.browser_annotation_api",
+      "features.in_app_chat",
+      "features.in_app_dictation",
+      "features.in_app_voice",
+      "features.in_app_local_automation",
+      "features.browser_use",
+      "features.browser_use_external",
+      "features.browser_use_full_cdp_access",
+      "features.fast_mode",
+      "features.ultrafast_mode",
+      "features.standalone_web_search",
+      "features.guardian_approval",
+      "features.memories",
+      "features.multi_agent",
+      "features.plugins",
+      "features.remote_plugin",
+      "features.realtime_conversation",
+      "features.computer_use",
+      "features.workspace_dependencies",
+      "in_app_browser",
+      "in_app_browser.allow_external_browser_settings_import",
+      "browser_use",
+      "browser_use.extension",
+      "browser_use.extension.request_headers",
+      "browser_use.extension.request_headers[].name",
+      "browser_use.extension.request_headers[].value",
+      "browser_use.allow_webmcp",
+      "browser_use.allow_history_access",
+      "browser_use.disable_auto_review",
+      "browser_use.allow_global_persistent_approval",
+      "browser_use.default_origin_policy",
+      "browser_use.default_origin_policy.access",
+      "browser_use.default_origin_policy.downloads",
+      "browser_use.default_origin_policy.uploads",
+      "browser_use.default_origin_policy.full_cdp_access",
+      "browser_use.default_origin_policy.auto_review",
+      "browser_use.default_origin_policy.persistent_approval",
+      "browser_use.default_origin_policy.access_approval_lifetime",
+      "browser_use.origins",
+      "browser_use.origins.<pattern>",
+      "browser_use.origins.<pattern>.access",
+      "browser_use.origins.<pattern>.downloads",
+      "browser_use.origins.<pattern>.uploads",
+      "browser_use.origins.<pattern>.full_cdp_access",
+      "browser_use.origins.<pattern>.auto_review",
+      "browser_use.origins.<pattern>.persistent_approval",
+      "browser_use.origins.<pattern>.access_approval_lifetime",
+      "computer_use",
+      "computer_use.allow_locked_computer_use",
+      "computer_use.allow_persistent_approval",
+      "computer_use.default_app_access",
+      "computer_use.macos",
+      "computer_use.macos.bundle_ids",
+      "computer_use.macos.bundle_ids.<bundle-id>",
+      "computer_use.windows",
+      "computer_use.windows.aumids",
+      "computer_use.windows.aumids.<aumid>",
+      "computer_use.windows.exes",
+      "computer_use.windows.exes[].publisher_name",
+      "computer_use.windows.exes[].product_name",
+      "computer_use.windows.exes[].binary_name",
+      "computer_use.windows.exes[].access",
+      "application",
+      "application.storage",
+      "application.storage.default_project_parent",
+      "application.storage.projectless_workspace_root",
+      "application.network",
+      "application.network.enabled",
+      "application.network.domains",
+      "application.network.domains.<domain>",
+      "otel",
+      "otel.environment",
+      "otel.exporter",
+      "otel.trace_exporter",
+      "otel.metrics_exporter",
+      "otel.headers_helper",
+      "otel.headers_helper_refresh_interval_ms",
+      "otel.log_sse_deltas",
+      "otel.log_user_prompt",
+      "otel.log_agent_responses",
+      "otel.log_guardian_assessments",
+      "otel.tool_result",
+      "otel.tool_result.max_bytes",
+      "otel.span_attributes",
+      "otel.tracestate",
+      "network_proxy",
+      "network_proxy.enabled",
+      "network_proxy.http_port",
+      "network_proxy.socks_port",
+      "network_proxy.allow_upstream_proxy",
+      "network_proxy.dangerously_allow_non_loopback_proxy",
+      "network_proxy.dangerously_allow_all_unix_sockets",
+      "network_proxy.domains",
+      "network_proxy.domains.<pattern>",
+      "network_proxy.review_domains",
+      "network_proxy.allowed_domains",
+      "network_proxy.denied_domains",
+      "network_proxy.managed_allowed_domains_only",
+      "network_proxy.unix_sockets",
+      "network_proxy.unix_sockets.<path>",
+      "network_proxy.allow_local_binding",
+      "hooks",
+      "hooks.managed_dir",
+      "hooks.windows_managed_dir",
+      "hooks.<Event>",
+      "hooks.<Event>[].hooks",
+      "hooks.<Event>[].hooks[].async",
+      "hooks.<Event>[].hooks[].additionalContextLimit",
+      "hooks.<Event>[].hooks[].commandWindows",
+      "permissions.filesystem.deny_read",
+      "mcp_servers",
+      "mcp_servers.<id>.identity",
+      "mcp_servers.<id>.identity.command",
+      "mcp_servers.<id>.identity.command.executable",
+      "mcp_servers.<id>.identity.command.args",
+      "mcp_servers.<id>.identity.command.args[].match",
+      "mcp_servers.<id>.identity.command.args[].value",
+      "mcp_servers.<id>.identity.command.args[].expression",
+      "mcp_servers.<id>.identity.url",
+      "mcp_servers.<id>.identity.url.match",
+      "mcp_servers.<id>.identity.url.value",
+      "mcp_servers.<id>.identity.url.expression",
+      "plugins",
+      "plugins.<plugin>.mcp_servers",
+      "plugins.<plugin>.mcp_servers.<server>.identity",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command.executable",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command.args",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command.args[].match",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command.args[].value",
+      "plugins.<plugin>.mcp_servers.<server>.identity.command.args[].expression",
+      "plugins.<plugin>.mcp_servers.<server>.identity.url",
+      "plugins.<plugin>.mcp_servers.<server>.identity.url.match",
+      "plugins.<plugin>.mcp_servers.<server>.identity.url.value",
+      "plugins.<plugin>.mcp_servers.<server>.identity.url.expression",
+      "marketplaces",
+      "marketplaces.restrict_to_allowed_sources",
+      "marketplaces.allowed_sources",
+      "marketplaces.allowed_sources.<name>",
+      "marketplaces.allowed_sources.<name>.source",
+      "marketplaces.allowed_sources.<name>.url",
+      "marketplaces.allowed_sources.<name>.ref",
+      "marketplaces.allowed_sources.<name>.host_pattern",
+      "marketplaces.allowed_sources.<name>.path",
+      "apps",
+      "apps.<id>.enabled",
+      "apps.<id>.tools.<tool>.approval_mode",
+      "rules",
+      "rules.prefix_rules",
+      "rules.prefix_rules[].pattern",
+      "rules.prefix_rules[].pattern[].token",
+      "rules.prefix_rules[].pattern[].any_of",
+      "rules.prefix_rules[].decision",
+      "rules.prefix_rules[].justification"
+    ],
+    "hookKeys": [
+      "allow_managed_hooks_only",
+      "features.hooks",
+      "hooks.managed_dir",
+      "hooks.windows_managed_dir",
+      "hooks.<Event>[] (same shape as config.toml)"
+    ],
+    "locations": [
+      {
+        "scope": "system requirements",
+        "path": "/etc/codex/requirements.toml (Unix), %ProgramData%\\OpenAI\\Codex\\requirements.toml (Windows)"
+      },
+      {
+        "scope": "cloud bundle",
+        "path": "Agent Security requirements"
+      },
+      {
+        "scope": "legacy managed defaults",
+        "path": "/etc/codex/managed_config.toml (Unix), ~/.codex/managed_config.toml (other); approval_policy/approvals_reviewer/sandbox_mode are reinterpreted as requirements"
+      },
+      {
+        "scope": "macOS MDM",
+        "path": "com.openai.codex:requirements_toml_base64 (highest precedence); config_toml_base64 for managed config"
+      }
+    ],
+    "precedenceLowToHigh": ["system requirements.toml", "cloud config bundle", "legacy managed_config.toml", "macOS MDM"],
+    "systemOnlyFiles": ["/etc/codex/config.toml", "/etc/codex/hooks.json", "/etc/codex/skills"],
+    "source": [
+      "[docs: https://learn.chatgpt.com/docs/enterprise/managed-configuration.md#locations-and-precedence]",
+      "[docs: https://learn.chatgpt.com/docs/config-file/config-reference.md#requirementstoml]",
+      "[kode: codex-rs/config/src/loader/mod.rs@rust-v0.174.0]"
+    ]
+  },
+  "control": {
+    "interactive": "codex [PROMPT]",
+    "headless": {
+      "command": "codex exec [PROMPT|-]",
+      "flags": [
+        "--json",
+        "--output-schema <FILE>",
+        "-o/--output-last-message <FILE>",
+        "-m/--model",
+        "-p/--profile",
+        "-s/--sandbox read-only|workspace-write|danger-full-access",
+        "-C/--cd",
+        "--add-dir",
+        "--skip-git-repo-check",
+        "--ephemeral",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--strict-config",
+        "--dangerously-bypass-approvals-and-sandbox",
+        "--dangerously-bypass-hook-trust",
+        "--approve-for-me",
+        "-c key=value",
+        "--enable/--disable FEATURE",
+        "--color"
+      ],
+      "jsonEvents": ["thread.started", "turn.started", "turn.completed", "turn.failed", "item.*", "error"],
+      "auth": "CODEX_API_KEY env var for exec",
+      "source": ["[lokal: codex exec --help]", "[docs: https://learn.chatgpt.com/docs/non-interactive-mode.md]"]
+    },
+    "appServer": {
+      "command": "codex app-server [--listen stdio://|ws://IP:PORT|unix://[PATH]|off]",
+      "protocol": "JSON-RPC 2.0 (JSONL on stdio; one message per WebSocket text frame); schemas in codex-rs/app-server-protocol/schema/json",
+      "status": "marked experimental in codex --help; WebSocket transport experimental and unsupported",
+      "source": ["[docs: https://learn.chatgpt.com/docs/app-server.md]", "[lokal: codex --help]"]
+    },
+    "sdk": [
+      {
+        "language": "TypeScript",
+        "package": "@openai/codex-sdk",
+        "install": "npm install @openai/codex-sdk"
+      },
+      {
+        "language": "Python",
+        "package": "openai-codex",
+        "install": "pip install openai-codex"
+      }
+    ],
+    "sdkSource": "[docs: https://learn.chatgpt.com/docs/codex-sdk.md]",
+    "otherCommands": [
+      "codex review",
+      "codex resume",
+      "codex fork",
+      "codex cloud (experimental)",
+      "codex exec-server (experimental)",
+      "codex debug prompt-input",
+      "codex execpolicy check",
+      "codex features list",
+      "codex doctor"
+    ]
+  },
+  "telemetry": {
+    "table": "[otel]",
+    "keys": [
+      "environment",
+      "exporter",
+      "headers_helper",
+      "headers_helper_refresh_interval_ms",
+      "log_agent_responses",
+      "log_guardian_assessments",
+      "log_sse_deltas",
+      "log_user_prompt",
+      "metrics_exporter",
+      "span_attributes",
+      "tool_result",
+      "trace_exporter",
+      "tracestate"
+    ],
+    "exporters": ["none", "statsig", "otlp-http {endpoint, protocol, headers, tls}", "otlp-grpc {endpoint, headers, tls}"],
+    "projectLocal": "otel is on the project-local denylist: a project .codex/config.toml cannot set it",
+    "sensitive": ["log_user_prompt", "log_agent_responses", "log_guardian_assessments"],
+    "source": [
+      "[kode: codex-rs/core/config.schema.json#OtelConfigToml@rust-v0.174.0]",
+      "[kode: codex-rs/config/src/loader/mod.rs@rust-v0.174.0]"
+    ]
+  },
+  "open": [
+    "Hook trust cannot be pre-approved by a scaffold; plan/conform must say so.",
+    "A misspelt hook event name ([[hooks.PreToolUze]]) is silently dropped by the binary with no warning [lokal: app-server hooks/list]; the schema also accepts it. conform must check event names itself. Unknown keys inside a handler object were not tested.",
+    "Standalone agent-file loader and its handling of ignored keys (sandbox_mode etc.) are documented only; the loader code is not pinned.",
+    "Whether marketplace add --ref accepts a commit sha is undocumented.",
+    "Docs pages are not tag-pinned; re-fetch drift is possible."
+  ],
+  "controlModes": ["interactive", "headless", "sdk", "rpc"],
+  "packageSources": ["marketplace", "local"],
+  "packageScopes": ["user", "project", "managed"],
+  "mapping": {
+    "hook": "hook",
+    "skill": "skill",
+    "command": "skill",
+    "worker": "subagent",
+    "mcp": "mcp-server",
+    "instructions": "instructions-file",
+    "prompt": "instructions-file",
+    "policy": "exec-rules",
+    "guardrail": "exec-rules",
+    "sandbox": "sandbox",
+    "model_gateway": "gateway",
+    "trace": "telemetry",
+    "metrics": "telemetry",
+    "egress_proxy": "infrastructure",
+    "mcp_gateway": "infrastructure",
+    "agent": "runtime"
+  },
+  "fileKinds": {
+    "AGENTS.md": "instructions-file"
+  },
+  "movingRefs": ["main", "master", "HEAD", "latest"],
+  "harnessNote": "Keys from controlModes on are added by this repository (proposal by Claude); every other key is the verified source profile docs/sources/codex/codex-profile.json."
+}

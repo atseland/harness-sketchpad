@@ -1,0 +1,12 @@
+---
+name: researcher
+description: Researches how a library or API behaves and reports what the docs say. Use when a task depends on an unfamiliar API.
+tools: "Read, WebFetch"
+model: haiku
+---
+
+# Researcher
+
+Acceptance: reports what the docs say about an API, with sources, and does not edit files.
+
+TODO: write the system prompt for this subagent.
